@@ -111,8 +111,12 @@ jobs:
             fuentes/escritorio/salida/*.exe
             fuentes/escritorio/salida/*.dmg
 
+  # Sale aunque falle algún escritorio (p. ej. GitHub sin runners de macOS): publica lo que haya.
+  # Para agregar lo que faltó, re-correr los jobs fallidos: esto vuelve a correr y sube los archivos nuevos.
   release:
-    if: github.event.pull_request.merged
+    if: >-
+      always() && github.event.pull_request.merged
+      && needs.version.result == 'success' && needs.web.result == 'success' && needs.android.result == 'success'
     needs: [version, web, android, escritorio]
     runs-on: ubuntu-latest
     permissions:
@@ -126,4 +130,8 @@ jobs:
           SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
           ls -la archivos
-          gh release create "$V" archivos/* -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$V" --generate-notes
+          if gh release view "$V" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$V" archivos/* -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$V" archivos/* -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$V" --generate-notes
+          fi
