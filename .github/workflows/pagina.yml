@@ -23,8 +23,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 fuentes/construir.py
-      - run: mkdir sitio && mv casio-fx2.html sitio/index.html
+      - run: python3 fuentes/construir.py --sitio
       - uses: actions/upload-pages-artifact@v3
         with: { path: sitio }
       - id: deploy

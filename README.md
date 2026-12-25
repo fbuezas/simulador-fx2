@@ -8,15 +8,23 @@ No tiene relación con Casio. Los nombres y marcas son de sus dueños. No incluy
 
 ## Instalar
 
-Todo está en [Releases](../../releases/latest):
+Lo más liviano (medio MB) es instalar la página, que después abre en su propia ventana y anda sin internet:
+
+- **Chrome y Edge:** el ícono de instalar, en la barra de direcciones.
+- **Safari en Mac:** *Archivo → Agregar al Dock*.
+- **iPhone y iPad:** *Compartir → Agregar a inicio*.
+
+También hay instaladores en [Releases](../../releases/latest):
 
 | Sistema | Archivo |
 |---|---|
 | Android 7 o posterior | `.apk` |
-| Ubuntu, Debian y derivados | `.deb` |
-| Otros Linux | `.AppImage` |
-| Windows | `.exe` |
-| macOS | `.dmg` (`arm64` para Apple Silicon, `x64` para Intel) |
+| Ubuntu 22.04, Debian 12 o posteriores | `.deb` |
+| Fedora y otros con RPM | `.rpm` |
+| Windows 10 y 11 | `.exe` |
+| macOS (Apple Silicon e Intel) | `.dmg` |
+
+Las aplicaciones de escritorio usan el navegador que ya trae el sistema (con [Tauri](https://tauri.app)), por eso pesan pocos MB. En Windows, si falta WebView2, el instalador lo baja.
 
 Los programas de Windows y macOS no tienen un certificado pago, así que el sistema muestra un aviso la primera vez.
 
@@ -26,7 +34,7 @@ Los programas de Windows y macOS no tienen un certificado pago, así que el sist
 python3 fuentes/construir.py
 ```
 
-Junta las fuentes en `casio-fx2.html`, que se abre con cualquier navegador. El armado del APK está en `fuentes/android/armar_apk.sh` y el de escritorio, en `fuentes/escritorio/`. Los pasos completos están en `.github/workflows/compilar.yml`.
+Junta las fuentes en `casio-fx2.html`, que se abre con cualquier navegador. Con `--sitio` arma también la página instalable, en `sitio/`. El armado del APK está en `fuentes/android/armar_apk.sh` y el de escritorio, en `fuentes/escritorio/`. Los pasos completos están en `.github/workflows/compilar.yml`.
 
 Pruebas del motor: `node fuentes/probar_cas.js` y `node fuentes/probar_basic.js`. Las de `fuentes/pruebas/` usan Google Chrome.
 

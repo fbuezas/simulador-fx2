@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Junta las fuentes en ../casio-fx2.html (un solo archivo, sin dependencias)."""
-import base64, pathlib, re
+"""Junta las fuentes en ../casio-fx2.html (un solo archivo, sin dependencias).
+Con --sitio arma además ../sitio/, la página que se instala como aplicación y anda sin internet (PWA)."""
+import base64, hashlib, json, pathlib, re, shutil, sys
 d = pathlib.Path(__file__).resolve().parent
 lee = lambda n: re.sub(r'^//@incluir (\S+)$', lambda m: lee(m[1]), (d / n).read_text(encoding='utf-8'), flags=re.M)
 js = '\n'.join(f'<script>\n{lee(n).replace("</script", "<\\/script")}\n</script>' for n in ('cas.js', 'basic.js', 'teclado.js', 'app.js'))
@@ -27,3 +28,26 @@ body{{margin:0;overscroll-behavior:none}}
 '''
 (d.parent / 'casio-fx2.html').write_text(html, encoding='utf-8')
 print('casio-fx2.html', len(html.encode()) // 1024, 'KB')
+
+if '--sitio' in sys.argv:
+    sitio = d.parent / 'sitio'
+    sitio.mkdir(exist_ok=True)
+    pagina = html.replace('</head>', '<link rel="manifest" href="manifest.webmanifest">\n</head>').replace(
+        '</body>', "<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>\n</body>")
+    manifiesto = json.dumps({
+        'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'lang': 'es',
+        'name': 'Simulador FX 2.0', 'short_name': 'FX 2.0',
+        'description': 'Simulador no oficial de la calculadora Algebra FX 2.0',
+        'theme_color': '#6b687a', 'background_color': '#575465',
+        'icons': [{'src': 'icono.png', 'sizes': '512x512', 'type': 'image/png'},
+                  {'src': 'icono_180.png', 'sizes': '180x180', 'type': 'image/png'},
+                  {'src': 'icono_cuadrado.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'maskable'}],
+    }, ensure_ascii=False, indent=1)
+    (sitio / 'index.html').write_text(pagina, encoding='utf-8')
+    (sitio / 'manifest.webmanifest').write_text(manifiesto, encoding='utf-8')
+    for n in ('icono.png', 'icono_180.png', 'icono_cuadrado.svg'):
+        shutil.copy(d / n, sitio / n)
+    # La versión sale del contenido: si algo cambia, el navegador baja todo de nuevo
+    huella = hashlib.sha256(b''.join(f.read_bytes() for f in sorted(sitio.iterdir()) if f.name != 'sw.js')).hexdigest()[:12]
+    (sitio / 'sw.js').write_text(lee('sw.js').replace('@VERSION@', huella), encoding='utf-8')
+    print('sitio/', huella)

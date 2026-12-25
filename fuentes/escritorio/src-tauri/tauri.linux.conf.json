@@ -1,0 +1,9 @@
+{
+  "productName": "simulador-fx2",
+  "bundle": {
+    "linux": {
+      "deb": { "desktopTemplate": "simulador-fx2.desktop" },
+      "rpm": { "desktopTemplate": "simulador-fx2.desktop" }
+    }
+  }
+}

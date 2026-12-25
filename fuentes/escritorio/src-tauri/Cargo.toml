@@ -1,0 +1,20 @@
+[package]
+name = "simulador-fx2"
+version = "0.0.0" # la versión real la pone el CI
+description = "Simulador no oficial de la calculadora Algebra FX 2.0"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[dependencies]
+tauri = "2.13"
+
+# Lo más chico posible
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
