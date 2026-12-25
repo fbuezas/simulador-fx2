@@ -1,0 +1,20 @@
+# Claves de firma: nunca se suben
+firma.*
+*.p12
+*.jks
+*.keystore
+*.clave
+*.pem
+.env*
+# Manuales de Casio: tienen derechos de autor
+manuales/
+*.pdf
+# Lo que se genera
+/casio-fx2.html
+*.apk
+*.idsig
+node_modules/
+fuentes/escritorio/salida/
+fuentes/escritorio/index.html
+fuentes/escritorio/icon.png
+v/

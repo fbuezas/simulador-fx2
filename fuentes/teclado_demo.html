@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba del teclado · ALGEBRA FX 2.0</title>
+<link rel="stylesheet" href="teclado.css">
+<style>
+  body { margin: 0; background: #d5dade; font-family: sans-serif; }
+  main { display: flex; justify-content: center; gap: 24px; }
+  #calc { flex: 0 1 440px; min-width: 0; }
+  aside { width: 300px; padding: 16px 0; }
+  aside h1 { font-size: 18px; margin: 0 0 8px; }
+  #registro { height: 60vh; overflow: auto; margin: 0 0 12px; padding: 8px; background: #fff; font: 13px/1.5 monospace; }
+  @media (max-width: 780px) { aside { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="calc"></div>
+  <aside>
+    <h1>Lo que emite el teclado</h1>
+    <pre id="registro"></pre>
+    <label>Campo de texto (acá no debe emitir): <input id="campo"></label>
+  </aside>
+</main>
+<script src="teclado.js"></script>
+<script>
+  // Página de prueba: muestra en el LCD y en el panel todo lo emitido.
+  // El manejo de SHIFT/ALPHA es mínimo, sólo para ver el resaltado.
+  var emitido = [], shift = false, alpha = false;
+  var lcd = Teclado.montar(document.getElementById('calc'), {
+    onKey: function (id) {
+      if (id === 'SHIFT') { shift = !shift; anotar('onKey SHIFT'); }
+      else if (id === 'ALPHA') { alpha = !alpha; anotar('onKey ALPHA'); }
+      else {
+        var t = Teclado.TECLAS[id];
+        var r = shift ? t.shift : alpha ? t.alpha : t.ins;
+        anotar('onKey ' + id + (r === null ? '' : '  ' + JSON.stringify(r)));
+        shift = alpha = false;
+      }
+      Teclado.estado({ shift: shift, alpha: alpha });
+    },
+    onText: function (txt) { anotar('onText ' + JSON.stringify(txt)); }
+  });
+  function anotar(s) {
+    emitido.push(s);
+    var reg = document.getElementById('registro');
+    reg.textContent = emitido.join('\n');
+    reg.scrollTop = reg.scrollHeight;
+    dibujar();
+  }
+  function dibujar() {
+    var c = lcd.getContext('2d');
+    c.fillStyle = '#b8c6a8';
+    c.fillRect(0, 0, 640, 320);
+    c.fillStyle = '#1c2418';
+    c.font = 'bold 34px monospace';
+    (emitido.length ? emitido.slice(-7) : ['Apretá una tecla']).forEach(function (s, i) {
+      c.fillText(s, 14, 40 + i * 43);
+    });
+  }
+  dibujar();
+</script>
+</body>
+</html>

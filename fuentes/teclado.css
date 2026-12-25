@@ -1,0 +1,310 @@
+/* Carcasa y teclas del simulador ALGEBRA FX 2.0.
+   La calculadora ocupa --fx-alto; la aplicación puede redefinirlo en el
+   contenedor si necesita reservar lugar (p. ej. calc(100dvh - 40px)). */
+
+.fx-carcasa {
+  --alto: var(--fx-alto, 100vh);
+  --amarillo: #e2d94f;
+  --rosa: #f58db4;
+  --verde: #5fd0bd;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 440px, max(320px, calc(var(--alto) * .6)));
+  height: min(var(--alto), 860px);
+  min-height: 480px;
+  gap: 5px;
+  margin: 0 auto;
+  padding: 8px 12px 12px;
+  border-radius: 18px 18px 30px 30px;
+  background: linear-gradient(100deg, #6b687a, #5a5768 14%, #575465 86%, #4a4757);
+  box-shadow: inset 0 1px 0 #8a8799, inset 0 -3px 0 #35323f, 0 6px 18px rgba(0, 0, 0, .35);
+  color: #eef2f6;
+  font-family: "Helvetica Neue", Helvetica, Arial, Roboto, "Liberation Sans", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@supports (height: 100dvh) {
+  .fx-carcasa { --alto: var(--fx-alto, 100dvh); }
+}
+.fx-carcasa *, .fx-carcasa *::before { box-sizing: border-box; }
+
+.fx-titulo {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: bold;
+  color: #efedf4;
+}
+
+.fx-chapa { font-size: 9px; letter-spacing: .04em; }
+.fx-chapa::before { content: "▬ "; }
+.fx-nombre { font-size: 15px; font-weight: 500; }
+
+/* ---------- Pantalla ---------- */
+.fx-marco {
+  flex: none;
+  padding: 10px 20px 14px;
+  border-radius: 6px 6px 14px 14px;
+  background: linear-gradient(#3f3c4d, #4b485b 70%, #5b586c);
+  box-shadow: inset 0 2px 4px #2b2936, 0 1px 0 #716e80;
+}
+.fx-marco canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border: 4px solid #b5b09c;
+  border-radius: 2px;
+  background: #b5b09c;
+  box-shadow: 0 0 0 1px #2f2c39;
+}
+
+/* ---------- Teclas ---------- */
+.fx-mitad { display: contents; }
+.fx-bloque {
+  min-height: 0;
+  display: grid;
+  gap: 5px 6px;
+}
+.fx-seis {
+  flex: 2;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.fx-efes {
+  flex: .85;
+  margin-top: 4px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.fx-cinco {
+  flex: 4.2;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  column-gap: 9px;
+}
+
+/* El botón abarca también la leyenda: así el dedo tiene más superficie */
+.fx-tecla, .fx-cursor {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* F1 a F6 llevan arriba la leyenda verde de CTRL */
+.fx-tecla {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fx-leyenda {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  height: 13px;
+  padding: 0 2px;
+  font-size: 10.5px;
+  line-height: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.fx-ls { color: var(--amarillo); }
+.fx-la { color: var(--rosa); margin-left: auto; }
+.fx-lc { color: var(--verde); }
+.fx-sola { justify-content: center; }
+
+.fx-tapa {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #2c2935;
+  border-radius: 6px;
+  font-size: 17px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #f3f1f7;
+  background: linear-gradient(#5a5666, #4a4656);
+  box-shadow: inset 0 1px 0 #77738a, 0 2px 0 #2c2935, 0 3px 3px rgba(0, 0, 0, .3);
+}
+.fx-tapa small { font-size: .72em; }
+.fx-tapa .fx-alto { align-self: center; transform: translateY(-.25em); }
+.fx-largo { font-size: 13.5px; }
+.fx-f .fx-tapa {
+  color: #3a3842;
+  border-color: #3a3745;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #a9a6af, #eceaf0 45%, #dddbe2 60%, #a19ea8);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #35323f;
+  font-size: 13px;
+  font-weight: 600;
+}
+.fx-num .fx-tapa { font-size: 23px; }
+.fx-num[data-id="EXP"] .fx-tapa, .fx-num[data-id="NEG"] .fx-tapa,
+[data-id="DEL"] .fx-tapa, [data-id="AC"] .fx-tapa, .fx-exe .fx-tapa { font-size: 17px; }
+.fx-shift .fx-tapa { background: linear-gradient(#b48b4c, #94702f); box-shadow: inset 0 1px 0 #d9b980, 0 2px 0 #2c2935; }
+.fx-ctrl .fx-tapa { background: linear-gradient(#4b7b6e, #356054); box-shadow: inset 0 1px 0 #7fac9f, 0 2px 0 #2c2935; }
+.fx-alpha .fx-tapa { background: linear-gradient(#bd4f59, #9c3640); box-shadow: inset 0 1px 0 #dc8a92, 0 2px 0 #2c2935; }
+.fx-gris .fx-tapa { background: linear-gradient(#807c88, #6a6673); box-shadow: inset 0 1px 0 #a5a2ad, 0 2px 0 #2c2935; }
+.fx-exe .fx-tapa { background: linear-gradient(#62639a, #4d4e80); box-shadow: inset 0 1px 0 #8f90c0, 0 2px 0 #2c2935; }
+
+@media (hover: hover) {
+  .fx-tecla:hover .fx-tapa { filter: brightness(1.07); }
+}
+.fx-tecla.fx-apretada .fx-tapa {
+  transform: translateY(2px);
+  filter: brightness(.86);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4), 0 1px 0 rgba(0, 0, 0, .6);
+}
+.fx-tecla:focus-visible .fx-tapa { outline: 3px solid #9fd0ff; outline-offset: 1px; }
+
+/* ---------- Disco de cursores: cuatro sectores sin separación visible ---------- */
+.fx-cruz {
+  grid-column: 5 / 7;
+  grid-row: 1 / 3;
+  position: relative;
+  margin: 6px 0 2px 6px;
+  border: 2px solid #2a2733;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(#4b4757, #565264);
+  box-shadow: 0 1px 0 #77738a;
+}
+.fx-cursor { position: absolute; inset: 0; }
+.fx-up { clip-path: polygon(0 0, 100% 0, 50% 50%); }
+.fx-down { clip-path: polygon(0 100%, 100% 100%, 50% 50%); }
+.fx-left { clip-path: polygon(0 0, 0 100%, 50% 50%); }
+.fx-right { clip-path: polygon(100% 0, 100% 100%, 50% 50%); }
+.fx-cursor.fx-apretada { background: rgba(0, 0, 0, .3); }
+.fx-cursor:focus-visible { background: #2f6fae; }
+.fx-flecha { /* tenues, como el relieve de la original */
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+}
+.fx-up .fx-flecha { left: calc(50% - 6px); top: 4%; border-bottom-color: #a19db0; }
+.fx-down .fx-flecha { left: calc(50% - 6px); bottom: 4%; border-top-color: #a19db0; }
+.fx-left .fx-flecha { top: calc(50% - 6px); left: 3%; border-right-color: #a19db0; }
+.fx-right .fx-flecha { top: calc(50% - 6px); right: 3%; border-left-color: #a19db0; }
+
+/* ---------- Modo activo ---------- */
+.fx-modo-shift .fx-shift .fx-tapa, .fx-modo-alpha .fx-alpha .fx-tapa,
+.fx-modo-ctrl .fx-ctrl .fx-tapa { outline: 2px solid #fff; outline-offset: 1px; }
+.fx-modo-shift .fx-ls, .fx-modo-alpha .fx-la, .fx-modo-ctrl .fx-lc {
+  padding: 0 3px;
+  border-radius: 3px;
+  color: #1b1400;
+  background: var(--amarillo);
+}
+.fx-modo-alpha .fx-la { color: #2d0009; background: var(--rosa); }
+.fx-modo-ctrl .fx-lc { color: #00231d; background: var(--verde); }
+.fx-modo-shift:not(.fx-modo-alpha) .fx-la,
+.fx-modo-alpha:not(.fx-modo-shift) .fx-ls { opacity: .4; }
+
+/* ---------- Teléfonos ---------- */
+.fx-campo { /* invisible; 16px evita que iOS agrande la página al enfocarlo */
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
+}
+.fx-abc {
+  display: none;
+  width: 64px;
+  height: 32px;
+  border: 1px solid #8a8799;
+  border-radius: 6px;
+  background: #3f3c4d;
+  color: #f4f7fa;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.fx-abc[aria-pressed="true"] { background: #c9d3de; color: #1f2934; }
+.fx-abc:focus-visible { outline: 3px solid #9fd0ff; }
+@media (pointer: coarse) { .fx-abc { display: block; } }
+
+.fx-carcasa { touch-action: manipulation; -webkit-touch-callout: none; }
+
+/* Vertical: ocupa toda la pantalla */
+@media (max-width: 500px) {
+  .fx-carcasa {
+    width: 100%;
+    height: min(var(--alto), 960px);
+    padding: calc(6px + env(safe-area-inset-top)) 8px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .fx-marco { padding: 6px 8px 8px; }
+  .fx-leyenda { padding: 0 1px; font-size: 10px; letter-spacing: -.02em; }
+  .fx-largo { font-size: 13px; }
+}
+
+/* Acostado: pantalla y mandos a la izquierda, funciones y números a la derecha */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 500px) {
+  .fx-carcasa {
+    flex-direction: row;
+    gap: 12px;
+    width: 100%;
+    height: var(--alto);
+    min-height: 300px;
+    padding: calc(4px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
+      calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .fx-mitad { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .fx-marco { padding: 5px; }
+  .fx-marco canvas { width: auto; max-width: 100%; height: min(44vh, 24vw); margin: 0 auto; }
+  .fx-abc { height: 26px; }
+  .fx-efes { margin-top: 0; }
+  .fx-bloque { row-gap: 4px; }
+  .fx-cinco { flex: 4; }
+  .fx-cruz { margin: 4px 2px 2px 6px; }
+}
+
+/* Pantallas muy chicas */
+@media (max-width: 500px) and (max-height: 600px) {
+  .fx-abc { height: 26px; }
+  .fx-leyenda { height: 11px; line-height: 11px; }
+  .fx-tapa, .fx-num[data-id="EXP"] .fx-tapa, .fx-num[data-id="NEG"] .fx-tapa { font-size: 13px; }
+  .fx-num .fx-tapa { font-size: 15px; }
+  .fx-largo { font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 640px) {
+  .fx-titulo { font-size: 10px; letter-spacing: 0; }
+  .fx-leyenda { padding: 0; font-size: 9px; letter-spacing: -.03em; }
+  .fx-largo { font-size: 10px; }
+}
+@media (max-height: 640px) and (orientation: portrait) { .fx-num .fx-tapa { font-size: 17px; } .fx-tapa { font-size: 14px; } }
+.fx-num:is([data-id="MUL"], [data-id="DIV"], [data-id="ADD"], [data-id="SUB"], [data-id="DOT"]) .fx-tapa,
+.fx-tecla:is([data-id="POW"], [data-id="COMMA"], [data-id="STO"], [data-id="LPAR"], [data-id="RPAR"]) .fx-tapa { font-size: 1.6em; }
+.fx-tecla[data-id="FRAC"] .fx-tapa { font-size: 17px; }
