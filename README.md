@@ -4,6 +4,8 @@ Simulador no oficial de la calculadora gráfica Algebra FX 2.0: pantalla de 128 
 
 No tiene relación con Casio. Los nombres y marcas son de sus dueños. No incluye código ni manuales de la calculadora original.
 
+**Usalo en el navegador, sin instalar nada:** https://fbuezas.github.io/simulador-fx2/
+
 ## Instalar
 
 Todo está en [Releases](../../releases/latest):
@@ -32,3 +34,4 @@ Pruebas del motor: `node fuentes/probar_cas.js` y `node fuentes/probar_basic.js`
 
 - Cada PR a `main` se compila, sin publicar nada.
 - Cada PR que se mergea a `main` publica una release. Sube el último número (1.3.0 → 1.3.1), salvo que el PR tenga la etiqueta `minor` (1.4.0) o `major` (2.0.0).
+- Cada cambio en `main` publica la página en GitHub Pages (`.github/workflows/pagina.yml`).
