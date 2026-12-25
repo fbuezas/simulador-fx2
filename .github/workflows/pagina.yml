@@ -1,0 +1,31 @@
+# Publica el simulador en GitHub Pages cada vez que cambia main.
+name: Página
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pagina
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fuentes/construir.py
+      - run: mkdir sitio && mv casio-fx2.html sitio/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: sitio }
+      - id: deploy
+        uses: actions/deploy-pages@v4
