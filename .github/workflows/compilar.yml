@@ -1,0 +1,129 @@
+# Cada PR a main se compila sin publicar nada.
+# Cada PR que se mergea a main publica una release: sube el último número (1.3.0 → 1.3.1),
+# salvo que el PR tenga la etiqueta `minor` (1.4.0) o `major` (2.0.0).
+name: Compilar
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled, closed]
+
+concurrency:
+  group: compilar-${{ github.event.pull_request.number }}-${{ github.event.pull_request.merged }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    if: github.event.action != 'closed' || github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      code: ${{ steps.v.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: v
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+        run: |
+          last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+          IFS=. read -r ma mi pa <<< "${last#v}"
+          ma=${ma:-1}; mi=${mi:-0}; pa=${pa:--1}
+          if [[ " $LABELS " == *" major "* ]]; then ma=$((ma+1)); mi=0; pa=0
+          elif [[ " $LABELS " == *" minor "* ]]; then mi=$((mi+1)); pa=0
+          else pa=$((pa+1)); fi
+          echo "version=$ma.$mi.$pa" >> "$GITHUB_OUTPUT"
+          echo "code=$((ma*10000 + mi*100 + pa))" >> "$GITHUB_OUTPUT"
+          echo "Versión: $ma.$mi.$pa (anterior: ${last:-ninguna})"
+
+  web:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python3 fuentes/construir.py
+      - run: node fuentes/probar_cas.js
+      - run: node fuentes/probar_basic.js
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: casio-fx2.html }
+
+  android:
+    needs: [version, web]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web }
+      - run: sudo apt-get update && sudo apt-get install -y aapt zipalign apksigner dalvik-exchange libandroid-23-java ecj imagemagick
+      - name: Clave de firma
+        if: github.event.pull_request.merged
+        env:
+          P12: ${{ secrets.FIRMA_P12_BASE64 }}
+          CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: |
+          echo "$P12" | base64 -d > fuentes/android/firma.p12
+          printf '%s' "$CLAVE" > fuentes/android/firma.clave
+      - run: bash fuentes/android/armar_apk.sh / ${{ needs.version.outputs.version }} ${{ needs.version.outputs.code }}
+      - run: rm -f fuentes/android/firma.p12 fuentes/android/firma.clave
+        if: always()
+      - name: Nombre con la versión
+        run: |
+          f=$(ls simulador-fx2.apk simulador-fx2-sin-firmar.apk 2>/dev/null | head -1)
+          mkdir apk && mv "$f" "apk/simulador-fx2-${{ needs.version.outputs.version }}.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: apk/*.apk }
+
+  escritorio:
+    needs: [version, web]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, flag: --linux }
+          - { os: windows-latest, flag: --win }
+          - { os: macos-latest, flag: --mac }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash, working-directory: fuentes/escritorio }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: fuentes/escritorio }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: fuentes/escritorio/package-lock.json }
+      - run: |
+          mv casio-fx2.html index.html
+          cp ../icono.png icon.png
+          npm ci
+          npm version ${{ needs.version.outputs.version }} --no-git-tag-version --allow-same-version
+          npx electron-builder ${{ matrix.flag }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: escritorio-${{ runner.os }}
+          path: |
+            fuentes/escritorio/salida/*.AppImage
+            fuentes/escritorio/salida/*.deb
+            fuentes/escritorio/salida/*.exe
+            fuentes/escritorio/salida/*.dmg
+
+  release:
+    if: github.event.pull_request.merged
+    needs: [version, web, android, escritorio]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: archivos, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          V: v${{ needs.version.outputs.version }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          ls -la archivos
+          gh release create "$V" archivos/* -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$V" --generate-notes
