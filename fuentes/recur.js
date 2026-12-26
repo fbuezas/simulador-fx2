@@ -78,11 +78,14 @@ const RCTAB = {
 // Pantalla de gráficos: hereda de GRAF el zoom, los dibujos y el puntero. Tipos: con (líneas), plt (puntos) y web (telaraña)
 const RCGRAF = {
   __proto__: GRAF, nom: 'RECUR GRAPH', buf: new Uint8Array(W * H), limpio() { GRAF.limpio.call(this); this.tz = null; }, firma: () => JSON.stringify([D.vw, D.cfg, D.ang]),
-  abrir(g, sig = false) {
-    const q = RCTAB.q, d = rcSt(); let L;
+  series(q, g, sig) { // lo que se dibuja: puntos de cada sucesión o la función de la telaraña
+    let L;
     if (g === 'web') L = q.act.map(k => { const { e, u } = rcLee(q.F[k], 1), v = RC[k] + 'ₙ'; if ([...u].some(w => w !== v)) throw CAS.MA('Arg ERROR'); const E = entorno(), an = K(); return { k, n: rcNom(k, 1), ty: 'Y=', s: q.F[k], f: x => { E[v] = x; return rcEval(e, E, an); } }; });
     else L = q.act.map(k => { const T = sig ? rcSuma(q.T[k]) : q.T[k]; return { k, n: (sig ? 'Σ' : '') + rcNom(k, q.t), ty: 'Y=', s: sig ? '' : q.F[k], p: q.N.map((x, i) => [x, T[i]]).filter(p => Number.isFinite(p[1])) }; });
-    this.g = g; this.sig = sig; this.L = L; this.plano = null; this.vuelve = RCTAB; this.pg = 0; this.orig = { ...D.vw }; this.prev = null; this.limpio(); capa = null; modo = this; this.pinta(); },
+    return L;
+  },
+  abrir(g, sig = false) {
+    const L = this.series(RCTAB.q, g, sig); this.g = g; this.sig = sig; this.L = L; this.plano = null; this.vuelve = RCTAB; this.pg = 0; this.orig = { ...D.vw }; this.prev = null; this.limpio(); capa = null; modo = this; this.pinta(); },
   pinta() { // la tela se borra al volver a dibujar
     if (this.k && this.ka !== D.ang) { this.k = null; RCTAB.calc(); return this.abrir(this.g, this.sig); } const s = LCD.slice(); this.k = this.firma(); this.ka = D.ang; this.L.forEach(l => { l.w = { x: rcSt().str[l.k], y: 0, p: 0 }; }); cls(); try { ejes(); this.dibuja(); } finally { this.buf.set(LCD); LCD.set(s); }
   },

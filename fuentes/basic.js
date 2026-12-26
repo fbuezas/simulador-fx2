@@ -7,6 +7,7 @@ const BASIC = (() => {
 const cas = () => typeof CAS !== 'undefined' ? CAS : require('./cas.js');
 const ERR = (m, l) => { const e = new Error(m); e.casio = true; if (l !== undefined) e.linea = l; return e; };
 const MA = () => ERR('Ma ERROR'), DIM = () => ERR('Dim ERROR'), ARG = () => ERR('Arg ERROR');
+const pideH = (o, n) => { if (!o || !o[n]) throw ERR('No Disponible'); return o; }; // lo que el host no ofrece
 const MAXPROG = 10, MAXPAR = 60, MAXLISTA = 100000;
 
 // ---------- valores: número, complejo [re,im], Lista o Matriz ----------
@@ -129,23 +130,47 @@ const VAR = {
   Augment: a => { if (a.length !== 2) throw ARG(); if (a[0] instanceof Matriz && a[1] instanceof Matriz) { const [p, q] = [a[0].m, a[1].m]; if (p.length !== q.length) throw DIM(); return new Matriz(p.map((f, i) => [...f, ...q[i]])); } return new Lista([...aLista(a[0]), ...aLista(a[1])]); },
   Det: uno(v => { if (!(v instanceof Matriz)) throw ARG(); return elimina(v.m).det; }),
   Trn: uno(v => { if (!(v instanceof Matriz)) throw ARG(); return new Matriz(nueva(v.m[0].length, v.m.length, (i, j) => v.m[j][i])); }),
+  'List→Mat': a => { const L = a.map(aLista); if (!L[0].length || L.some(l => l.length !== L[0].length)) throw DIM(); return new Matriz(nueva(L[0].length, L.length, (i, j) => L[j][i])); }, // cada lista es una columna
+  'Mat→List': a => { if (a.length !== 2 || !(a[0] instanceof Matriz)) throw ARG(); const j = entero(a[1]); if (j < 1 || j > a[0].m[0].length) throw DIM(); return new Lista(a[0].m.map(f => f[j - 1])); },
+  Percent: uno(v => { const s = suma0(aLista(v)); return new Lista(aLista(v).map(x => operar(OP['÷'], operar(OP['×'], x, 100), s))); }),
+  Pol: (a, E) => { if (a.length !== 2) throw ARG(); const [x, y] = a.map(real); return new Lista([Math.hypot(x, y), Math.atan2(y, x) / (E.h.angulo || 1)]); },
+  Rec: (a, E) => { if (a.length !== 2) throw ARG(); const [r, t] = a.map(real), K = E.h.angulo || 1; return new Lista([r * UN.cos(t, K), r * UN.sin(t, K)].map(ver)); },
+  PxlTest: (a, E) => { if (a.length !== 2) throw ARG(); const [f, c] = a.map(entero); if (f < 1 || f > 63 || c < 1 || c > 127) throw ARG(); return pideH(E.h.grafico, 'prueba').prueba(f, c); },
+  ...Object.fromEntries(['Ρ', 'Ԛ', 'Ʀ', 't'].map(n => [n, (a, E) => { if (a.length !== 1) throw ARG(); return ver(pideH(E.h, 'normal').normal(n, real(a[0]))); }])), // P( Q( R( t( de estadística
   Identity: uno(v => { const n = entero(v); if (n < 1 || n > 255) throw ARG(); return new Matriz(nueva(n, n, (i, j) => i === j ? 1 : 0)); }),
 };
 
 // ---------- análisis léxico ----------
-const ALIAS = { 'sin⁻¹': 'asin', 'cos⁻¹': 'acos', 'tan⁻¹': 'atan', 'sinh⁻¹': 'asinh', 'cosh⁻¹': 'acosh', 'tanh⁻¹': 'atanh', sqrt: '√', abs: 'Abs', Aug: 'Augment', pi: 'π', theta: 'θ', ClrGraph: 'Cls', 'View Window': 'ViewWindow', 'V-Window': 'ViewWindow' };
-const OPCIONES = ['AxesOn', 'AxesOff', 'CoordOn', 'CoordOff', 'GridOn', 'GridOff', 'LabelOn', 'LabelOff', 'FuncOn', 'FuncOff'];
+const ALIAS = { 'sin⁻¹': 'asin', 'cos⁻¹': 'acos', 'tan⁻¹': 'atan', 'sinh⁻¹': 'asinh', 'cosh⁻¹': 'acosh', 'tanh⁻¹': 'atanh', sqrt: '√', abs: 'Abs', Aug: 'Augment', pi: 'π', theta: 'θ', ClrGraph: 'Cls', 'View Window': 'ViewWindow', 'V-Window': 'ViewWindow', 'x̄': '\uE010', 'ȳ': '\uE011', 'x̂': '\uE012', 'xσn₋₁': 'xσn\uE015', 'yσn₋₁': 'yσn\uE015', Tmin: 'Tθmin', Tmax: 'Tθmax', Tptch: 'Tθptch' };
+const OPCIONES = ['AxesOn', 'AxesOff', 'CoordOn', 'CoordOff', 'GridOn', 'GridOff', 'LabelOn', 'LabelOff', 'FuncOn', 'FuncOff', 'DerivOn', 'DerivOff', 'SimulOn', 'SimulOff', 'ΣdispOn', 'ΣdispOff', 'G-Connect', 'G-Plot', 'S-WindAuto', 'S-WindMan', 'BG-None', 'VarRange',
+  'Y=Type', 'r=Type', 'ParamType', 'X=cType', 'Y>Type', 'Y<Type', 'Y≥Type', 'Y≤Type', 'aₙType', 'aₙ₊₁Type', 'aₙ₊₂Type', 'DynaCon', 'DynaStop', 'Stop&Go', 'SlowSpeed', 'NrmSpeed', 'FastSpeed'];
+// Órdenes que resuelve el host (gráficos, tablas, estadística…): nombre → mínimo y máximo de argumentos. Ver host.orden
+const REGS = ['LinearReg', 'Med-MedLine', 'QuadReg', 'CubicReg', 'QuartReg', 'LogReg', 'ExpReg', 'PowerReg', 'SinReg', 'LogisticReg'];
+const DELHOST = {
+  ...Object.fromEntries(['DrawGraph', 'DrawStat', 'DrawDyna', 'DispF-Tbl', 'DrawFTG-Con', 'DrawFTG-Plt', 'DispR-Tbl', 'DrawR-Con', 'DrawR-Plt', 'DrawRΣ-Con', 'DrawRΣ-Plt', 'Scl'].map(n => [n, [0, 0]])),
+  ...Object.fromEntries(['StoPict', 'RclPict', 'StoGMEM', 'RclGMEM', 'StoV-Win', 'RclV-Win', 'BG-Pict', 'File', 'VarList', 'D Var'].map(n => [n, [1, 1]])),
+  ...Object.fromEntries(['G', 'T', 'D', 'R'].flatMap(c => ['On', 'Off'].map(o => [c + ' Sel' + o, [0, 1]]))),
+  DrawWeb: [1, 2], '1-Variable': [1, 2], '2-Variable': [2, 3], ...Object.fromEntries(REGS.map(n => [n, [2, 3]])), 'S-Gph1': [1, 6], 'S-Gph2': [1, 6], 'S-Gph3': [1, 6],
+};
+// Palabras que sólo valen como argumento de esas órdenes, y símbolos de las recurrencias
+const OPC = ['DrawOn', 'DrawOff', 'Scatter', 'xyLine', 'NPPlot', 'Hist', 'MedBox', 'Modified', 'N-Dist', 'Broken', 'Linear', 'Med-Med', 'Quad', 'Cubic', 'Quart', 'Log', 'Exp', 'Power', 'Sinusoid', 'Logistic', 'Square', 'Cross', 'Dot'];
+const REC = ['a', 'b', 'c'].flatMap(c => ['ₙ', 'ₙ₊₁', 'ₙ₊₂'].map(s => c + s));
+// Variables que guarda el host: ventana polar, tablas, gráfico dinámico, recurrencias y resultados de estadística (ｅ y ｒ anchas: no son el número e ni el radio r)
+const DATOS = ['Tθmin', 'Tθmax', 'Tθptch', 'Xfct', 'Yfct', 'F Start', 'F End', 'F pitch', 'F Result', 'D Start', 'D End', 'D pitch', 'R Start', 'R End', 'R Result', ...['a', 'b', 'c'].flatMap(c => [c + '₀', c + '₁', c + '₂', c + 'ₙStart']),
+  '\uE010', 'Σx', 'Σx²', 'xσn', 'xσn\uE015', 'n', 'minX', 'maxX', '\uE011', 'Σy', 'Σy²', 'Σxy', 'yσn', 'yσn\uE015', 'minY', 'maxY', 'Q₁', 'Med', 'Q₃', 'Mod', 'a', 'b', 'c', 'd', 'ｅ', 'ｒ', 'x₁', 'y₁', 'x₂', 'y₂', 'x₃', 'y₃'];
 const VENT = { Xmin: 'xmin', Xmax: 'xmax', Xscl: 'xscl', Ymin: 'ymin', Ymax: 'ymax', Yscl: 'yscl' };
 const TIPO = new Map(); const poner = (k, l) => l.forEach(w => TIPO.set(w, k));
-poner('pal', ['If', 'Then', 'Else', 'IfEnd', 'For', 'To', 'Step', 'Next', 'While', 'WhileEnd', 'Do', 'LpWhile', 'Break', 'Return', 'Stop', 'Goto', 'Lbl', 'Isz', 'Dsz', 'Prog', 'Locate', 'ClrText', 'Cls', 'ViewWindow', 'Plot', 'Line', 'F-Line', 'Circle', 'PlotOn', 'PlotOff', 'PlotChg', 'PxlOn', 'PxlOff', 'PxlChg', 'Vertical', 'Horizontal', 'Graph', 'Text', 'Deg', 'Rad', 'Gra', 'Fix', 'Sci', 'Norm', 'ClrList', 'ClrMat', 'Fill', 'SortA', 'SortD', ...OPCIONES]);
+poner('pal', ['If', 'Then', 'Else', 'IfEnd', 'For', 'To', 'Step', 'Next', 'While', 'WhileEnd', 'Do', 'LpWhile', 'Break', 'Return', 'Stop', 'Goto', 'Lbl', 'Isz', 'Dsz', 'Prog', 'Locate', 'ClrText', 'Cls', 'ViewWindow', 'Plot', 'Line', 'F-Line', 'Circle', 'PlotOn', 'PlotOff', 'PlotChg', 'PxlOn', 'PxlOff', 'PxlChg', 'Vertical', 'Horizontal', 'Graph', 'Text', 'Deg', 'Rad', 'Gra', 'Fix', 'Sci', 'Norm', 'ClrList', 'ClrMat', 'Fill', 'SortA', 'SortD', 'Swap', '*Row', '*Row+', 'Row+', 'Tangent', 'Normal', 'Inverse', 'Send', 'Receive', 'Eng', 'Mcl', ...OPCIONES]);
 poner('fn', [...Object.keys(UN).filter(x => x !== '!' && x !== 'Not'), ...Object.keys(VAR)]);
-poner('esp', ['Seq', 'd/dx', '∫', 'Σ', 'Solve', 'RanInt#']); // reciben expresiones sin evaluar o van siempre con paréntesis
+poner('esp', ['Seq', 'FMin', 'FMax', 'd²/dx²', 'd/dx', '∫', 'Σ', 'Solve', 'RanInt#']); // reciben expresiones sin evaluar o van siempre con paréntesis
+poner('hor', Object.keys(DELHOST)); poner('opc', OPC); poner('rec', REC); poner('dato', DATOS);
 poner('op', ['And', 'Or', 'Xor', 'Not', 'nPr', 'nCr', 'ˣ√', '⁻¹']);
 poner('obj', ['List', 'Mat', 'Dim']); poner('vent', Object.keys(VENT)); poner('cte', ['π', 'e', 'i', 'Ans', 'Ran#', 'Getkey']); poner('var', ['θ', 'r']);
 const PALABRAS = {}; // por primera letra, las más largas primero
 for (const w of [...TIPO.keys(), ...Object.keys(ALIAS)]) (PALABRAS[w[0]] = PALABRAS[w[0]] || []).push(w);
 for (const k in PALABRAS) PALABRAS[k].sort((a, b) => b.length - a.length);
 const DOBLES = { '->': '→', '=>': '⇒', '<>': '≠', '<=': '≤', '>=': '≥' }, SIMPLES = { '*': '×', '/': '÷', '−': '-' };
+const FORM = /(Xt|Yt|[YrX])([₀-₉]+)/y, SUBI = '₀₁₂₃₄₅₆₇₈₉'; // Y₁ r₁ Xt₁ Yt₁ X₁: funciones guardadas
 const NUM = /(?:\d+\.?\d*|\.\d+)(?:ᴇ[-−+]?\d+)?|ᴇ[-−+]?\d+/y;
 
 function lexico(s) {
@@ -157,11 +182,12 @@ function lexico(s) {
     if (/\s/.test(c)) { i++; continue; }
     if (c === "'" || c === '’') { while (i < s.length && s[i] !== '\n') i++; continue; }
     if (c === '"' || c === '“' || c === '”') { let j = i + 1; while (j < s.length && !'"“”\n'.includes(s[j])) j++; if (j >= s.length || s[j] === '\n') throw ERR('Syn ERROR', l); pon('cad', s.slice(i + 1, j)); i = j + 1; continue; }
-    NUM.lastIndex = i; const m = NUM.exec(s); if (m) { const t = m[0].replace('−', '-'); pon('num', Number((t[0] === 'ᴇ' ? '1' : '') + t.replace('ᴇ', 'e'))); T[T.length - 1].txt = m[0]; i += m[0].length; continue; }
-    const w = (PALABRAS[c] || []).find(w => s.startsWith(w, i)); if (w) { const v = ALIAS[w] || w; pon(TIPO.get(v), v); i += w.length; continue; }
+    FORM.lastIndex = i; const y = FORM.exec(s); if (y) { pon('form', y[0]); Object.assign(T[T.length - 1], { ty: y[1], n: +[...y[2]].map(d => SUBI.indexOf(d)).join('') }); i += y[0].length; continue; }
+    NUM.lastIndex = i; const m = /^[12]-Var/.test(s.substr(i, 5)) ? null : NUM.exec(s); if (m) { const t = m[0].replace('−', '-'); pon('num', Number((t[0] === 'ᴇ' ? '1' : '') + t.replace('ᴇ', 'e'))); T[T.length - 1].txt = m[0]; i += m[0].length; continue; }
+    const w = (PALABRAS[c] || []).find(w => s.startsWith(w, i)); if (w) { const v = ALIAS[w] || w; pon(TIPO.get(v) || 'op', v); i += w.length; continue; }
     if (/[A-Z]/.test(c)) { pon('var', c); i++; continue; }
     const d = DOBLES[s.substr(i, 2)]; if (d) { pon('op', d); i += 2; continue; }
-    if ('+-−×÷*/^²³!⌟()[]{},=≠<>≤≥→⇒?~'.includes(c)) { pon('op', SIMPLES[c] || c); i++; continue; }
+    if ('+-−×÷*/^²³!⌟()[]{},=≠<>≤≥→⇒?~°ʳᵍŷ\uE012'.includes(c)) { pon('op', SIMPLES[c] || c); i++; continue; }
     throw ERR('Syn ERROR', l);
   }
   pon('fin', ''); return T;
@@ -181,8 +207,13 @@ function bin(k, a, b) {
 }
 const menos = a => pliega(E => { const x = a(E); return typeof x === 'number' ? -x || 0 : operar(OP['×'], x, -1, E); }, a);
 const una = (n, a) => { const f = E => unaria(n, a(E), E); return 'sin cos tan asin acos atan √ ln log Arg'.split(' ').includes(n) ? f : pliega(f, a); }; // las que dependen del modo no se pliegan
+const UNI = { '°': Math.PI / 180, 'ʳ': 1, 'ᵍ': Math.PI / 200 }, conUnidad = (a, u) => E => { const x = a(E), k = u / (E.h.angulo || 1); return typeof x === 'number' ? x * (Math.abs(k - 1) < 1e-15 ? 1 : k) : operar(OP['×'], x, k, E); }; // ángulo escrito en otra unidad
 const leeVar = n => { const f = E => { const v = E.v[n]; return v === undefined || v === null ? 0 : v; }; f.n = n; return f; };
 const conVar = (E, n, g) => { const v0 = E.v[n]; try { return g(x => { E.v[n] = x; }); } finally { if (v0 === undefined) delete E.v[n]; else E.v[n] = v0; } };
+const leeDato = n => E => { const v = pideH(E.h, 'lee').lee(n); return Array.isArray(v) && Array.isArray(v[0]) ? new Matriz(v) : v; };
+// Función guardada: se compila una vez y se evalúa con el valor actual de X, θ o T
+function leeForm(t) { let s0, f; return E => { const s = pideH(E.h, 'leeForm').leeForm(t.ty, t.n); if (!s) throw ERR('Var ERROR'); if (s !== s0) { f = compilarExpr(s); s0 = s; } if ((E.hondo = (E.hondo || 0) + 1) > 8) { E.hondo--; throw ERR('Ne ERROR'); } try { return f(E); } finally { E.hondo--; } }; }
+const enX = (E, f, v = 'X') => x => conVar(E, v, pon => { try { pon(x); return real(f(E)); } catch (e) { if (e.casio) return NaN; throw e; } });
 const nLista = (E, f) => { const n = entero(f(E)); if (n < 1 || n > 26) throw ARG(); return n; };
 const verLista = (E, f) => { const a = E.h.listas[nLista(E, f)]; if (!a || !a.length) throw DIM(); return a; };
 const verMat = (E, n) => { const m = E.h.matrices[n]; if (!m || !m.length) throw DIM(); return m; };
@@ -209,7 +240,7 @@ class Analizador {
   ter() { let a = this.com(); for (;;) { if (this.come('×')) a = bin('×', a, this.com()); else if (this.come('÷')) a = bin('÷', a, this.com()); else return a; } }
   com() { let a = this.sig(); for (;;) { if (this.come('nPr')) a = bin('nPr', a, this.sig()); else if (this.come('nCr')) a = bin('nCr', a, this.sig()); else return a; } }
   sig() { let n = false; for (;;) { if (this.come('-')) n = !n; else if (!this.come('+')) break; } const a = this.imp(false); return n ? menos(a) : a; }
-  sigue(sinFn) { const t = this.t; if (t.k === 'fn' || t.k === 'esp' || (t.k === 'op' && (t.v === '(' || t.v === '{'))) return !sinFn; return t.k === 'num' || t.k === 'var' || t.k === 'cte' || t.k === 'obj' || t.k === 'vent'; }
+  sigue(sinFn) { const t = this.t; if (t.k === 'fn' || t.k === 'esp' || (t.k === 'op' && (t.v === '(' || t.v === '{'))) return !sinFn; return t.k === 'num' || t.k === 'var' || t.k === 'cte' || t.k === 'obj' || t.k === 'vent' || t.k === 'dato' || t.k === 'form'; }
   imp(sinFn) { let a = this.fra(); while (this.sigue(sinFn)) a = bin('×', a, this.fra()); return a; }
   fra() { const a = this.pot(); if (!this.come('⌟')) return a; const b = this.pot(); if (!this.come('⌟')) return bin('÷', a, b); return bin('+', a, bin('÷', b, this.pot())); }
   pot() {
@@ -218,7 +249,7 @@ class Analizador {
     if (this.come('ˣ√')) { const n = this.come('-'), x = this.pot(); return bin('^', n ? menos(x) : x, bin('÷', cte(1), b)); }
     return b;
   }
-  pos() { let a = this.ato(); for (;;) { if (this.come('²')) a = bin('^', a, cte(2)); else if (this.come('³')) a = bin('^', a, cte(3)); else if (this.come('⁻¹')) a = this.inv(a); else if (this.come('!')) a = una('!', a); else return a; } }
+  pos() { let a = this.ato(); for (;;) { if (this.come('²')) a = bin('^', a, cte(2)); else if (this.come('³')) a = bin('^', a, cte(3)); else if (this.come('⁻¹')) a = this.inv(a); else if (this.come('!')) a = una('!', a); else if (this.t.k === 'op' && UNI[this.t.v]) a = conUnidad(a, UNI[this.T[this.p++].v]); else if (this.es('ŷ') || this.es('\uE012')) { const x = a, q = this.T[this.p++].v; a = E => ver(pideH(E.h, 'estima').estima(q, real(x(E)))); } else return a; } }
   inv(a) { return E => { const x = a(E); if (typeof x === 'number') return divi(1, x); return x instanceof Matriz ? new Matriz(inversa(x.m)) : operar(OP['÷'], 1, x, E); }; }
   args(fin = ')') { const a = [this.expr()]; while (this.come(',')) a.push(this.expr()); this.cierra(fin); return a; }
   argFn() { if (this.come('(')) return this.args(); if (++this.prof > MAXPAR) throw ERR('Ne ERROR', this.t.l); const n = this.come('-'), a = this.imp(true); this.prof--; return [n ? menos(a) : a]; }
@@ -230,6 +261,8 @@ class Analizador {
       case 'num': if (!(t.v < 1e100)) throw this.syn(t); return cte(t.v);
       case 'var': return leeVar(t.v);
       case 'vent': { const c = VENT[t.v]; return E => E.h.ventana[c]; }
+      case 'dato': return leeDato(t.v);
+      case 'form': return leeForm(t);
       case 'cte':
         if (t.v === 'π') return cte(Math.PI); if (t.v === 'e') return cte(Math.E); if (t.v === 'i') return () => [0, 1];
         if (t.v === 'Ans') return E => { const v = E.h.ans; return v === undefined || v === null ? 0 : v; };
@@ -272,6 +305,10 @@ class Analizador {
       return E => { const lo = real(a[2](E)), hi = real(a[3](E)), h = a[4] ? real(a[4](E)) : 1; if (!h) throw MA(); const N = piso((hi - lo) / h) + 1; if (N < 1) throw ARG(); if (N > MAXLISTA) throw ERR('Mem ERROR'); return conVar(E, v, pon => { const o = []; for (let k = 0; k < N; k++) { pon(lo + k * h); const y = a[0](E); cx(y); o.push(y); } return new Lista(o); }); };
     }
     if (n === 'Σ') { faltan(4, 4); const v = a[1].n; if (!v) throw this.syn(t); return E => { const lo = entero(a[2](E)), hi = entero(a[3](E)); if (hi - lo > 1e6) throw MA(); return conVar(E, v, pon => { let s = 0; for (let k = lo; k <= hi; k++) { pon(k); s = operar(OP['+'], s, a[0](E)); } return s; }); }; }
+    if (n === 'd²/dx²') { faltan(2, 3); return E => { const x = real(a[1](E)), h = 5e-3 * Math.max(1, Math.abs(x)); return conVar(E, 'X', pon => { const f = x => { pon(x); return real(a[0](E)); }; return +ver((-f(x + 2 * h) + 16 * f(x + h) - 30 * f(x) + 16 * f(x - h) - f(x - 2 * h)) / (12 * h * h)).toPrecision(9); }); }; }
+    if (n === 'FMin' || n === 'FMax') { faltan(3, 4); const g = n === 'FMin' ? -1 : 1; return E => { // {x, f(x)}: barrido y sección áurea
+      const lo = real(a[1](E)), hi = real(a[2](E)), m = 400; if (!(hi > lo)) throw ARG(); return conVar(E, 'X', pon => { const f = x => { pon(x); return g * real(a[0](E)); }; let q = lo, z = f(lo); for (let i = 1; i <= m; i++) { const x = lo + (hi - lo) * i / m, y = f(x); if (y > z) { q = x; z = y; } }
+        let l = Math.max(lo, q - (hi - lo) / m), r = Math.min(hi, q + (hi - lo) / m); for (let i = 0; i < 90; i++) { const u = l + (r - l) * .382, w = l + (r - l) * .618; if (f(u) < f(w)) l = u; else r = w; } let x = (l + r) / 2; const c = Math.round(x * 1e6) / 1e6; if (Math.abs(f(c) - f(x)) < 1e-11 * (1 + Math.abs(f(x)))) x = c; return new Lista([x, g * f(x) || 0]); }); }; }
     let v = 'X'; if (n === '∫' && a.length === 4) { if (!a[1].n) throw this.syn(t); v = a[1].n; a.splice(1, 1); } if (n === 'd/dx' && a.length === 3 && a[1].n) { v = a[1].n; a.splice(1, 1); }
     if (n === '∫') { faltan(3, 3); return E => { const lo = real(a[1](E)), hi = real(a[2](E)); return conVar(E, v, pon => { const f = x => { pon(x); return real(a[0](E)); }; f((lo + hi) / 2 + (hi - lo) * .0123); return +ver(cas().quad(f, lo, hi)).toPrecision(13); }); }; }
     if (n === 'd/dx') { faltan(2, 2); return E => { const x = real(a[1](E)), h = 1e-3 * Math.max(1, Math.abs(x)); return conVar(E, v, pon => { const f = x => { pon(x); return real(a[0](E)); }; return +ver((f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h)).toPrecision(11); }); }; }
@@ -291,6 +328,7 @@ function destino(P) { // → {nombre(E), set(E, valor)}
     const n = t.v; return { v: n, nombre: () => n, set: (E, v) => { if (typeof v !== 'number') cx(v); E.v[n] = v; } };
   }
   if (t.k === 'vent') return { nombre: () => t.v, set: (E, v) => { E.h.ventana[VENT[t.v]] = real(v); } };
+  if (t.k === 'dato') return { nombre: () => t.v, set: (E, v) => pideH(E.h, 'pone').pone(t.v, real(v)) };
   if (t.k !== 'obj') throw P.syn(t);
   if (t.v === 'Dim') {
     if (P.come('List', 'obj')) { const n = P.numLista(); return { nombre: E => 'Dim List ' + nLista(E, n), set: (E, v) => { const k = entero(v); if (k < 0 || k > MAXLISTA) throw ARG(); E.h.listas[nLista(E, n)] = new Array(k).fill(0); } }; }
@@ -315,6 +353,7 @@ function texto(E, v) {
 }
 // Los dibujos se muestran juntos (una sola llamada a mostrar) antes de imprimir, de ceder el control o de terminar.
 const vuelca = E => { if (E.sucio) { E.sucio = false; E.h.grafico.mostrar(); } };
+const Gh = (E, n, ...a) => { pideH(E.h.grafico, n)[n](...a); E.sucio = true; };
 const G = (E, f) => { f(E.h.grafico); E.sucio = true; };
 function pixel(E, f, c, modo) { // fila 1–63, columna 1–127
   f = entero(f); c = entero(c); if (f < 1 || f > 63 || c < 1 || c > 127) throw ARG(); const g = E.h.grafico, w = E.h.ventana;
@@ -322,16 +361,18 @@ function pixel(E, f, c, modo) { // fila 1–63, columna 1–127
 }
 
 // ---------- órdenes simples: nombre → [mín, máx de argumentos, acción(E, valores)] ----------
+const fila = (E, m, k) => { k = entero(k(E)); if (k < 1 || k > m.length) throw DIM(); return k - 1; };
 const modoNum = n => [n === 'Norm' ? 0 : 1, 1, (E, a) => { if (E.h.formatoModo) E.h.formatoModo(n, a.length ? entero(a[0]) : 1); }];
 const plot = modo => [2, 2, (E, a) => { const x = real(a[0]), y = real(a[1]); G(E, g => g.punto(x, y, modo)); }];
 const pxl = modo => [2, 2, (E, a) => pixel(E, a[0], a[1], modo)];
 const ang = K => [0, 0, E => { E.h.angulo = K; }];
 const ORDEN = {
+  Eng: [0, 0, E => { if (E.h.formatoModo) E.h.formatoModo('Eng', ''); }], Mcl: [0, 0, E => { for (const k in E.v) delete E.v[k]; }],
   ClrText: [0, 0, E => { vuelca(E); E.h.cls(); }], Cls: [0, 0, E => G(E, g => g.cls())],
   Deg: ang(Math.PI / 180), Rad: ang(1), Gra: ang(Math.PI / 200), Fix: modoNum('Fix'), Sci: modoNum('Sci'), Norm: modoNum('Norm'),
   ViewWindow: [0, 9, (E, a) => {
-    if (!a.length) a = [-6.3, 6.3, 1, -3.1, 3.1, 1]; if (a.length < 6) throw ARG(); a = a.map(real); if (a[0] === a[1] || a[3] === a[4]) throw MA();
-    const w = E.h.ventana; [w.xmin, w.xmax, w.xscl, w.ymin, w.ymax, w.yscl] = a; G(E, g => g.cls());
+    if (!a.length) a = [-6.3, 6.3, 1, -3.1, 3.1, 1]; if (a.length < 6) throw ARG(); if (a.length === 7 || a.length === 8) throw ARG(); a = a.map(real); if (a[0] === a[1] || a[3] === a[4]) throw MA();
+    const w = E.h.ventana; [w.xmin, w.xmax, w.xscl, w.ymin, w.ymax, w.yscl] = a; if (a.length === 9) ['Tθmin', 'Tθmax', 'Tθptch'].forEach((n, i) => pideH(E.h, 'pone').pone(n, a[6 + i])); G(E, g => g.cls());
   }],
   Plot: [2, 2, (E, a) => { const p = a.map(real); G(E, g => g.punto(p[0], p[1], 1)); E.plots = [...E.plots.slice(-1), p]; }],
   Line: [0, 0, E => { if (E.plots.length === 2) { const [p, q] = E.plots; G(E, g => g.linea(p[0], p[1], q[0], q[1])); } }],
@@ -345,7 +386,7 @@ for (const o of OPCIONES) ORDEN[o] = [0, 0, E => { if (E.h.opcion) E.h.opcion(o)
 
 // ---------- compilación ----------
 // Instrucciones: EJ ejecuta f; IR salta a d; NO salta a d si f es 0; SI salta a d si f no es 0.
-const EJ = 0, IR = 1, NO = 2, SI = 3, PAUSA = 4, ESPERA = 5, INPUT = 6, FOR = 7, NEXT = 8, PROG = 9, RETURN = 10, STOP = 11;
+const EJ = 0, IR = 1, NO = 2, SI = 3, PAUSA = 4, ESPERA = 5, INPUT = 6, FOR = 7, NEXT = 8, PROG = 9, RETURN = 10, STOP = 11, HOST = 12, ENLACE = 13;
 function compilar(fuente) {
   const P = new Analizador(lexico(String(fuente).replace(/\r\n?/g, '\n'))), C = [], pila = [], rotulos = new Map(), gotos = []; let pend = [], ranuras = 0, l = 1;
   const emite = (k, o = {}) => { if (P.gk) { P.gk = false; C.push({ k: ESPERA, l }); } C.push({ k, l, ...o }); return C.length - 1; };
@@ -361,9 +402,11 @@ function compilar(fuente) {
     const t = P.t; l = t.l;
     if (t.k === 'cad') {
       P.p++; if (P.come('?')) { P.pide('→'); entrada(t.v); return false; }
+      if (P.come('→')) { const q = P.t; P.p++; if (q.k !== 'form' && q.k !== 'rec') throw P.syn(q); emite(EJ, { f: E => { pideH(E.h, 'formula').formula(q.k === 'rec' ? q.v : q.ty, q.n, t.v); E.ultimo = null; } }); return false; } // "X²"→Y₁
       emite(EJ, { f: E => { vuelca(E); E.h.print(t.v); E.ultimo = null; } }); return false;
     }
     if (P.come('?')) { P.pide('→'); entrada(''); return false; }
+    if (t.k === 'hor') { P.p++; delHost(t); return false; }
     if (t.k !== 'pal') return expresion();
     P.p++;
     switch (t.v) {
@@ -386,7 +429,22 @@ function compilar(fuente) {
       case 'Lbl': { const r = rotulo(); if (!rotulos.has(r)) rotulos.set(r, C.length); return false; }
       case 'Isz': case 'Dsz': { const v = P.letra(), s = t.v === 'Isz' ? 1 : -1; const i = emite(NO, { f: E => E.v[v] = suma(real(E.v[v] || 0), s) }); pend.push({ i, prof: pila.length }); return false; }
       case 'Prog': { const s = P.t; if (s.k !== 'cad') throw P.syn(); P.p++; emite(PROG, { nombre: s.v }); return false; }
-      case 'Graph': { const v = P.letra(); P.pide('='); if (v !== 'Y') throw P.syn(t); const f = P.expr(); P.gk = false; emite(EJ, { f: E => G(E, g => g.funcion(x => conVar(E, 'X', pon => { try { pon(x); return real(f(E)); } catch (e) { if (e.casio) return NaN; throw e; } }))) }); return false; }
+      case 'Graph': { 
+        if (P.come('∫', 'esp')) { P.come('('); const f = P.expr(); P.pide(','); const a = P.expr(); P.pide(','); const b = P.expr(); P.cierra(')'); P.gk = false; emite(EJ, { f: E => Gh(E, 'area', enX(E, f), real(a(E)), real(b(E))) }); return false; }
+        if (P.come('(')) { for (const [v, s] of [['X', ','], ['Y', ')'], [null, '='], [null, '(']]) { if (v && P.letra() !== v) throw P.syn(t); P.pide(s); } const f = P.expr(); P.pide(','); const h = P.expr(); P.cierra(')'); P.gk = false; emite(EJ, { f: E => Gh(E, 'param', enX(E, f, 'T'), enX(E, h, 'T')) }); return false; }
+        const v = P.letra(), o = P.T[P.p++].v; if (v === 'Y' && '<>≤≥'.includes(o)) { const f = P.expr(); P.gk = false; emite(EJ, { f: E => Gh(E, 'desigual', enX(E, f), o) }); return false; }
+        if (o !== '=') throw P.syn(t); if (v === 'X') { const f = P.expr(); emite(EJ, { f: E => { const x = real(f(E)); G(E, g => g.vertical(x)); } }); return false; }
+        if (v === 'r') { const f = P.expr(); P.gk = false; emite(EJ, { f: E => { const r = enX(E, f, 'θ'), K = E.h.angulo || 1; Gh(E, 'param', x => r(x) * Math.cos(x * K), x => r(x) * Math.sin(x * K)); } }); return false; }
+        if (v !== 'Y') throw P.syn(t); const f = P.expr(); P.gk = false; emite(EJ, { f: E => G(E, g => g.funcion(enX(E, f))) }); return false; }
+      case 'Tangent': case 'Normal': { const f = P.expr(); P.pide(','); const a = P.expr(); P.gk = false; emite(EJ, { f: E => Gh(E, 'recta', enX(E, f), real(a(E)), t.v === 'Normal') }); return false; }
+      case 'Inverse': { const f = P.expr(); P.gk = false; emite(EJ, { f: E => Gh(E, 'inversa', enX(E, f)) }); return false; }
+      case 'Swap': case '*Row': case '*Row+': case 'Row+': { // Swap A,m,n · *Row k,A,m · *Row+ k,A,m,n (fila n + k·fila m) · Row+ A,m,n
+        P.come('('); let k = null; if (t.v[0] === '*') { k = P.expr(); P.pide(','); } P.come('Mat', 'obj'); const M = P.letra(); P.pide(','); const m = P.expr(); let q = null; if (t.v !== '*Row') { P.pide(','); q = P.expr(); } P.cierra(')');
+        emite(EJ, { f: E => { const A = verMat(E, M), i = fila(E, A, m), j = q ? fila(E, A, q) : 0; if (t.v === 'Swap') { [A[i], A[j]] = [A[j], A[i]]; return; } const c = k ? k(E) : 1; cx(c); const F = A[i].map(x => operar(OP['×'], x, c, E)); if (q) A[j] = A[j].map((x, l) => operar(OP['+'], x, F[l], E)); else A[i] = F; } }); return false;
+      }
+      case 'Send': case 'Receive': { // el host manda o recibe; sin cable, Com ERROR
+        P.come('('); const p = P.p, d = destino(P); let f = null; if (t.v === 'Send') { P.p = p; f = P.ato(); } P.cierra(')'); emite(ENLACE, { d, f }); return false;
+      }
       case 'ClrList': { const n = P.t.k === 'sep' || P.t.k === 'fin' ? null : (P.come('List', 'obj'), P.numLista()); emite(EJ, { f: E => { if (n) E.h.listas[nLista(E, n)] = []; else for (const k in E.h.listas) E.h.listas[k] = []; } }); return false; }
       case 'ClrMat': { const n = P.t.k === 'sep' || P.t.k === 'fin' ? null : (P.come('Mat', 'obj'), P.letra()); emite(EJ, { f: E => { if (n) delete E.h.matrices[n]; else for (const k in E.h.matrices) delete E.h.matrices[k]; } }); return false; }
       case 'Fill': case 'SortA': case 'SortD': { // actúan sobre la lista o matriz misma
@@ -402,6 +460,15 @@ function compilar(fuente) {
       else { const f = P.expr(); a.push(a.length === 2 && (t.v === 'Text' || t.v === 'Locate') ? E => texto(E, f(E)) : f); }
     } while (P.come(','));
     if (a.length < O[0] || a.length > O[1]) throw P.syn(t); const g = O[2]; emite(EJ, { f: E => g(E, a.map(f => f(E))) }); return false;
+  }
+  // Argumentos: una palabra (Scatter, DrawOn, aₙ₊₁…), una lista por su número ({lista}) o un valor
+  function delHost(t) {
+    const a = [], [min, max] = DELHOST[t.v]; if (P.t.k !== 'sep' && P.t.k !== 'fin') do {
+      const q = P.t; if (q.k === 'opc' || q.k === 'rec') { P.p++; a.push(() => q.v); continue; } if (t.v === 'D Var') { const v = P.letra(); a.push(() => v); continue; }
+      if (q.k === 'obj' && q.v === 'List') { const p = P.p++, n = P.numLista(); if (!P.es('[')) { a.push(E => ({ lista: nLista(E, n) })); continue; } P.p = p; }
+      const f = P.expr(); a.push(E => real(f(E)));
+    } while (P.come(','));
+    if (a.length < min || a.length > max) throw P.syn(t); emite(HOST, { nombre: t.v, a });
   }
   function entrada(texto) { const d = destino(P); emite(INPUT, { texto, d }); }
   function expresion() {
@@ -470,6 +537,14 @@ function* ejecutar(prog, host) {
           let p = cache.get(I.nombre);
           if (!p) { const f = host.programa(I.nombre); if (f === null || f === undefined) throw ERR('Go ERROR'); try { p = compilar(f); } catch (e) { e.programa = I.nombre; throw e; } cache.set(I.nombre, p); }
           llamadas.push({ C, pc: pc + 1, nombre, R }); C = p.codigo; pc = 0; nombre = I.nombre; R = new Array(p.ranuras); break;
+        }
+        case HOST: { // el host puede devolver un iterador: cada valor es una espera en ms, o null para una pausa
+          vuelca(E); n = 0; const r = pideH(host, 'orden').orden(I.nombre, I.a.map(f => f(E))); E.ultimo = null;
+          if (r && r.next) for (let x = r.next(); !x.done; x = r.next()) yield x.value === null ? { t: 'pausa' } : { t: 'demora', ms: x.value }; pc++; break;
+        }
+        case ENLACE: {
+          vuelca(E); n = 0; if (!host.enlace) throw ERR('Com ERROR'); const nombre = I.d.nombre(E);
+          if (I.f) yield { t: 'enlace', envia: true, nombre, valor: I.f(E) }; else { const v = yield { t: 'enlace', envia: false, nombre }; if (v !== undefined) I.d.set(E, v); } pc++; break;
         }
         case RETURN: pc = C.length; break;
         case STOP: llamadas.length = 0; pc = C.length; break;
@@ -595,6 +670,8 @@ Next
 Text 1,2,"θ(T)"
 `,
 };
-return { compilar, ejecutar, EJEMPLOS };
+// ¿Empieza con una orden de dibujo, de tabla o de estadística? RUN las ejecuta como un programa de un renglón
+const esOrden = s => { try { const t = lexico(s)[0]; return t.k === 'hor' || (t.k === 'pal' && /^(Graph|Tangent|Normal|Inverse|Swap|\*?Row\+|\*Row|S-Wind\w+|.*Type)$/.test(t.v)); } catch (e) { return false; } };
+return { compilar, ejecutar, esOrden, EJEMPLOS, PALABRAS: [...TIPO.keys()] };
 })();
 if (typeof module !== 'undefined') module.exports = BASIC;
