@@ -46,7 +46,7 @@ Los programas de Windows y macOS no tienen un certificado pago, así que el sist
 **Todavía no está probado con una calculadora de verdad.** Hace falta Chrome o Edge en una computadora (usa el puerto serie del navegador, así que no anda en las aplicaciones de escritorio ni en el teléfono) y un cable que el sistema muestre como puerto serie:
 
 - el cable DB9 para Casio (SB-87 o similar) con un adaptador de USB a RS-232, o
-- un adaptador de USB a serie TTL con una ficha estéreo de 2,5 mm.
+- un adaptador de USB a serie TTL de 5 V con una ficha estéreo de 2,5 mm: la punta (TX de la calculadora) va a RX, el anillo (RX de la calculadora) a TX y la base a GND. La alimentación del adaptador no se conecta.
 
 El cable USB oficial, SB-88, tiene un chip propio y probablemente no sirva.
 

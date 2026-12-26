@@ -50,7 +50,7 @@ const enlManda = {
 //@incluir serie.js
 let enlTraza = [], enlMuestra = null; const ENL_CLAVE = 'fx2-cable'; try { enlMuestra = JSON.parse(localStorage.getItem(ENL_CLAVE)); } catch (e) {}
 async function enlPuerto() {
-  const S = await navigator.serial.requestPort(); await S.open({ baudRate: 38400, dataBits: 8, stopBits: 2, parity: 'none', bufferSize: 8192 }); try { await S.setSignals({ dataTerminalReady: true, requestToSend: true }); } catch (e) {} // alimentan los adaptadores RS-232
+  const S = await navigator.serial.requestPort(); await S.open({ baudRate: 38400, dataBits: 8, stopBits: 2, parity: 'none', bufferSize: 8192 }); try { await S.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch (e) {} // los cables DB9 para Casio toman de DTR los 5 V y de RTS la tensión negativa
   const r = S.readable.getReader(), w = S.writable.getWriter(), Q = [], t0 = performance.now(); let avisa = null, roto = false; const anota = (q, b) => { if (enlTraza.length < 5000) enlTraza.push(((performance.now() - t0) / 1000).toFixed(3) + ' ' + q + ' ' + Array.from(b, x => x.toString(16).padStart(2, '0')).join(' ')); }; enlTraza = [];
   const lazo = (async () => { try { for (;;) { const { value, done } = await r.read(); if (done) break; anota('<', value); Q.push(...value); if (avisa) avisa(); } } catch (e) {} roto = true; if (avisa) avisa(); })();
   return {
