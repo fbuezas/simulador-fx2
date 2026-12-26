@@ -19,10 +19,24 @@ function cuadro(e, nums) {
   const B = E.map((q, i) => e.or && i ? hb(tb('or '), caja(q)) : caja(q)), marcas = []; let h = 0; B.forEach((b, i) => { marcas.push([nums[i], h + b.a]); h += b.h + 4; });
   return { w: Math.max(...B.map(b => b.w)), h: h - 4, nums: marcas, d: (x, y) => { for (const b of B) { b.d(x, y); y += b.h + 4; } } };
 }
+// Pasa un resultado a funciones del modo gráfico: [{ s, ty }]
+function aGrafico(e, vuelta) {
+  const X = CAS.S('X'), Y = CAS.S('Y'), es = (q, v) => CAS.str(q) === v, no = () => { throw CAS.MA('No graficable'); };
+  if (e.t === 'list') { let mal; const L = e.a.flatMap(q => { try { return aGrafico(q, vuelta); } catch (z) { if (!z.casio) throw z; mal = z; return []; } }); if (!L.length) throw mal || CAS.MA('No Data'); return L; }
+  if (e.t === 'chain') no();
+  if (e.t !== '=') { if (/^[[{]/.test(CAS.str(e)) || CAS.has(e, Y)) no(); return [{ s: CAS.str(e), ty: CAS.has(e, 'θ') && !CAS.has(e, X) ? 'r=' : 'Y=' }]; }
+  const o = e.o || '='; if (o === '≠') no();
+  if (es(e.l, 'Y') && !CAS.has(e.r, Y)) return [{ s: CAS.str(e.r), ty: 'Y' + o }];
+  if (es(e.r, 'Y') && !CAS.has(e.l, Y)) return [{ s: CAS.str(e.l), ty: 'Y' + (CAS.GIRO[o] || o) }];
+  if (CAS.has(e, Y)) return vuelta ? no() : aGrafico(CAS.solve(CAS.canon(e), Y), true); // relación en X e Y: despeja Y
+  if (es(e.l, 'X') && !CAS.has(e.r, X)) { const s = CAS.str(e.r); let v; try { v = evalNum(s); } catch (z) {} if (!Number.isFinite(v)) no(); return [{ s, ty: 'X=' }]; } // solución: recta vertical
+  return CAS.has(e, X) ? [{ s: CAS.str(e.l), ty: 'Y=' }, { s: CAS.str(e.r), ty: 'Y=' }] : no(); // los dos lados: se cortan en la solución
+}
+const LEYENDA = ['F1 CLR   BORRAR MEMORIA', 'F2 SW    PASAR ARRIBA O ABAJO', 'F3 R·ANS VER ULTIMO RESULTADO', 'F4 MEM   GUARDAR LOS CALCULOS', 'F5 COPY  PASAR A GRAFICOS'];
 class Algebra {
   constructor(nom, clave, crudo) { this.nom = nom; this.clave = clave; this.crudo = crudo; this.hist = []; this.limpiar(); this.pg = 0; }
   limpiar() { this.hist = []; this.ed = new Ed(); this.res = null; this.hecho = false; this.nav = 0; this.sx = this.sy = 0; this.foco = true; }
-  ins(s) { if (this.hecho) { const op = /^[+×÷^²³!→=<>≥≤]|^⁻¹|^n[CP]r/.test(s) && this.res; this.ed.set(''); if (op) this.ed.ins('Ans'); this.hecho = false; } this.ed.ins(s); }
+  ins(s) { this.ley = false; if (this.hecho) { const op = /^[+×÷^²³!→=<>≥≤]|^⁻¹|^n[CP]r/.test(s) && this.res; this.ed.set(''); if (op) this.ed.ins('Ans'); this.hecho = false; } this.ed.ins(s); }
   guardaEc(e) { const E = ecsDe(e); if (D.eqn.length + E.length > 99) throw CAS.MA('Memory ERROR'); return E.map(q => D.eqn.push(CAS.str(q))); }
   // ejecuta una orden y devuelve {e, nums}; lo usa también el TUTOR
   ejecuta(s) {
@@ -38,8 +52,13 @@ class Algebra {
     if (this.res && this.res.b) { const b = this.res.b, [mx, my] = this.sobra; b.d(1 - this.sx, 11 - this.sy); if (b.nums.length) { rect(117, 9, 11, 47, 0); for (const [n, y0] of b.nums) { const y = 10 + y0 - this.sy; if (y < 9 || y > 49 || !n) continue; rect(118, y, 9, 7, 1); const t = String(n); chico(t, 123 - t.length * 2, y + 1, 0); } } rect(0, 56, W, 8, 0); const v = this.foco ? 1 : 0, fl = (c, x, y) => { rect(x, y, 5, 7, 0); if (v || parpadeo) txt(c, x, y); }; if (this.sx > 0) fl('◀', 0, 48); if (this.sx < mx) fl('▶', b.nums.length ? 110 : 122, 48); if (this.sy > 0) fl('↑', b.nums.length ? 110 : 122, 10); if (this.sy < my) fl('↓', b.nums.length ? 104 : 116, 48); }
     rect(0, 0, W, 10, 0); const p = parpadeo; if (this.hecho && this.foco) parpadeo = false; const L = this.ed.lineas(21); pintaEd(this.ed, 0, 0, 1, L.cu[0]); parpadeo = p; rect(0, 8, W, 1, 1);
   }
-  get barras() { return [['TRNS', 'CALC', 'EQUA', '!eqn', '!GRPH', '!▷'], ['CLR', '!SW', '!R·ANS', '!MEM', '', '!▷']]; }
-  draw() { this.pantalla(); barra(this.barras[this.pg]); }
+  get barras() { return [['TRNS', 'CALC', 'EQUA', '!eqn', '!GRPH', '!▷'], ['CLR', '!SW', '!R·ANS', '!MEM', '!COPY', '!▷']]; }
+  draw() { this.pantalla(); if (this.ley) { marco(0, 12, W, 41); LEYENDA.forEach((t, i) => chico(t, 3, 15 + i * 7)); } barra(this.barras[this.pg]); }
+  // COPY: anota el resultado en los primeros lugares libres de la lista de gráficos y la abre; EXIT vuelve acá
+  copiar() { if (!this.res) { aviso = 'No Data'; return; } intento(() => {
+    const Q = aGrafico(this.res.e).map(n => ({ n, i: D.Y.findIndex(y => y.s === n.s && (y.ty || 'Y=') === n.ty) })), L = D.Y.map((y, i) => y.s || y.s2 ? -1 : i).filter(i => i >= 0);
+    if (Q.filter(q => q.i < 0).length > L.length) throw CAS.MA('Memory ERROR');
+    const I = Q.map(({ n, i }) => { if (i < 0) i = L.shift(); D.Y[i] = { ...n, on: true }; return i; }); guardar(); ir(GRPH); GRPH.origen = this; GRPH.ed = null; GRPH.pg = 0; GRPH.i = GRPH.filas.findIndex(f => f.q === I[0]); avisar('COPY ' + I.map(i => (D.Y[i].ty[0]) + (i + 1)).join(' ')); }); }
   replay(d) { this.nav = Math.max(0, Math.min(this.hist.length, this.nav + d)); const h = this.hist[this.nav]; this.ed.set(h ? h.s : ''); this.hecho = false; }
   mCLR() { abrirF(0, [['clrVar', 'clear('], ['VarAll', () => { this.ed.set('clearVarAll'); this.calc('clearVarAll'); }], ['ALLEQU', () => { D.eqn = []; D.casAns = '0'; this.limpiar(); guardar(); }]]); }
   tecla(c) {
@@ -51,8 +70,8 @@ class Algebra {
     else if (c === 'FD' && this.res) intento(() => { const r = this.res; r.apr = !r.apr; r.b = cuadro(r.apr ? CAS.CMD.approx(CAS.canon(r.e)) : r.e, r.nums); this.sx = this.sy = 0; });
   }
   key(c) {
-    if (c === 'OPTN') return cOPTN(); if (c === 'VARS') return cVARS(); if (c === 'EXIT') return ir(MENU); if (c === 'F6') { this.pg ^= 1; return; }
-    if (this.pg) { if (c === 'F1') return this.mCLR(); if (c === 'F2') { this.foco = !this.foco; return; } if (c === 'F3') { this.ed.set('Ans'); return this.calc('Ans'); } if (c === 'F4') { MEMO.m = this; MEMO.vuelve = this; MEMO.k = -1; modo = MEMO; return; } if (c === 'F5') return; }
+    this.ley = false; if (c === 'OPTN') return cOPTN(); if (c === 'VARS') return cVARS(); if (c === 'EXIT') return ir(MENU); if (c === 'F6') { this.pg ^= 1; this.ley = !!this.pg; return; }
+    if (this.pg) { if (c === 'F1') return this.mCLR(); if (c === 'F2') { this.foco = !this.foco; return; } if (c === 'F3') { this.ed.set('Ans'); return this.calc('Ans'); } if (c === 'F4') { MEMO.m = this; MEMO.vuelve = this; MEMO.k = -1; modo = MEMO; return; } if (c === 'F5') return this.copiar(); }
     else { if (c === 'F1') return abrirF(0, this.crudo ? T_ALG : T_CAS); if (c === 'F2') return abrirF(1, T_CALC); if (c === 'F3') return abrirF(2, T_EQUA); if (c === 'F4') return insertar('eqn('); if (c === 'F5') { ir(GRPH); GRPH.origen = this; return; } }
     this.tecla(c);
   }
