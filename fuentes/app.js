@@ -68,6 +68,9 @@ function tablero(M) {
 }
 const NOM = { asin: 'sin⁻¹', acos: 'cos⁻¹', atan: 'tan⁻¹', asinh: 'sinh⁻¹', acosh: 'cosh⁻¹', atanh: 'tanh⁻¹' };
 
+// Aplicación de escritorio (Tauri): escritorio(comando, datos) llama a main.rs. En el navegador y en Android es undefined
+const escritorio = window.__TAURI_INTERNALS__ && window.__TAURI_INTERNALS__.invoke;
+
 // ---------- estado que se guarda ----------
 const CLAVE = 'fx2-simulador';
 const DEF = () => ({ vars: {}, ans: 0, cas: {}, casAns: '0', ang: 'Rad', disp: 'Norm2', Y: Array.from({ length: 8 }, () => ({ s: '', on: true })), vw: { xmin: -6.3, xmax: 6.3, xscl: 1, ymin: -3.1, ymax: 3.1, yscl: 1 }, tab: { ini: 1, fin: 10, paso: 1 }, prog: null, listas: {}, matrices: {}, mixta: true, tipo: 'Y=', cfg: { draw: 'Connect', deriv: 'Off', coord: 'On', grid: 'Off', axes: 'On', label: 'Off', cplx: 'Real', resp: 'Real' }, vt: { min: 0, max: 6.283185307, ptch: .062831853 }, vwm: {}, gmem: {}, pict: {}, fact: [2, 2], eqn: [], sol: {} });
@@ -310,7 +313,7 @@ const GLOBAL = {
   COPY() { const s = textoCopia(); if (!s) return; clip = s; if (window.Android) Android.copiar(s); else try { navigator.clipboard.writeText(s).catch(() => {}); } catch (e) {} avisar('COPY'); },
   PASTE() { const s = (window.Android && Android.pegar()) || clip; if (s) pegar(s); },
   CATCAL() { abrir('CATALOG', insM(...CATALOGO)); menu.cat = true; },
-  HCOPY() { const f = lienzo; setTimeout(() => { if (window.Android) { avisar(Android.imagen(f.toDataURL('image/png').split(',')[1]) ? 'H-COPY' : 'ERROR'); return redibujar(); } f.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pantalla-fx2.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisar('H-COPY'); redibujar(); }); }, 30); }
+  HCOPY() { const f = lienzo; setTimeout(() => { if (window.Android) { avisar(Android.imagen(f.toDataURL('image/png').split(',')[1]) ? 'H-COPY' : 'ERROR'); return redibujar(); } f.toBlob(async b => { if (escritorio) { avisar(await escritorio('imagen', { png: [...new Uint8Array(await b.arrayBuffer())] }).then(() => 'H-COPY', () => 'ERROR')); return redibujar(); } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pantalla-fx2.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisar('H-COPY'); redibujar(); }); }, 30); }
 };
 const quit = () => { capa = null; if (modo === PRGM) { if (PRGM.gen) return PRGM.fin('Break'); PRGM.salvar(); PRGM.v = 'lista'; PRGM.graf = false; return; } while (modo.vuelve) modo = modo.vuelve; if (modo === GRPH) GRPH.ed = null; if (modo.salir) modo.salir(); };
 function orden(c, id) {
@@ -336,12 +339,15 @@ document.addEventListener('paste', e => { const s = e.clipboardData.getData('tex
 document.addEventListener('copy', e => { const s = textoCopia(); if (s) { e.clipboardData.setData('text/plain', s); e.preventDefault(); } });
 // En el celular beforeunload casi nunca llega: se guarda también al pasar a segundo plano
 // Como aplicación (APK o ventana propia en la compu) OFF además la cierra, y la ventana toma el tamaño justo de la calculadora
-const enElectron = /Electron\//.test(navigator.userAgent), esApp = () => enElectron || matchMedia('(display-mode: standalone)').matches;
-function apagar() { setTimeout(() => { if (encendida) return; alSalir(); if (window.Android) Android.cerrar(); else if (esApp()) window.close(); }, 300); }
-function ajustarVentana() { if (window.Android || enElectron || !esApp() || matchMedia('(pointer: coarse)').matches) return; const dx = Math.max(0, outerWidth - innerWidth), dy = Math.max(0, outerHeight - innerHeight), h = Math.min(860, screen.availHeight - dy); resizeTo(Math.round(Math.max(320, Math.min(440, h * .6))) + dx, h + dy); }
+// (en la aplicación de escritorio, el tamaño lo pone fuentes/escritorio/src-tauri/src/main.rs)
+const esApp = () => matchMedia('(display-mode: standalone)').matches;
+function apagar() { setTimeout(() => { if (encendida) return; alSalir(); if (window.Android) Android.cerrar(); else if (escritorio) escritorio('cerrar'); else if (esApp()) window.close(); }, 300); }
+function ajustarVentana() { if (window.Android || escritorio || !esApp() || matchMedia('(pointer: coarse)').matches) return; const dx = Math.max(0, outerWidth - innerWidth), dy = Math.max(0, outerHeight - innerHeight), h = Math.min(860, screen.availHeight - dy); resizeTo(Math.round(Math.max(320, Math.min(440, h * .6))) + dx, h + dy); }
 [60, 500].forEach(t => setTimeout(ajustarVentana, t));
 const alSalir = () => { PRGM.salvar(); guardar(); };
 ['beforeunload', 'pagehide'].forEach(n => window.addEventListener(n, alSalir));
+// La ventana de escritorio se cierra sin avisarle a la página: se guarda después de cada tecla
+if (escritorio) ['keyup', 'pointerup'].forEach(n => window.addEventListener(n, () => setTimeout(alSalir)));
 document.addEventListener('visibilitychange', () => { if (document.hidden) alSalir(); });
 setInterval(() => { if (modo === PRGM && PRGM.gen && !PRGM.inp && !PRGM.pausa) return; parpadeo = !parpadeo; redibujar(); }, 500);
 modo = MENU; redibujar(); window.fxAtras = () => { if (!encendida || (modo === MENU && !menu && !preg && !aviso)) return true; tecla('EXIT'); return false; }; window.FX = { lcd: LCD, tecla, texto, D: () => D, estado: () => ({ modo: modo.nom, aviso, menu: menu && menu.items.map(i => i[0]), tutor: TUTOR.sol && { ...TUTOR.sol, e: TUTOR.sol.e && CAS.str(TUTOR.sol.e) }, pasos: TUTOR.P && TUTOR.P.map(p => [p.s, CAS.str(p.e)]) }) };

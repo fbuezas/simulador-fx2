@@ -14,7 +14,9 @@ manuales/
 *.apk
 *.idsig
 node_modules/
-fuentes/escritorio/salida/
-fuentes/escritorio/index.html
-fuentes/escritorio/icon.png
+/sitio/
+fuentes/escritorio/web/
+fuentes/escritorio/src-tauri/icons/
+fuentes/escritorio/src-tauri/gen/
+fuentes/escritorio/src-tauri/target/
 v/

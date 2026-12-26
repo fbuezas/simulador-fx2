@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Simulador FX 2.0
+Comment={{comment}}
+Exec={{exec}}
+Icon={{icon}}
+Categories=Education;Math;
+Terminal=false
+StartupWMClass={{exec}}
