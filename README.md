@@ -28,6 +28,19 @@ Las aplicaciones de escritorio usan el navegador que ya trae el sistema (con [Ta
 
 Los programas de Windows y macOS no tienen un certificado pago, así que el sistema muestra un aviso la primera vez.
 
+## Tocar la pantalla
+
+- Un toque o un clic pone el cursor en ese lugar de la cuenta. Arrastrando, el cursor sigue al dedo.
+- Con el renglón vacío, tocar una cuenta anterior la trae para corregirla.
+- Mantener apretado, o el botón derecho, abre *Copiar* y *Pegar* con el portapapeles del teléfono o la computadora.
+- También se pueden tocar los íconos del menú, las etiquetas de F1 a F6 y las opciones de los menús.
+
+## Pasar programas y datos (LINK)
+
+- **F1 TRAN** descarga programas: uno solo como `.txt`, varios juntos en un `.cat`.
+- **F2 RECV** recibe archivos `.txt` y `.cat`, el formato de texto de los programas de Casio para PC. Antes de pisar un programa, pregunta.
+- **F3 BACK** descarga un respaldo de todo en `.json`. Se recupera con F2, también en otro equipo.
+
 ## Armar
 
 ```bash
@@ -36,7 +49,7 @@ python3 fuentes/construir.py
 
 Junta las fuentes en `casio-fx2.html`, que se abre con cualquier navegador. Con `--sitio` arma también la página instalable, en `sitio/`. El armado del APK está en `fuentes/android/armar_apk.sh` y el de escritorio, en `fuentes/escritorio/`. Los pasos completos están en `.github/workflows/compilar.yml`.
 
-Pruebas del motor: `node fuentes/probar_cas.js` y `node fuentes/probar_basic.js`. Las de `fuentes/pruebas/` usan Google Chrome.
+Pruebas del motor: `node fuentes/probar_cas.js`, `node fuentes/probar_basic.js` y `node fuentes/probar_link.js`. Las de `fuentes/pruebas/` usan Google Chrome.
 
 ## Versiones
 

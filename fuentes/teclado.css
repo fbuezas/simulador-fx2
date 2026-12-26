@@ -50,6 +50,7 @@
 
 /* ---------- Pantalla ---------- */
 .fx-marco {
+  position: relative;
   flex: none;
   padding: 10px 20px 14px;
   border-radius: 6px 6px 14px 14px;
@@ -58,6 +59,10 @@
 }
 .fx-marco canvas {
   display: block;
+  touch-action: none; /* arrastrar el dedo mueve el cursor */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   width: 100%;
   height: auto;
   aspect-ratio: 2 / 1;
@@ -220,6 +225,30 @@
 .fx-modo-ctrl .fx-lc { color: #00231d; background: var(--verde); }
 .fx-modo-shift:not(.fx-modo-alpha) .fx-la,
 .fx-modo-alpha:not(.fx-modo-shift) .fx-ls { opacity: .4; }
+
+/* Copiar y pegar, al mantener apretada la pantalla */
+.fx-papel {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  max-width: calc(100% - 8px);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #1f1d28;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .55);
+}
+.fx-papel button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: #f4f7fa;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.fx-papel button + button { border-left: 1px solid #4b485b; }
+.fx-papel button:hover, .fx-papel button:focus-visible { background: #3f3c4d; }
 
 /* ---------- Teléfonos ---------- */
 .fx-campo { /* invisible; 16px evita que iOS agrande la página al enfocarlo */

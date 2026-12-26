@@ -11,24 +11,28 @@ fn cerrar(app: AppHandle) {
     app.exit(0);
 }
 
-/// H-COPY: guarda la pantalla en Descargas (o en la carpeta personal, si no hay), sin pisar las anteriores.
+/// Guarda un archivo (H-COPY, programas, respaldo) en Descargas o, si no hay, en la carpeta personal, sin pisar los anteriores.
 #[tauri::command]
-fn imagen(app: AppHandle, png: Vec<u8>) -> Result<(), String> {
+fn guardar(app: AppHandle, nombre: String, datos: Vec<u8>) -> Result<(), String> {
     let carpeta = app.path().download_dir().or_else(|_| app.path().home_dir()).map_err(|e| e.to_string())?;
+    let (base, ext) = nombre.rsplit_once('.').ok_or("sin extensión")?;
+    if !nombre.chars().all(|c| c.is_alphanumeric() || "-_.".contains(c)) {
+        return Err("nombre inválido".into());
+    }
     for n in 1..1000 {
-        let nombre = if n == 1 { "pantalla-fx2.png".into() } else { format!("pantalla-fx2-{n}.png") };
+        let nombre = if n == 1 { nombre.clone() } else { format!("{base}-{n}.{ext}") };
         match OpenOptions::new().write(true).create_new(true).open(carpeta.join(nombre)) {
-            Ok(mut f) => return f.write_all(&png).map_err(|e| e.to_string()),
+            Ok(mut f) => return f.write_all(&datos).map_err(|e| e.to_string()),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(e) => return Err(e.to_string()),
         }
     }
-    Err("demasiadas capturas".into())
+    Err("demasiados archivos".into())
 }
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![cerrar, imagen])
+        .invoke_handler(tauri::generate_handler![cerrar, guardar])
         .setup(|app| {
             let libre = app.primary_monitor()?.map_or(900.0, |m| m.work_area().size.height as f64 / m.scale_factor());
             let alto = (libre - 80.0).min(860.0); // lugar para el título y la barra de tareas
@@ -37,6 +41,7 @@ fn main() {
                 .title("Simulador FX 2.0")
                 .inner_size(ancho, alto)
                 .center()
+                .enable_clipboard_access()
                 .on_navigation(|u| u.scheme() == "tauri" || u.host_str() == Some("tauri.localhost"));
             // Color de la calculadora hasta que carga la página. En macOS no, porque borra el título de la ventana
             #[cfg(not(target_os = "macos"))]

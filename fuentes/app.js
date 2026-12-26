@@ -23,7 +23,7 @@ function linea(x0, y0, x1, y1, m = 1) { x0 = Math.round(x0); y0 = Math.round(y0)
 // Etiquetas de F1 a F6. Con línea arriba abren un menú; sin ella ('!' adelante) son órdenes directas.
 function barra(L) {
   if (capa) L = capa.pags[capa.p].map(x => x ? (Array.isArray(x[1]) ? '' : '!') + x[0] : '').concat(Array(6).fill('')).slice(0, 5).concat(capa.pags.length > 1 ? '!▷' : '');
-  rect(0, 56, W, 8, 0); L.forEach((s, i) => { if (!s) return; const dir = s[0] === '!'; if (dir) s = s.slice(1); const x = 1 + i * 21; if (!dir) rect(x, 56, 20, 1, 1); rect(x + 20, 57, 1, 6, 1); chico(s, x + Math.max(1, (20 - s.length * 4 + 1) >> 1), 58); });
+  rect(0, 56, W, 8, 0); L.forEach((s, i) => { if (!s) return; const dir = s[0] === '!'; if (dir) s = s.slice(1); const x = 1 + i * 21; zona(x, 56, 21, 8, () => tecla('F' + (i + 1))); if (!dir) rect(x, 56, 20, 1, 1); rect(x + 20, 57, 1, 6, 1); chico(s, x + Math.max(1, (20 - s.length * 4 + 1) >> 1), 58); });
 }
 
 let lienzo, ctx, encendida = true;
@@ -100,6 +100,8 @@ class Ed {
   del() { if (this.c) this.t.splice(--this.c, 1); else this.t.shift(); }
   mover(d) { this.c = Math.max(0, Math.min(this.t.length, this.c + d)); }
   lineas(n = 21) { const L = ['']; let cu = [0, 0]; this.t.forEach((t, i) => { if (i === this.c) cu = [L.length - 1, L[L.length - 1].length]; if (t === '\n') { L[L.length - 1] += '\n'; L.push(''); return; } for (const ch of t) { if (L[L.length - 1].length >= n) L.push(''); L[L.length - 1] += ch; } }); if (this.c === this.t.length) cu = [L.length - 1, L[L.length - 1].length]; if (cu[1] >= n) { cu = [cu[0] + 1, 0]; if (!L[cu[0]]) L.splice(cu[0], 0, ''); } return { L, cu }; }
+  // Posición más cercana a la fila f y la columna q, con el mismo corte de renglones que lineas()
+  cerca(f, q, n = 21) { let y = 0, x = 0, m = 0, mejor = Infinity; for (let i = 0; ; i++) { const c = x >= n, d = Math.abs(y + c - f) * 1000 + Math.abs((c ? 0 : x) - q); if (d < mejor) { mejor = d; m = i; } if (i === this.t.length) return m; for (const ch of this.t[i]) { if (ch === '\n') { y++; x = 0; } else { if (x >= n) { y++; x = 0; } x++; } } } }
   vert(d) { const p = this.lineas().cu, o = this.c; for (let k = 0; k < 400; k++) { const a = this.c; this.mover(d); const q = this.lineas().cu; if (this.c === a) break; if (q[0] === p[0] + d && (d > 0 ? q[1] >= p[1] : q[1] <= p[1])) return; if ((q[0] - p[0]) * d > 1) { this.mover(-d); return; } } if (this.lineas().cu[0] === p[0]) this.c = o; }
 }
 const TROZOS = ['clearVarAll', 'rclAllEqn', 'rclEqn(', 'eqn(', 'denominator(', 'numerator(', 'andConnect(', 'absExpand(', 'substitute(', 'trigToExp(', 'expToTrig(', 'eliminate(', 'exchange(', 'simplify(', 'collect(', 'combine(', 'rewrite(', 'arrange(', 'replace(', 'tExpand(', 'tCollect(', 'cExpand(', 'tanLine(', 'tangent(', 'getRight(', 'getLeft(', 'rFactor(', 'invert(', 'expand(', 'factor(', 'approx(', 'arcLen(', 'taylor(', 'clear(', 'solve(', 'subst(', 'diff(', 'lim(', 'gcd(', 'lcm(', 'sign(', 'Π(',
@@ -113,7 +115,8 @@ const CATAL = TROZOS.concat(PROGR.filter(w => !TROZOS.some(t => t.replace(/[ (]$
 TROZOS.splice(0, TROZOS.length, ...[...new Set([...TROZOS, ...PROGR, ...GRAPHS, ...FORMS])].sort((a, b) => b.length - a.length));
 const trozos = s => { const o = []; for (let i = 0; i < s.length;) { const w = TROZOS.find(t => s.startsWith(t, i)) || s[i]; o.push(w); i += w.length; } return o; };
 let parpadeo = true;
-function pintaEd(ed, x0, y0, filas, primera = 0) { let { L, cu } = ed.lineas(Math.floor((W - x0) / 6)); if (filas === 1) { const n = Math.floor((W - x0) / 6), k = ed.t.slice(0, ed.c).join('').length, d = Math.max(0, k - n + 1); L = [ed.s.slice(d, d + n)]; cu = [0, k - d]; primera = 0; } for (let i = 0; i < filas; i++) { const l = L[i + primera]; if (l !== undefined) txt(l.replace('\n', PRGMed() ? '\n' : ''), x0, y0 + i * 8, 1, y0 + filas * 8); } if (parpadeo && !menu) { const y = y0 + (cu[0] - primera) * 8, x = x0 + cu[1] * 6; if (y >= y0 && y < y0 + filas * 8) { if (alpha) { rect(x, y, 5, 7, 1); chico('A', x + 1, y + 1, 0); } else if (shift) { rect(x, y, 5, 7, 1); chico('S', x + 1, y + 1, 0); } else if (ed.pisar) rect(x, y + 6, 5, 1, 1); else { rect(x, y, 1, 7, 1); rect(x + 1, y, 1, 7, 1); } } } return { L, cu }; }
+//@incluir pantalla.js
+function pintaEd(ed, x0, y0, filas, primera = 0) { let { L, cu } = ed.lineas(Math.floor((W - x0) / 6)), corrido = null; if (filas === 1) { const n = Math.floor((W - x0) / 6), k = ed.t.slice(0, ed.c).join('').length, d = Math.max(0, k - n + 1); L = [ed.s.slice(d, d + n)]; cu = [0, k - d]; primera = 0; corrido = d; } zonaEd(ed, x0, y0, filas, primera, corrido); for (let i = 0; i < filas; i++) { const l = L[i + primera]; if (l !== undefined) txt(l.replace('\n', PRGMed() ? '\n' : ''), x0, y0 + i * 8, 1, y0 + filas * 8); } if (parpadeo && !menu) { const y = y0 + (cu[0] - primera) * 8, x = x0 + cu[1] * 6; if (y >= y0 && y < y0 + filas * 8) { if (alpha) { rect(x, y, 5, 7, 1); chico('A', x + 1, y + 1, 0); } else if (shift) { rect(x, y, 5, 7, 1); chico('S', x + 1, y + 1, 0); } else if (ed.pisar) rect(x, y + 6, 5, 1, 1); else { rect(x, y, 1, 7, 1); rect(x + 1, y, 1, 7, 1); } } } return { L, cu }; }
 const PRGMed = () => modo === PRGM && PRGM.v === 'ed';
 
 // ---------- menús, avisos y preguntas ----------
@@ -129,12 +132,13 @@ function teclaCapa(c) { const f = +c[1] - 1; if (f === 5) { capa.p = (capa.p + 1
 const insM = (...L) => L.map(x => Array.isArray(x) ? x : [x, () => insertar(x)]);
 const LETRA = 'X,log(,ln(,sin(,cos(,tan('.split(','), MARCA = k => k < 9 ? String(k + 1) : 'XLNSCT'[k - 9] || ' ';
 function pintaMenu() {
+  zona(0, 0, W, 56, () => { menu = null; }); const fila = (x, y, w, k) => zona(x, y, w, 8, () => elegir(k)); // tocar afuera lo cierra
   if (menu.sube) {
     const I = menu.items, n = Math.min(6, I.length), w = Math.min(W, Math.max(...I.map(i => i[0].length + (Array.isArray(i[1]) ? 3 : 2))) * 6 + (I.length > n ? 11 : 5)), h = n * 8 + 3, x = Math.min(1 + menu.f * 21, W - w), y = 56 - h, p = Math.max(0, Math.min(menu.sel - n + 1, I.length - n)); marco(x, y, w, h);
-    for (let i = 0; i < n; i++) { const k = i + p, yy = 56 - 9 - i * 8, s = menu.sel === k, q = I[k]; if (s) rect(x + 1, yy - 1, w - 2, 8, 1); txt(MARCA(k) + ':' + q[0], x + 3, yy, s ? 0 : 1); if (Array.isArray(q[1])) txt('▶', x + w - 7, yy, s ? 0 : 1); }
+    for (let i = 0; i < n; i++) { const k = i + p, yy = 56 - 9 - i * 8, s = menu.sel === k, q = I[k]; fila(x, yy - 1, w, k); if (s) rect(x + 1, yy - 1, w - 2, 8, 1); txt(MARCA(k) + ':' + q[0], x + 3, yy, s ? 0 : 1); if (Array.isArray(q[1])) txt('▶', x + w - 7, yy, s ? 0 : 1); }
     if (p + n < I.length) txt('↑', Math.min(W - 6, x + w - 7), y + 2, menu.sel === p + n - 1 ? 0 : 1); return;
   }
-  const n = Math.min(6, menu.items.length), w = Math.min(W, Math.max(menu.tit.length + 1, ...menu.items.map(i => i[0].length + 2)) * 6 + 5), y = 55 - n * 8 - 7; marco(0, Math.max(0, y - 1), w, n * 8 + 10); rect(0, Math.max(0, y - 1), w, 8, 1); chico(menu.tit, 3, Math.max(1, y), 0); const p = Math.max(0, Math.min(menu.sel - 3, menu.items.length - n)); for (let i = 0; i < n; i++) { const k = i + p, yy = y + 8 + i * 8, s = menu.sel === k; if (s) rect(1, yy - 1, w - 2, 8, 1); txt(MARCA(k) + ':' + menu.items[k][0], 3, yy, s ? 0 : 1); }
+  const n = Math.min(6, menu.items.length), w = Math.min(W, Math.max(menu.tit.length + 1, ...menu.items.map(i => i[0].length + 2)) * 6 + 5), y = 55 - n * 8 - 7; marco(0, Math.max(0, y - 1), w, n * 8 + 10); rect(0, Math.max(0, y - 1), w, 8, 1); chico(menu.tit, 3, Math.max(1, y), 0); const p = Math.max(0, Math.min(menu.sel - 3, menu.items.length - n)); for (let i = 0; i < n; i++) { const k = i + p, yy = y + 8 + i * 8, s = menu.sel === k; fila(0, yy - 1, w, k); if (s) rect(1, yy - 1, w - 2, 8, 1); txt(MARCA(k) + ':' + menu.items[k][0], 3, yy, s ? 0 : 1); }
 }
 function elegir(i) { const m = menu, it = m.items[i]; if (!it) return; if (Array.isArray(it[1])) { m.sel = i; return abrirF(m.f, it[1]); } menu = null; it[1](); }
 function teclaMenu(c, t) {
@@ -158,7 +162,7 @@ class Consola {
   dibujar(alto = 56) {
     const { L } = this.ed.lineas(); let y = alto - L.length * 8 + this.sy; const u = this.it.length - 1; if (!this.it.length && !this.sy) y = 1;
     const tot = this.it.reduce((s, i) => s + i.nl * 8 + (i.caja ? i.caja.h + 3 : 0), 0); if (tot + L.length * 8 < alto) y = tot + 1; this.max = Math.max(0, tot + L.length * 8 - alto);
-    pintaEd(this.ed, 0, y, L.length); for (let k = u; k >= 0 && y > 0; k--) { const i = this.it[k]; if (i.caja) { y -= i.caja.h + 3; i.caja.d(i.caja.w > W ? 1 - (k === u ? this.sx : 0) : W - i.caja.w, y + 1); } y -= i.nl * 8; new Ed(i.s).lineas().L.forEach((l, q) => txt(l, 0, y + q * 8)); }
+    pintaEd(this.ed, 0, y, L.length); for (let k = u; k >= 0 && y > 0; k--) { const i = this.it[k]; if (i.caja) { y -= i.caja.h + 3; i.caja.d(i.caja.w > W ? 1 - (k === u ? this.sx : 0) : W - i.caja.w, y + 1); } y -= i.nl * 8; new Ed(i.s).lineas().L.forEach((l, q) => txt(l, 0, y + q * 8)); const y0 = y; zona(0, y0, W, i.nl * 8, (px, py) => { const e = this.ed; if (e.t.length) return; e.set(i.s); e.c = e.cerca(Math.floor((py - y0) / 8), Math.round(px / 6)); this.sy = this.sx = 0; }); zonas[zonas.length - 1].item = i; }
     if (this.sx || (u >= 0 && this.it[u].caja && this.it[u].caja.w > W && !this.ed.t.length)) { const y1 = alto - 4; chico(this.sx + W < this.it[u].caja.w + 2 ? '>' : ' ', 125, y1); }
   }
   tecla(c) {
@@ -247,6 +251,7 @@ function visor(tit, e) { const v = { nom: tit, x: 0, y: 0, apr: false, vuelve: m
 //@incluir recur.js
 //@incluir conics.js
 //@incluir memory.js
+//@incluir enlace.js
 //@incluir difeq.js
 //@incluir ordenes.js
 
@@ -305,11 +310,11 @@ const setup = () => { if (modo === SETUP) return; let b = modo; while (b.vuelve)
 const SYS = { nom: 'SYSTEM', draw() { rect(0, 0, W, 8, 1); chico('SYSTEM', 3, 1, 0); txt('Simulador FX 2.0', 4, 12); txt('no oficial', 4, 21); txt('Angulo  :' + D.ang, 4, 32); txt('Display :' + D.disp, 4, 41); barra(['!MEM', '!SETUP', '', '', '', '!RSET']); }, key(c) { if (c === 'F1') return memUso.abrir(SYS); if (c === 'F2') setup(); if (c === 'F6') abrir('RESET ALL?', [['No', () => {}], ['Si, todo', () => { D = DEF(); while (D.Y.length < 20) D.Y.push({ s: '', on: true }); D.prog = { ...BASIC.EJEMPLOS }; RUN.it = []; ALG.limpiar(); ALGB.limpiar(); guardar(); }]]); if (c === 'EXIT') ir(MENU); } };
 // Menú principal con la numeración de la calculadora. Los que tienen null no están hechos.
 //@incluir iconos.js
-const APPS = [['RUN·MAT', RUN], ['STAT', () => STAT], ['GRPH·TBL', GRPH], ['DYNA', () => DYNA], ['RECUR', () => RECUR], ['CONICS', () => CONICS], ['EQUA', EQUA], ['PRGM', PRGM], ['CAS', () => ALG], ['ALGEBRA', () => ALGB], ['TUTOR', () => TUTOR], ['LINK', null], ['MEMORY', () => MEMORY], ['SYSTEM', SYS], ['DIFF EQ', () => DIFEQ]];
+const APPS = [['RUN·MAT', RUN], ['STAT', () => STAT], ['GRPH·TBL', GRPH], ['DYNA', () => DYNA], ['RECUR', () => RECUR], ['CONICS', () => CONICS], ['EQUA', EQUA], ['PRGM', PRGM], ['CAS', () => ALG], ['ALGEBRA', () => ALGB], ['TUTOR', () => TUTOR], ['LINK', () => LINK], ['MEMORY', () => MEMORY], ['SYSTEM', SYS], ['DIFF EQ', () => DIFEQ]];
 const mapa = (s, w, x, y) => { const c = Math.ceil(w / 4); for (let k = 0; k < s.length; k++) for (let b = 0, v = parseInt(s[k], 16); b < 4; b++) if (v >> (3 - b) & 1) px(x + (k % c) * 4 + b - (c * 4 - w), y + Math.floor(k / c)); };
 const MENU = { nom: 'MENU', i: 0, f: 0, draw() { // tres filas a la vista, como la calculadora; f es la primera
   const r = this.i >> 2, tot = Math.ceil(APPS.length / 4); this.f = Math.min(r, Math.max(this.f, r - 2)); mapa(TIT_MENU, 128, 0, 0);
-  APPS.forEach((_, k) => { const f = (k >> 2) - this.f; if (f < 0 || f > 2) return; const x = (k % 4) * 30, y = 7 + f * 19; mapa(ICONOS[k], 29, x + 1, y + 1); if (k === this.i) for (let a = 0; a < 30; a++) for (let b = 0; b < 19; b++) px(x + a, y + b, -1); });
+  APPS.forEach((_, k) => { const f = (k >> 2) - this.f; if (f < 0 || f > 2) return; const x = (k % 4) * 30, y = 7 + f * 19; zona(x, y, 30, 19, () => this.entra(k)); mapa(ICONOS[k], 29, x + 1, y + 1); if (k === this.i) for (let a = 0; a < 30; a++) for (let b = 0; b < 19; b++) px(x + a, y + b, -1); });
   if (this.f + 3 < tot) txt('↓', 121, 56); if (this.f) txt('↑', 121, 8); },
   entra(i) { this.i = i; let m = APPS[i][1]; if (!m) { aviso = 'No incluido'; return; } if (typeof m === 'function') m = m(); ir(m); },
   ins(s) { let k = /^[1-9]$/.test(s) ? +s - 1 : 'ABCDEF'.includes(s) ? 9 + 'ABCDEF'.indexOf(s) : LETRA.slice(0, 6).indexOf(s); if (k >= 0 && !/^[1-9A-F]$/.test(s)) k += 9; if (k >= 0) this.entra(k); }, key(c) { const n = APPS.length, i = this.i; if (c === 'LEFT') this.i = (i + n - 1) % n; if (c === 'RIGHT') this.i = (i + 1) % n; if (c === 'UP') this.i = i > 3 ? i - 4 : i; if (c === 'DOWN') this.i = Math.min(n - 1, i + 4); if (c === 'EXE') this.entra(i); } };
@@ -317,7 +322,7 @@ const ir = m => { PRGM.salvar(); menu = capa = null; preg = null; GRPH.origen = 
 
 // ---------- entrada ----------
 function redibujar() {
-  cls(); if (encendida) { modo.draw(); if (preg) { marco(0, 20, W, 24); txt(preg.tit, 3, 23); const c = preg.ed.lineas(20).cu; pintaEd(preg.ed, 3, 33, 1, c[0]); } if (menu) pintaMenu(); if (aviso) { const w = Math.min(W, Math.max(aviso.length, 11) * 6 + 8), x = (W - w) >> 1; marco(x, 17, w, 26); marco(x + 1, 18, w - 2, 24); txt(aviso, (W - aviso.length * 6) >> 1, 22); chico('PULSE ESC', (W - 36) >> 1, 33); } if (shift && (modo.ed === undefined || !modo.ed)) { rect(123, 0, 5, 7, 1); chico('S', 124, 1, 0); } if (ctrl) { rect(123, 0, 5, 7, 1); chico('C', 124, 1, 0); } if (cartel) { const w = cartel.length * 4 + 5; rect(W - w, 0, w, 7, 1); chico(cartel, W - w + 3, 1, 0); } } volcar();
+  zonas = []; cls(); if (encendida) { modo.draw(); if (preg) { zona(0, 0, W, H); marco(0, 20, W, 24); txt(preg.tit, 3, 23); const c = preg.ed.lineas(20).cu; pintaEd(preg.ed, 3, 33, 1, c[0]); } if (menu) pintaMenu(); if (aviso) { const w = Math.min(W, Math.max(aviso.length, 11) * 6 + 8), x = (W - w) >> 1; zona(0, 0, W, H, () => { aviso = null; }); marco(x, 17, w, 26); marco(x + 1, 18, w - 2, 24); txt(aviso, (W - aviso.length * 6) >> 1, 22); chico('PULSE ESC', (W - 36) >> 1, 33); } if (shift && (modo.ed === undefined || !modo.ed)) { rect(123, 0, 5, 7, 1); chico('S', 124, 1, 0); } if (ctrl) { rect(123, 0, 5, 7, 1); chico('C', 124, 1, 0); } if (cartel) { const w = cartel.length * 4 + 5; rect(W - w, 0, w, 7, 1); chico(cartel, W - w + 3, 1, 0); } } volcar();
 }
 // Funciones de CTRL y SHIFT que valen en cualquier modo
 let cartel = '', clip = '';
@@ -329,7 +334,7 @@ const GLOBAL = {
   COPY() { const s = textoCopia(); if (!s) return; clip = s; if (window.Android) Android.copiar(s); else try { navigator.clipboard.writeText(s).catch(() => {}); } catch (e) {} avisar('COPY'); },
   PASTE() { const s = (window.Android && Android.pegar()) || clip; if (s) pegar(s); },
   CATCAL() { abrir('CATALOG', insM(...CATALOGO)); menu.cat = true; },
-  HCOPY() { const f = lienzo; setTimeout(() => { if (window.Android) { avisar(Android.imagen(f.toDataURL('image/png').split(',')[1]) ? 'H-COPY' : 'ERROR'); return redibujar(); } f.toBlob(async b => { if (escritorio) { avisar(await escritorio('imagen', { png: [...new Uint8Array(await b.arrayBuffer())] }).then(() => 'H-COPY', () => 'ERROR')); return redibujar(); } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pantalla-fx2.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); avisar('H-COPY'); redibujar(); }); }, 30); }
+  HCOPY() { const f = lienzo; setTimeout(() => { if (window.Android) { avisar(Android.imagen(f.toDataURL('image/png').split(',')[1]) ? 'H-COPY' : 'ERROR'); return redibujar(); } f.toBlob(async b => { let r = 'H-COPY'; if (escritorio) r = await escritorio('guardar', { nombre: 'pantalla-fx2.png', datos: [...new Uint8Array(await b.arrayBuffer())] }).then(() => r, () => 'ERROR'); else bajaBlob('pantalla-fx2.png', b); avisar(r); redibujar(); }); }, 30); }
 };
 const quit = () => { capa = null; if (modo === PRGM) { if (PRGM.gen) return PRGM.fin('Break'); PRGM.salvar(); PRGM.v = 'lista'; PRGM.graf = false; return; } while (modo.vuelve) modo = modo.vuelve; if (modo === GRPH) GRPH.ed = null; if (modo.salir) modo.salir(); };
 function orden(c, id) {
@@ -350,9 +355,9 @@ function tecla(id) {
   else { const T = Teclado.TECLAS[id] || {}; let a = shift ? T.shift : alpha ? T.alpha : null; shift = ctrl = false; if (!traba) alpha = false; if (a === undefined || a === null || a === '') a = T.ins || '@' + id; if (a === '@LOCK') alpha = traba = true; else if (a.length > 1 && a[0] === '@') orden(a.slice(1), id); else texto(a); }
   Teclado.estado({ shift, alpha, ctrl }); redibujar();
 }
-lienzo = Teclado.montar(document.getElementById('calc'), { onKey: tecla, onText: s => { parpadeo = true; if (encendida) texto(s); redibujar(); } }); ctx = lienzo.getContext('2d');
-document.addEventListener('paste', e => { const s = e.clipboardData.getData('text'); if (s && encendida && !menu && !aviso) { pegar(s); redibujar(); } });
-document.addEventListener('copy', e => { const s = textoCopia(); if (s) { e.clipboardData.setData('text/plain', s); e.preventDefault(); } });
+lienzo = Teclado.montar(document.getElementById('calc'), { onKey: tecla, onText: s => { parpadeo = true; if (encendida) texto(s); redibujar(); } }); ctx = lienzo.getContext('2d'); conectarPantalla();
+document.addEventListener('paste', e => { const s = e.clipboardData.getData('text'); if (s && encendida && !menu && !aviso) { pegar(deAfuera(s)); redibujar(); } });
+document.addEventListener('copy', e => { const s = porCopiar === null ? textoCopia() : porCopiar; if (s) { e.clipboardData.setData('text/plain', s); e.preventDefault(); } });
 // En el celular beforeunload casi nunca llega: se guarda también al pasar a segundo plano
 // Como aplicación (APK o ventana propia en la compu) OFF además la cierra, y la ventana toma el tamaño justo de la calculadora
 // (en la aplicación de escritorio, el tamaño lo pone fuentes/escritorio/src-tauri/src/main.rs)
