@@ -49,6 +49,7 @@ jobs:
       - run: python3 fuentes/construir.py --sitio
       - run: node fuentes/probar_cas.js
       - run: node fuentes/probar_basic.js
+      - run: node fuentes/probar_link.js
       - uses: actions/upload-artifact@v4
         with: { name: web, path: casio-fx2.html }
 

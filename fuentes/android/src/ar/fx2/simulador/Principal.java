@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -12,6 +13,7 @@ import android.util.Base64;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -21,6 +23,7 @@ import java.io.OutputStream;
 public class Principal extends Activity {
   private WebView web;
   private ClipboardManager papelera;
+  private ValueCallback<Uri[]> elegidos; // a quién avisarle qué archivos se eligieron
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -36,8 +39,30 @@ public class Principal extends Activity {
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; } // nunca sale del simulador
     });
+    web.setWebChromeClient(new WebChromeClient() { // LINK: elegir archivos para recibir
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+        if (elegidos != null) elegidos.onReceiveValue(null);
+        elegidos = cb;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        try { startActivityForResult(Intent.createChooser(i, null), 1); } catch (RuntimeException e) { elegidos = null; return false; }
+        return true;
+      }
+    });
     setContentView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     web.loadUrl("file:///android_asset/index.html");
+  }
+
+  @Override protected void onActivityResult(int pedido, int r, Intent d) {
+    super.onActivityResult(pedido, r, d);
+    if (elegidos == null) return;
+    Uri[] u = null;
+    if (r == RESULT_OK && d != null) {
+      ClipData c = d.getClipData();
+      if (c != null) { u = new Uri[c.getItemCount()]; for (int k = 0; k < u.length; k++) u[k] = c.getItemAt(k).getUri(); }
+      else if (d.getData() != null) u = new Uri[] { d.getData() };
+    }
+    elegidos.onReceiveValue(u);
+    elegidos = null;
   }
 
   /** Atrás = ESC; en el menú principal, sale. */
@@ -67,15 +92,24 @@ public class Principal extends Activity {
 
     /** Guarda la pantalla en Imágenes/FX2 (Android 10 o posterior, sin permisos). */
     @JavascriptInterface public boolean imagen(String png64) {
+      return escribir(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "fx2-" + System.currentTimeMillis() + ".png", "image/png", "Pictures/FX2", png64);
+    }
+
+    /** LINK: guarda un archivo en Descargas/FX2. */
+    @JavascriptInterface public boolean guardar(String nombre, String datos64) {
+      return escribir(Uri.parse("content://media/external/downloads"), nombre, "application/octet-stream", "Download/FX2", datos64);
+    }
+
+    private boolean escribir(Uri donde, String nombre, String tipo, String carpeta, String datos64) {
       if (Build.VERSION.SDK_INT < 29) return false;
       try {
         ContentValues v = new ContentValues();
-        v.put("_display_name", "fx2-" + System.currentTimeMillis() + ".png");
-        v.put("mime_type", "image/png");
-        v.put("relative_path", "Pictures/FX2");
-        Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+        v.put("_display_name", nombre);
+        v.put("mime_type", tipo);
+        v.put("relative_path", carpeta);
+        Uri u = getContentResolver().insert(donde, v);
         OutputStream o = getContentResolver().openOutputStream(u);
-        try { o.write(Base64.decode(png64, Base64.DEFAULT)); } finally { o.close(); }
+        try { o.write(Base64.decode(datos64, Base64.DEFAULT)); } finally { o.close(); }
         return true;
       } catch (Exception e) { return false; }
     }
