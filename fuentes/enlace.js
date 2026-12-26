@@ -1,4 +1,4 @@
-// Modo LINK: pasa programas y respaldos por archivos, en lugar del cable. Se incluye dentro de app.js.
+// Modo LINK: pasa programas y respaldos por archivos, y programas por cable con una calculadora real. Se incluye dentro de app.js.
 //@incluir fichas.js
 const DATO = () => CAS.MA('Data ERROR'), enlNombre = s => s.replace(/[^\wθ]/g, '').toUpperCase().slice(0, 8);
 const enlRespaldo = 'fx2-simulador'; // marca de los respaldos en JSON
@@ -30,18 +30,48 @@ function enlRecibe(F) {
   enlPone(L.flatMap(x => x.P));
 }
 const LINK = {
-  nom: 'LINK', setup: memSetup, draw() { txt('Communication', 1, 0); ['Transmit programs', 'Receive files', 'Backup all data'].forEach((s, i) => txt('F' + (i + 1) + ':' + s, 1, 17 + i * 9)); barra(['!TRAN', '!RECV', '!BACK']); },
+  nom: 'LINK', setup: memSetup, draw() { txt('Communication', 1, 0); ['Transmit programs', 'Receive files', 'Backup all data', 'Cable'].forEach((s, i) => txt('F' + (i + 1) + ':' + s, 1, 17 + i * 9)); barra(['!TRAN', '!RECV', '!BACK', '!CABL']); },
   key(c) {
-    if (c === 'F1') { if (!Object.keys(D.prog).length) { aviso = 'No Programs'; return; } Object.assign(enlManda, { i: 0, sel: new Set() }); modo = enlManda; } if (c === 'F2') enlSube(enlRecibe);
+    if (c === 'F1') enlManda.abre(this); if (c === 'F4') modo = enlSerie; if (c === 'F2') enlSube(enlRecibe);
     if (c === 'F3') intentoA(async () => { await enlBaja('fx2-respaldo.json', JSON.stringify({ tipo: enlRespaldo, version: 1, datos: D, almacen: memAlm })); memListo(); }).then(redibujar); if (c === 'EXIT') ir(MENU);
   }
 };
 // Lista para elegir qué programas mandar: uno solo sale como .txt; varios, juntos en un .cat
 const enlManda = {
-  nom: 'TRANSMIT', vuelve: LINK, i: 0, sel: new Set(), get L() { return Object.keys(D.prog).sort(); },
+  nom: 'TRANSMIT', vuelve: LINK, i: 0, sel: new Set(), abre(v) { if (!Object.keys(D.prog).length) { aviso = 'No Programs'; return; } Object.assign(this, { vuelve: v, i: 0, sel: new Set() }); modo = this; }, get L() { return Object.keys(D.prog).sort(); },
   draw() { txt('Transmit', 1, 0); memLista(this.L.map(n => [(this.sel.has(n) ? '▶' : ' ') + n, D.prog[n].length + 24]), this.i, memLibre()); barra(['!SEL', '!ALL', '', '', '', '!TRAN']); },
   key(c) {
     const L = this.L, n = L[this.i]; memMueve(this, c, L.length); if (c === 'EXIT') modo = this.vuelve; if (c === 'F1' && !this.sel.delete(n)) this.sel.add(n); if (c === 'F2') this.sel = new Set(this.sel.size === L.length ? [] : L);
-    if (c === 'F6' || c === 'EXE') { const N = this.sel.size ? L.filter(q => this.sel.has(q)) : [n]; intentoA(async () => { await (N.length === 1 ? enlBaja(N[0] + '.txt', D.prog[N[0]]) : enlBaja('fx2-programas.cat', FICHA.aCat(N.map(q => [q, D.prog[q]])))); memListo(); }).then(redibujar); }
+    if (c === 'F6' || c === 'EXE') { const N = this.sel.size ? L.filter(q => this.sel.has(q)) : [n]; if (this.vuelve.manda) return this.vuelve.manda(N.map(q => [q, D.prog[q]])); intentoA(async () => { await (N.length === 1 ? enlBaja(N[0] + '.txt', D.prog[N[0]]) : enlBaja('fx2-programas.cat', FICHA.aCat(N.map(q => [q, D.prog[q]])))); memListo(); }).then(redibujar); }
   }
+};
+
+// ---------- cable a una calculadora real, por el puerto serie del navegador (Chrome y Edge en la computadora) ----------
+//@incluir serie.js
+let enlTraza = [], enlMuestra = null; const ENL_CLAVE = 'fx2-cable'; try { enlMuestra = JSON.parse(localStorage.getItem(ENL_CLAVE)); } catch (e) {}
+async function enlPuerto() {
+  const S = await navigator.serial.requestPort(); await S.open({ baudRate: 38400, dataBits: 8, stopBits: 2, parity: 'none', bufferSize: 8192 }); try { await S.setSignals({ dataTerminalReady: true, requestToSend: true }); } catch (e) {} // alimentan los adaptadores RS-232
+  const r = S.readable.getReader(), w = S.writable.getWriter(), Q = [], t0 = performance.now(); let avisa = null, roto = false; const anota = (q, b) => { if (enlTraza.length < 5000) enlTraza.push(((performance.now() - t0) / 1000).toFixed(3) + ' ' + q + ' ' + Array.from(b, x => x.toString(16).padStart(2, '0')).join(' ')); }; enlTraza = [];
+  const lazo = (async () => { try { for (;;) { const { value, done } = await r.read(); if (done) break; anota('<', value); Q.push(...value); if (avisa) avisa(); } } catch (e) {} roto = true; if (avisa) avisa(); })();
+  return {
+    async lee(ms) { if (!Q.length && !roto) await new Promise(ok => { const t = setTimeout(ok, ms); avisa = () => { clearTimeout(t); ok(); }; }); avisa = null; if (Q.length) return Q.shift(); if (roto) throw CAS.MA('Com ERROR'); return null; },
+    async escribe(b) { b = Uint8Array.from(b); anota('>', b); await w.write(b); }, async cierra() { try { await r.cancel(); await lazo; r.releaseLock(); await w.close(); await S.close(); } catch (e) {} }
+  };
+}
+const enlPasa = { nom: 'CABLE', tit: '', n: '', corta: false, draw() { txt(this.tit, 1, 0); txt(this.n || 'Waiting...', 13, 25); barra([]); txt('AC:Break', 1, 56); }, key(c) { if (c === 'AC' || c === 'EXIT') this.corta = true; } };
+function enlCable(tit, f) {
+  if (!navigator.serial) { aviso = 'No Serial Port'; return; } conToque(async () => {
+    let p; try { p = await enlPuerto(); } catch (e) { if (e.name !== 'NotFoundError') aviso = 'Com ERROR'; return redibujar(); } // NotFoundError: no eligió ninguno
+    const v = enlSerie, M = Object.assign(Object.create(enlPasa), { tit, n: '', corta: false }); modo = M; redibujar(); let r = null, error = null; const op = { corta: () => M.corta || !encendida, avisa: n => { M.n = n; redibujar(); }, muestra: enlMuestra };
+    try { r = await f(p, op, M); } catch (e) { error = e; } await p.cierra(); if (modo === M) modo = v; if (error) intento(() => { throw error; }); else intento(r); redibujar();
+  });
+}
+const enlSerie = {
+  nom: 'CABLE', vuelve: LINK, draw() { txt('Cable', 1, 0); txt('F1:Transmit', 1, 17); txt('F2:Receive', 1, 26); txt('F6:Save log', 1, 35); barra(['!TRAN', '!RECV', '', '', '', '!LOG']); },
+  key(c) {
+    if (c === 'EXIT') modo = this.vuelve; if (c === 'F1') enlManda.abre(this);
+    if (c === 'F2') enlCable('Receive', async (p, op) => { const mal = []; op.aprende = m => { enlMuestra = m; try { localStorage.setItem(ENL_CLAVE, JSON.stringify(m)); } catch (e) {} }; op.falla = (n, e) => mal.push(n + ' ' + e.message); const P = await SERIE.recibir(p, op); return () => { if (P.length) enlPone(P); if (mal.length) throw CAS.MA(mal[0]); if (!P.length) throw CAS.MA('No Programs'); }; });
+    if (c === 'F6') { if (!enlTraza.length) { aviso = 'No Data'; return; } intentoA(async () => { await enlBaja('fx2-cable.txt', enlTraza.join('\n') + '\n'); memListo(); }).then(redibujar); } // para ver qué pasó si la calculadora no contesta como se espera
+  },
+  manda(P) { enlCable('Transmit', async (p, op, M) => { op.pisar = n => new Promise(ok => { modo = M; memPregunta(['[' + n.padEnd(8) + ']', 'Already Exists', 'Overwrite OK?'], () => ok(true), () => ok(false)); redibujar(); }); await SERIE.enviar(p, P, op); return memListo; }); }
 };

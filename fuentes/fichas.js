@@ -60,7 +60,7 @@ function partir(s) {
       const [t, f] = w; let k = f.k; i += t.length; if (t === '-') { const a = o[o.length - 1], q = a && PORCOD.get(a[1]); k = lit || a && !(q && / $/.test(q.t)) && /[\w)\]}²³!°θπ.¹%#]$/.test(a[0]) ? 0x99 : 0x87; }
       if (!lit && t.length > 1) { if (/ $/.test(f.t) && s[i] === ' ') i++; if (f.t[0] === ' ' && o.length && o[o.length - 1][0] === ' ') o.pop(); } pon(t, k); continue;
     }
-    if (!lit && c === 'r') pon(c, 0xcd); else if (!lit && c === 'i') pon(c, 0x7f50); else if (!lit && c === 'e' && !/[a-zA-Z]/.test(s[i - 1] || '')) { pon('e^', 0xa5); pon('1', 0x31); } else pon(c, ASCII(c) ? c.charCodeAt(0) : null); i++;
+    if (!lit && c === 'r') pon(c, 0xcd); else if (!lit && c === 'i') pon(c, 0x7f50); else if (!lit && c === 'e' && !/[a-zA-Z]/.test(s[i - 1] || '')) { pon('e^', 0xa5); pon('1', 0x31); } else o.push([c, ASCII(c) ? c.charCodeAt(0) : null, lit]); i++;
   }
   return o;
 }
@@ -72,7 +72,7 @@ function unir(L) {
   }
   return s;
 }
-function aBytes(s) { const o = []; for (const [t, k] of partir(s)) { if (k === null) throw ERR('Sin código: ' + t); if (k > 255) o.push(k >> 8); o.push(k & 255); } return Uint8Array.from(o); }
+function aBytes(s) { const o = []; for (let [t, k, lit] of partir(s)) { if (k === null && lit) k = 63; /* en un cartel va ? */ if (k === null) throw ERR('Sin código: ' + t); if (k > 255) o.push(k >> 8); o.push(k & 255); } return Uint8Array.from(o); }
 function deBytes(b) { const L = []; for (let i = 0; i < b.length; i++) { let k = b[i]; if (k === 0 || k === 0xff) break; if (k === 0x7f || k === 0xf7) k = k << 8 | b[++i]; const f = PORCOD.get(k); if (f) L.push(f); else if (k >= 32 && k < 127) L.push(String.fromCharCode(k)); else throw ERR('Código ' + k.toString(16).toUpperCase()); } return unir(L); }
 
 // ---------- archivos .cat: formato de texto que usan los programas de PC para las calculadoras Casio ----------

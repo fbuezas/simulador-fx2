@@ -41,6 +41,16 @@ Los programas de Windows y macOS no tienen un certificado pago, así que el sist
 - **F2 RECV** recibe archivos `.txt` y `.cat`, el formato de texto de los programas de Casio para PC. Antes de pisar un programa, pregunta.
 - **F3 BACK** descarga un respaldo de todo en `.json`. Se recupera con F2, también en otro equipo.
 
+### Con una calculadora real, por cable
+
+**Todavía no está probado con una calculadora de verdad.** Hace falta Chrome o Edge en una computadora (usa el puerto serie del navegador, así que no anda en las aplicaciones de escritorio ni en el teléfono) y un cable que el sistema muestre como puerto serie: el SB-88, u otro adaptador de USB a serie TTL de 5 V con ficha de 2,5 mm.
+
+1. En el simulador, *LINK → F4 CABL → F2 RECV*, y elegir el puerto.
+2. En la calculadora, *LINK → Transmit* y mandar un programa.
+3. Para el otro lado, primero dejar la calculadora esperando en *Receive* y después usar *F1 TRAN*.
+
+Conviene empezar recibiendo: la documentación del protocolo está incompleta y el simulador copia de ahí los datos que le faltan para transmitir. Si algo falla, *F6 LOG* guarda todo lo que pasó por el cable. Sólo pasa programas. Antes de la primera prueba, conviene tener un respaldo de lo que haya en la calculadora.
+
 ## Armar
 
 ```bash
