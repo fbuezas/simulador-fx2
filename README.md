@@ -43,7 +43,12 @@ Los programas de Windows y macOS no tienen un certificado pago, así que el sist
 
 ### Con una calculadora real, por cable
 
-**Todavía no está probado con una calculadora de verdad.** Hace falta Chrome o Edge en una computadora (usa el puerto serie del navegador, así que no anda en las aplicaciones de escritorio ni en el teléfono) y un cable que el sistema muestre como puerto serie: el SB-88, u otro adaptador de USB a serie TTL de 5 V con ficha de 2,5 mm.
+**Todavía no está probado con una calculadora de verdad.** Hace falta Chrome o Edge en una computadora (usa el puerto serie del navegador, así que no anda en las aplicaciones de escritorio ni en el teléfono) y un cable que el sistema muestre como puerto serie:
+
+- el cable DB9 para Casio (SB-87 o similar) con un adaptador de USB a RS-232, o
+- un adaptador de USB a serie TTL con una ficha estéreo de 2,5 mm.
+
+El cable USB oficial, SB-88, tiene un chip propio y probablemente no sirva.
 
 1. En el simulador, *LINK → F4 CABL → F2 RECV*, y elegir el puerto.
 2. En la calculadora, *LINK → Transmit* y mandar un programa.
