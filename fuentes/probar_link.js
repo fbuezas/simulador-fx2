@@ -8,6 +8,10 @@ t('Int -5', hex('Int -5'), 'a6 87 35');
 t('For', hex('For 1→I To 9'), 'f7 04 31 0e 49 f7 05 39');
 t('And', hex('If A>1 And B<2'), 'f7 00 41 3e 31 7f b0 42 3c 32');
 t('Y₁', hex('Y₁₂+1'), '7f f0 31 32 89 31');
+t('r₁ Xt₂', hex('r₁+Xt₂'), '7f f1 31 89 7f f2 32'); t('File', hex('File 3'), 'f7 ba'); t('P(', hex('Ρ(1)'), 'fb 31 29'); t('regresión', hex('aX+b'), 'c8 58 89 c9'); t('e²', hex('e²'), 'a5 31 8b');
+for (const [s, e] of [['ClrMat A', 'Sin código: ClrMat'], ['SinReg List 1,List 2', 'Sin código: SinReg'], ['1→c₀', 'Sin código: ₀']]) { let m = 'pasó'; try { hex(s); } catch (x) { m = x.message; } t('no existe ' + s, m, e); }
+// Las palabras que entiende el Basic y tienen código vuelven iguales
+for (const w of new Set(Object.values(B.PALABRAS).flat())) { let b; try { b = F.aBytes(w); } catch (e) { continue; } const v = F.deBytes(b).trim(); if (w !== 'e' && !/→/.test(w)) t('palabra ' + w, v, w); }
 t('palabra entre comillas', hex('"If To"'), '22 49 66 20 54 6f 22');
 t('sin(', F.deBytes([0x81, 0x28, 0x58, 0x29, 0x0d, 0x81, 0x58]), 'sin(X)\nsin X');
 t('corta en FF', F.deBytes([0x41, 0xff, 0x42]), 'A');

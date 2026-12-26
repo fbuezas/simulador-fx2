@@ -48,7 +48,7 @@ const st3 = (A, g) => { const M = A.map((r, i) => [...r, g[i]]); for (let k = 0;
 function stMedMed({ X, Y, F }) { // tres grupos de puntos resumen
   const P = X.map((x, i) => [x, Y[i], F[i]]).sort((a, b) => a[0] - b[0]), n = F.reduce((a, b) => a + b, 0), k = Math.floor(n / 3), t = [k + (n % 3 === 2), k + (n % 3 === 1), k + (n % 3 === 2)]; if (n < 3) stNo();
   const G = [[], [], []]; let g = 0, q = t[0]; for (let [x, y, f] of P) while (f) { if (!q) q = t[++g]; const u = Math.min(f, q); G[g].push([x, y, u]); f -= u; q -= u; }
-  const S = G.map(L => [stMed(stOrd(L.map(p => p[0]), L.map(p => p[2]))), stMed(stOrd(L.map(p => p[1]), L.map(p => p[2])))]); if (S[0][0] === S[2][0]) stNo(); const a = (S[2][1] - S[0][1]) / (S[2][0] - S[0][0]); return [a, (S[0][1] + S[1][1] + S[2][1] - a * (S[0][0] + S[1][0] + S[2][0])) / 3];
+  const S = G.map(L => [stMed(stOrd(L.map(p => p[0]), L.map(p => p[2]))), stMed(stOrd(L.map(p => p[1]), L.map(p => p[2])))]); if (S[0][0] === S[2][0]) stNo(); const a = (S[2][1] - S[0][1]) / (S[2][0] - S[0][0]); return Object.assign([a, (S[0][1] + S[1][1] + S[2][1] - a * (S[0][0] + S[1][0] + S[2][0])) / 3], { S });
 }
 // k = nombre de la regresión. Devuelve {k, c: coeficientes, f, s: fórmula para Y=, lin: líneas del resultado, inv}
 function stReg(k, d) {
@@ -63,12 +63,15 @@ function stReg(k, d) {
   return { k, c, f, inv, s, tit: R[2], ms, r, r2, lin: [...c.map((v, i) => ['abcde'[i], v]), ...(r !== null ? [['r', r]] : []), ...(r2 !== null ? [['r²', r2]] : []), ...(ms !== null ? [['MSe', ms]] : []), R[3]] };
 }
 // Cálculo pedido por el usuario: guarda lo necesario para x̂, ŷ y t( y la lista de residuos
-function stCalcReg(k, d) { const R = stReg(k, d), S = stD(); S.uno = null; S.reg = { k, c: R.c }; if (S.resid) D.listas[S.resid] = d.X.map((x, i) => d.Y[i] - R.f(x)); guardar(); return R; }
-const stCalc1 = d => { const u = stUno(d.X, d.F), S = stD(); S.uno = { m: u.m, s: u.sn }; S.reg = null; guardar(); return u; }, stCalc2 = d => { const L = stL2(d), S = stD(); S.uno = S.reg = null; guardar(); return L; };
+// Todos los resultados del último cálculo quedan en S.res, para leerlos desde un programa (ｅ y ｒ anchas: el coeficiente e y la correlación)
+const stGuarda = (...L) => { stD().res = Object.fromEntries(L.flat().reverse().filter(l => Array.isArray(l) && Number.isFinite(l[1])).map(([n, v]) => [({ Q1: 'Q₁', Q3: 'Q₃', e: 'ｅ', r: 'ｒ' })[n] || n, v])); };
+function stCalcReg(k, d) { const R = stReg(k, d), S = stD(); S.uno = null; S.reg = { k, c: R.c }; stGuarda(stL2(d), R.lin, (R.c.S || []).flatMap(([x, y], i) => [['x' + SUB[i + 1], x], ['y' + SUB[i + 1], y]])); if (S.resid) D.listas[S.resid] = d.X.map((x, i) => d.Y[i] - R.f(x)); guardar(); return R; }
+const stCalc1 = d => { const u = stUno(d.X, d.F), S = stD(); S.uno = { m: u.m, s: u.sn }; S.reg = null; stGuarda(stL1(u)); guardar(); return u; }, stCalc2 = d => { const L = stL2(d), S = stD(); S.uno = S.reg = null; stGuarda(L); guardar(); return L; };
 // ---------- pantallas comunes ----------
 // Resultado: líneas [rótulo, valor] o texto. teclas: {F5: ['COPY', fn]}
 const stDer = L => L.map(l => typeof l === 'string' ? l : [l[0].padStart(5), l[1]]);
-function stRes(tit, lin, teclas = {}, vuelve = modo) { modo = { nom: tit, p: 0, vuelve, lin, draw() { txt(tit, 0, 0); const n = 6; lin.slice(this.p, this.p + n).forEach((l, i) => txt(typeof l === 'string' ? l : l[0].padEnd(5) + '=' + (typeof l[1] === 'string' ? l[1] : stFmt(l[1])), 0, 8 + i * 8)); if (this.p + n < lin.length) txt('↓', 121, 48); if (this.p) txt('↑', 121, 8); barra([1, 2, 3, 4, 5, 6].map(i => teclas['F' + i] ? '!' + teclas['F' + i][0] : '')); if (!Object.keys(teclas).length) rect(0, 56, W, 8, 0); },
+function stRes(...a) { modo = stPant(...a); }
+function stPant(tit, lin, teclas = {}, vuelve = modo) { return { nom: tit, p: 0, vuelve, lin, draw() { txt(tit, 0, 0); const n = 6; lin.slice(this.p, this.p + n).forEach((l, i) => txt(typeof l === 'string' ? l : l[0].padEnd(5) + '=' + (typeof l[1] === 'string' ? l[1] : stFmt(l[1])), 0, 8 + i * 8)); if (this.p + n < lin.length) txt('↓', 121, 48); if (this.p) txt('↑', 121, 8); barra([1, 2, 3, 4, 5, 6].map(i => teclas['F' + i] ? '!' + teclas['F' + i][0] : '')); if (!Object.keys(teclas).length) rect(0, 56, W, 8, 0); },
   key(c) { if (c === 'DOWN') this.p = Math.min(Math.max(0, lin.length - 6), this.p + 1); if (c === 'UP') this.p = Math.max(0, this.p - 1); if (c === 'EXIT' || c === 'AC' || c === 'EXE') modo = this.vuelve; if (teclas[c]) intento(() => teclas[c][1]()); } }; }
 // Formulario con renglones elegibles. Campo: {n, v(), ops?: [páginas de [rótulo, fn]], num?: fn(valor)}
 function stForm(tit, campos, an, extra = {}) { const f = { nom: tit || 'STAT SET', i: 0, pg: 0, ed: null, vuelve: modo, ...extra, get F() { return campos(); },
@@ -92,9 +95,10 @@ const stCelda = s => { if (stLst.test(s)) return stEval(s); const v = CAS.ev(CAS
 // P( Q( R( t( y los estimados x̂ ŷ se reemplazan por su valor antes de evaluar (letras parecidas para no confundirlas con las variables P, Q y R)
 const st5 = v => +v.toPrecision(5), stNum = v => { if (!Number.isFinite(v)) stNo(); return '(' + String(v).replace('e+', 'ᴇ').replace('e', 'ᴇ') + ')'; };
 const stFP = { 'Ρ': t => st5(stFi(t)), 'Ԛ': t => st5(stFi(t) - .5), 'Ʀ': t => st5(stFi(-t)), t: x => { const u = stD().uno; if (!u || !(u.s > 0)) stNo(); return (x - u.m) / u.s; } };
+const stEstima = (q, v) => { const g = stD().reg; if (!g || !['Linear', 'Log', 'Exp', 'Power'].includes(g.k)) stNo(); const [a, b] = g.c, y = q === 'ŷ'; return ({ Linear: y ? a * v + b : (v - b) / a, Log: y ? a + b * Math.log(v) : Math.exp((v - a) / b), Exp: y ? a * Math.exp(b * v) : Math.log(v / a) / b, Power: y ? a * v ** b : (v / a) ** (1 / b) })[g.k]; };
 function stExpan(s) {
   for (let i; (i = s.search(new RegExp('[ΡԚƦ]\\(|(?<![a-z])t\\(|[' + stXH + 'ŷ]'))) >= 0;) {
-    if (s[i] === stXH || s[i] === 'ŷ') { let j = i; if (s[i - 1] === ')') { let n = 0; do { j--; if (s[j] === ')') n++; if (s[j] === '(') n--; } while (n && j > 0); while (j > 0 && /[a-z⁻¹√³]/i.test(s[j - 1])) j--; } else { const m = /(\d*\.?\d*(ᴇ-?\d+)?|Ans|π|[A-Zrθ])$/.exec(s.slice(0, i)); j = i - m[0].length; } if (j === i) stNo('Syn ERROR'); const g = stD().reg; if (!g || !['Linear', 'Log', 'Exp', 'Power'].includes(g.k)) stNo(); const v = evalNum(s.slice(j, i)), [a, b] = g.c, y = s[i] === 'ŷ'; s = s.slice(0, j) + stNum(({ Linear: y ? a * v + b : (v - b) / a, Log: y ? a + b * Math.log(v) : Math.exp((v - a) / b), Exp: y ? a * Math.exp(b * v) : Math.log(v / a) / b, Power: y ? a * v ** b : (v / a) ** (1 / b) })[g.k]) + s.slice(i + 1); continue; }
+    if (s[i] === stXH || s[i] === 'ŷ') { let j = i; if (s[i - 1] === ')') { let n = 0; do { j--; if (s[j] === ')') n++; if (s[j] === '(') n--; } while (n && j > 0); while (j > 0 && /[a-z⁻¹√³]/i.test(s[j - 1])) j--; } else { const m = /(\d*\.?\d*(ᴇ-?\d+)?|Ans|π|[A-Zrθ])$/.exec(s.slice(0, i)); j = i - m[0].length; } if (j === i) stNo('Syn ERROR'); s = s.slice(0, j) + stNum(stEstima(s[i], evalNum(s.slice(j, i)))) + s.slice(i + 1); continue; }
     let j = i + 2, n = 1; for (; j < s.length; j++) { if (s[j] === '(') n++; if (s[j] === ')' && !--n) break; } const a = s.slice(i + 2, j); if (!a) stNo('Syn ERROR'); s = s.slice(0, i) + stNum(stFP[s[i]](stEval(a))) + s.slice(j + 1);
   } return s;
 }
@@ -155,9 +159,14 @@ const stBorde = () => { if (D.cfg.axes !== 'On') return; const v = D.vw, m = (a,
 const stCruz = (i, j) => { for (let k = -2; k <= 2; k++) { px(i + k, j + k, -1); if (k) px(i + k, j - k, -1); } }, stMas = (i, j) => { for (const [a, b, w, h] of [[-1, -3, 3, 7], [-3, -1, 7, 3]]) rect(i + a, j + b, w, h, 1); rect(i, j - 2, 1, 5, 0); rect(i - 2, j, 5, 1, 0); };
 const stPie = (a, b) => { rect(0, 56, W, 8, 0); txt(a, 0, 57); txt(b, 64, 57); };
 const stBarras = (d, st, p) => { const N = []; d.X.forEach((x, i) => { if (x < st) return; const k = Math.floor((x - st) / p + 1e-9); if (k < 2000) N[k] = (N[k] || 0) + d.F[i]; }); return Array.from(N, v => v || 0); };
-function stGraficar(I) {
+// Datos de cada gráfico y, si hay histogramas, el intervalo sugerido
+function stArma(I) {
   const S = stD(); if (!I.length) stNo('No Graph'); const G = I.map(i => { const g = S.g[i], una = stUna(g.t), d = stDatos(g.x, una ? 0 : g.y, g.t === 'NPP' ? 0 : g.f), q = { i, g, d, una, t: g.t, k: stKR(g.t) }; if (q.k) { q.R = stReg(q.k, d); if (q.k === 'Sin') D.ang = 'Rad'; } if (una) q.u = stUno(d.X, d.F); if (g.t === 'N·Dis' && !(q.u.sn > 0)) stNo(); return q; }), H = G.filter(q => q.t === 'Hist' || q.t === 'Brkn');
-  if (!H.length) return STGR.abrir(G); const a = Math.min(...H.map(q => q.u.min)), b = Math.max(...H.map(q => q.u.max)), r = (b - a) / 9 || 1, e = 10 ** (Math.floor(Math.log10(r)) - 2), Q = { st: a, p: +(Math.ceil(r / e - 1e-9) * e).toPrecision(3) }, listo = () => { if (!(Q.p > 0)) stNo(); H.forEach(q => { q.B = stBarras(q.d, Q.st, Q.p); q.Q = { ...Q }; if (!q.B.length || q.B.length > 1000) stNo(); }); STGR.abrir(G); };
+  if (!H.length) return { G, H }; const a = Math.min(...H.map(q => q.u.min)), b = Math.max(...H.map(q => q.u.max)), r = (b - a) / 9 || 1, e = 10 ** (Math.floor(Math.log10(r)) - 2), Q = { st: a, p: +(Math.ceil(r / e - 1e-9) * e).toPrecision(3) }; return { G, H, Q };
+}
+const stInterv = (H, Q) => { if (!(Q.p > 0)) stNo(); H.forEach(q => { q.B = stBarras(q.d, Q.st, Q.p); q.Q = { ...Q }; if (!q.B.length || q.B.length > 1000) stNo(); }); };
+function stGraficar(I) {
+  const { G, H, Q } = stArma(I); if (!H.length) return STGR.abrir(G); const listo = () => { stInterv(H, Q); STGR.abrir(G); };
   const f = stForm('Set Interval', () => [{ n: 'Start', v: () => stFmt(Q.st), num: v => { Q.st = v; } }, { n: 'pitch', v: () => stFmt(Q.p), num: v => { if (!(v > 0)) stNo(); Q.p = v; } }, { n: 'Draw:[EXE]', exe: listo }], 5); const k0 = f.key; f.vuelve = STAT;
   f.draw = function () { STAT.draw(true); marco(9, 3, 110, 47); marco(10, 4, 108, 45); txt('Set Interval', 14, 8); this.F.forEach((q, i) => { const y = 24 + i * 8, s = i === this.i && i < 2; if (i === 2) return txt('Draw:[EXE]', 32, y); if (s && this.ed) { txt(q.n + ':', 14, y); return pintaEd(this.ed, 50, y, 1); } if (s) rect(12, y - 1, 104, 8, 1); txt(q.n + ':' + q.v(), 14, y, s ? 0 : 1); }); };
   f.key = function (c) { const h = !!this.ed; if (c === 'EXE' && !h) return void intento(listo); k0.call(this, c); if (this.i > 1) this.i = c === 'UP' ? 1 : 0; };
@@ -337,7 +346,7 @@ const STDI = {
 const stRunCalc = RUN.calc, stRunKey = RUN.key;
 RUN.calc = function (s) {
   const g = /^Graph Y=([ΡԚƦ])\((.*?)\)?$/.exec(s); if (s === 'Cls') return this.pone(s, tb('Done')); if (g) return void intento(() => { const t = stEval(g[2]), v = st5(stFP[g[1]](t)), f = { 'Ρ': x => x <= t, 'Ԛ': x => x >= Math.min(0, t) && x <= Math.max(0, t), 'Ʀ': x => x >= t }[g[1]]; D.ans = v; this.pone(s, tb(fmt(v))); VK.forEach((k, i) => { D.vw[k] = stVZ[i]; }); STNO.g = { f: stFiD, sh: f, t: F57[g[1]] === F57.P ? 'P' : g[1] === 'Ԛ' ? 'Q' : 'R', v }; STDI.R = { g: STNO.g }; STDI.pinta(); modo = STNO; guardar(); });
-  if (/^Graph Y=/.test(s)) { this.pone(s, null); return PRGM.correr('RUN', s); } if (!/[ΡԚƦŷ\uE012]|(?<![a-z])t\(/.test(s)) return stRunCalc.call(this, s);
+  if (BASIC.esOrden(s)) { this.pone(s, null); return PRGM.correr('RUN', s); } if (!/[ΡԚƦŷ\uE012]|(?<![a-z])t\(/.test(s)) return stRunCalc.call(this, s);
   const e = intento(() => stExpan(s)); if (e === undefined) return; const u = this.it[this.it.length - 1]; stRunCalc.call(this, e); const w = this.it[this.it.length - 1]; if (w !== u) { w.s = s; w.nl = new Ed(s).lineas().L.length; }
 };
 RUN.key = function (c, id) { stRunKey.call(this, c, id); if (c === 'OPTN' && capa) { const P = capa.pags; P[1][0] = ['PROB', [...L_PROB, ['P(', 'Ρ('], ['Q(', 'Ԛ('], ['R(', 'Ʀ('], ['t(', 't(']]]; P[1].splice(3, 0, ['STAT', [[stXH, stXH], ['ŷ', 'ŷ']]]); P.push(['', ['SKTCH', ['Cls', ['PLOT', ['PlotOn ', 'PlotOff ', 'PlotChg ']], ['LINE', ['F-Line ']], ['GRPH', [['Y=', 'Graph Y=']]]]]]); } };
