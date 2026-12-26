@@ -10,21 +10,21 @@ const FICHAS = String.raw`1|f|\femto|\fempto¦2|p|\pico¦3|n|\nano¦4|μ|\micro�
 8a|xnor¦8b|²|\x^2¦8c|🢒DMS|\Dms¦8d|∫(|\Integral(¦8e|Mod|\Mo¦8f|Σx²|\Sumx2¦91|asin ¦92|acos ¦93|atan ¦94|d|\Dec>¦95|log ¦96|³√|\curt¦97|Abs ¦98|nCr¦99|-|-¦9a|Xor|\xor¦
 9b|⁻¹|\x^-1¦9c|°|\Deg>¦9e|Med¦9f|Σx|\Sumx¦a0|Rec(¦a1|sinh ¦a2|cosh ¦a3|tanh ¦a4|o|\Oct>¦a5|e^|\e^x¦a6|Int ¦a7|Not |\ Not ¦a8|^|^¦a9|×|*¦aa|Or|\or¦ab|!|!¦ac|ʳ|\Rad>|\rad>¦
 ad|minY¦ae|minX¦af|n|\Cnt¦b1|asinh ¦b2|acosh ¦b3|atanh ¦b4|b|\Bin>¦b5|10^|\10^x¦b6|Frac ¦b7|Neg ¦b8|ˣ√|\xrt¦b9|÷|/¦ba|And|\and¦bb|⌟|\ab/c¦bc|ᵍ|\Gra>¦bd|maxY¦be|maxX¦
-bf|Σy²|\Sumy2¦c0|Ans¦c1|Ran# |\Ran#¦c2|x̅|\Meanx¦c3|y̅|\Meany¦c4|xρn|\Sdx¦c5|xρn₋₁|\Sdxn¦c6|yρn|\Sdy¦c7|yρn₋₁|\Sdyn¦c8|a|\Ra¦c9|b|\Rb¦ca|r|\Cor¦cb|x̂|\Eox¦cc|ŷ|\Eoy¦cd|r¦
+bf|Σy²|\Sumy2¦c0|Ans¦c1|Ran# |\Ran#¦c2||\Meanx¦c3||\Meany¦c4|xσn|\Sdx¦c5|xσn|\Sdxn¦c6|yσn|\Sdy¦c7|yσn|\Sdyn¦c8|a|\Ra¦c9|b|\Rb¦ca|ｒ|\Cor¦cb||\Eox¦cc|ŷ|\Eoy¦cd|r¦
 ce|θ|\theta¦cf|Σy|\Sumy¦d0|π|\Pi¦d1|Cls¦d2|Mcl¦d3|Rnd¦d4|Dec¦d5|Hex¦d6|Bin¦d7|Oct¦d8|Scl¦d9|Norm |\Norm¦da|Deg¦db|Rad¦dc|Gra¦dd|Eng¦de|Intg |\Intg¦df|Σxy|\Sumxy¦e0|Plot ¦
 e1|Line|\Line ¦e2|Lbl ¦e3|Fix ¦e4|Sci ¦e8|Dsz ¦e9|Isz ¦ea|Factor ¦eb|ViewWindow |\Range |\ViewWindow ¦ec|Goto |\Goto¦ed|Prog ¦ee|Graph Y=¦ef|Graph ∫(|\Graph Integral |\Graph Integral¦f0|Graph Y>¦
-f1|Graph Y<¦f2|Graph Y≥|\Graph Y>=¦f3|Graph Y≤|\Graph Y<=¦f4|Graph r=¦f5|Graph(X,Y)=(|\Graph (X,Y)=(¦f6|,¦fb|P(|\ProbP(¦fc|Q(|\ProbQ(¦fd|R(|\ProbR(¦fe|t(|\ProbT(¦
+f1|Graph Y<¦f2|Graph Y≥|\Graph Y>=¦f3|Graph Y≤|\Graph Y<=¦f4|Graph r=¦f5|Graph(X,Y)=(|\Graph (X,Y)=(¦f6|,¦fb|Ρ(|\ProbP(¦fc|Ԛ(|\ProbQ(¦fd|Ʀ(|\ProbR(¦fe|t(|\ProbT(¦
 7f00|Xmin¦7f01|Xmax¦7f02|Xscl¦7f04|Ymin¦7f05|Ymax¦7f06|Yscl¦7f08|Tθmin|\Tmin¦7f09|Tθmax|\Tmax¦7f0a|Tθptch|\Tptch¦7f0b|Xfct¦7f0c|Yfct¦7f0d|D Start¦7f0e|D End¦7f0f|D pitch¦
 7f10|RightXmin¦7f11|RightXmax¦7f12|RightXscl¦7f14|RightYmin¦7f15|RightYmax¦7f16|RightYscl¦7f18|RightTθmin|\RightTmin¦7f19|RightTθmax|\RightTmax¦
-7f1a|RightTθptch|\RightTptch¦7f1d|c|\Rc¦7f1e|d|\Rd¦7f1f|e|\Re¦7f20|Max(¦7f21|Det ¦7f22|Arg ¦7f23|Conjg |\Conj ¦7f24|ReP ¦7f25|ImP ¦7f26|d/dx(¦
+7f1a|RightTθptch|\RightTptch¦7f1d|c|\Rc¦7f1e|d|\Rd¦7f1f|ｅ|\Re¦7f20|Max(¦7f21|Det ¦7f22|Arg ¦7f23|Conjg |\Conj ¦7f24|ReP ¦7f25|ImP ¦7f26|d/dx(¦
 7f27|d²/dx²(|\d2/dxc(|\d2/dx2(¦7f28|Solve(¦7f29|Σ(|\Sum(¦7f2a|FMin(¦7f2b|FMax(¦7f2c|Seq(¦7f2d|Min(¦7f2e|Mean(|\Mean¦7f2f|Median(|\Median¦7f31|P/L-Orange¦7f32|P/L-Blue¦
 7f33|P/L-Green¦7f34|Orange ¦7f35|Blue ¦7f36|Green ¦7f37|OrangeG ¦7f38|BlueG ¦7f39|GreenG ¦7f40|Mat ¦7f41|Trn ¦7f42|*Row |\*Row(¦7f43|*Row+ |\*Row+(¦7f44|Row+ |\Row+(¦
 7f45|Swap |\Swap(¦7f46|Dim ¦7f47|Fill(¦7f48|Identity ¦7f49|Augment(¦7f4a|List→Mat(|\List->Mat(¦7f4b|Mat→List(|\Mat->List(|\Mat->List¦7f4c|Sum ¦7f4d|Prod ¦7f4e|Percent ¦
 7f4f|Cuml ¦7f50|i|\{i}¦7f51|List ¦7f55|∠¦7f60|Sim Coef¦7f61|Ply Coef¦7f62|Sim Result|\Sim result¦7f63|Ply Result|\Ply result¦7f6a|List1¦7f6b|List2¦7f6c|List3¦7f6d|List4¦
 7f6e|List5¦7f6f|List6¦7f70|Sim X¦7f71|Sim Y¦7f72|Sim Z¦7f73|Sim T¦7f74|Sim U¦7f75|Sim V¦7f76|Q₁|\Q1¦7f77|Q₃|\Q3¦7f78|x₁|\x1¦7f79|y₁|\y1¦7f7a|x₂|\x2¦7f7b|y₂|\y2¦
 7f7c|x₃|\x3¦7f7d|y₃|\y3¦7f80|Ply X1¦7f81|Ply X2¦7f82|Ply X3¦7f8f|Getkey¦7f90|F Result¦7f91|F Start¦7f92|F End¦7f93|F pitch¦7f94|R Result¦7f95|R Start¦7f96|R End¦
-7f97|R pitch¦7fa0|aₙ|a\R n|\R an¦7fa1|a\R n+|a\R n+|\R an1¦7fa2|R an2¦7fa3|ₙ|\R n¦7fa4|R a0¦7fa5|R a1¦7fa6|R a2¦7fa7|b₊|b\R n|\R bn¦7fa8|b\R n+|b\R n+|\R bn1¦7fa9|R bn2¦
-7faa|R b0¦7fab|R b1¦7fac|R b2¦7fad|aₙStart|a\R nStart|\anStart¦7fae|bₙStart|b\R nStart|\bnStart¦7fb0| And | \And ¦7fb1| Or | \Or ¦7fb3|Not ¦7ff0|Y|\Y ¦7ff1|r|\{r} ¦
+7f97|R pitch¦7fa0|aₙ|a\R n|\R an¦7fa1|aₙ₊₁|a\R n+|\R an1¦7fa2|aₙ₊₂|\R an2¦7fa3|ₙ|\R n¦7fa4|a₀|\R a0¦7fa5|a₁|\R a1¦7fa6|a₂|\R a2¦7fa7|bₙ|b\R n|\R bn¦7fa8|bₙ₊₁|b\R n+|\R bn1¦7fa9|bₙ₊₂|\R bn2¦
+7faa|b₀|\R b0¦7fab|b₁|\R b1¦7fac|b₂|\R b2¦7fad|aₙStart|a\R nStart|\anStart¦7fae|bₙStart|b\R nStart|\bnStart¦7fb0| And | \And ¦7fb1| Or | \Or ¦7fb3|Not ¦7ff0|Y|\Y ¦7ff1|r|\{r} ¦
 7ff2|Xt|\Xt ¦7ff3|Yt|\Yt ¦7ff4|X|\X ¦f700|If ¦f701|Then ¦f702|Else ¦f703|IfEnd¦f704|For ¦f705| To | \To ¦f706| Step | \Step ¦f707|Next|\Next ¦f708|While ¦f709|WhileEnd¦
 f70a|Do¦f70b|LpWhile |\LpWhile¦f70c|Return¦f70d|Break¦f70e|Stop¦f710|Locate ¦f711|Send(¦f712|Receive(¦f718|ClrText¦f719|ClrGraph¦f71a|ClrList |\ClrList¦f720|DrawGraph¦
 f722|DrawDyna¦f723|DrawStat¦f724|DrawFTG-Con¦f725|DrawFTG-Plt¦f726|DrawR-Con¦f727|DrawR-Plt¦f728|DrawRΣ-Con|\DrawR-SumCon|\DrawRSum-Con¦
@@ -48,19 +48,23 @@ const LARGO = L => L.sort((a, b) => b[0].length - a[0].length), PAL = LARGO([...
 
 // Parte un programa en [texto, código]; el código es null si la calculadora no tiene ese signo.
 // Entre comillas y en los comentarios las palabras van letra por letra.
+const FUN = { Y: 0x7ff0, r: 0x7ff1, Xt: 0x7ff2, Yt: 0x7ff3, X: 0x7ff4 }, SOLAS = { r: 0xcd, i: 0x7f50, a: 0xc8, b: 0xc9, c: 0x7f1d, d: 0x7f1e, n: 0xaf }; // Y₁ y demás funciones; letras que solas son una variable o un resultado
 function partir(s) {
   const o = []; let i = 0, str = false, com = false; const pon = (t, k) => o.push([t, k]);
   while (i < s.length) {
     const c = s[i], lit = str || com, w = PAL.find(([t]) => s.startsWith(t, i) && (!lit || t.length === 1));
     if (c === '\n') str = com = false; else if (c === '"' && !com) str = !str; else if (c === "'" && !str) com = true;
-    if (!lit && c === 'Y' && SUB.includes(s[i + 1] || ' ')) { pon('Y', 0x7ff0); i++; continue; }
-    if (SUB.includes(c)) { pon(c, 48 + SUB.indexOf(c)); i++; continue; }
+    const y = !lit && /^(Xt|Yt|[XYr])(?=[₀-₉])/.exec(s.slice(i, i + 3)); if (y) { pon(y[1], FUN[y[1]]); i += y[1].length; continue; }
+    const g = !lit && /^(File|VarList) ?([1-6])/.exec(s.slice(i, i + 9)); if (g) { pon(g[1] + g[2], COD.get(g[1] + g[2]).k); i += g[0].length; continue; }
+    if (SUB.includes(c)) { const a = o[o.length - 1], num = a && (a[1] >= 0x7ff0 && a[1] <= 0x7ff4 || a[3] === 'número'); o.push(num ? [c, 48 + SUB.indexOf(c), lit, 'número'] : [c, null, lit]); i++; continue; } // sólo el número de una función
     if (c === '³' && !w) { pon('^', 0xa8); pon('3', 0x33); i++; continue; }
     if (w) {
       const [t, f] = w; let k = f.k; i += t.length; if (t === '-') { const a = o[o.length - 1], q = a && PORCOD.get(a[1]); k = lit || a && !(q && / $/.test(q.t)) && /[\w)\]}²³!°θπ.¹%#]$/.test(a[0]) ? 0x99 : 0x87; }
       if (!lit && t.length > 1) { if (/ $/.test(f.t) && s[i] === ' ') i++; if (f.t[0] === ' ' && o.length && o[o.length - 1][0] === ' ') o.pop(); } pon(t, k); continue;
     }
-    if (!lit && c === 'r') pon(c, 0xcd); else if (!lit && c === 'i') pon(c, 0x7f50); else if (!lit && c === 'e' && !/[a-zA-Z]/.test(s[i - 1] || '')) { pon('e^', 0xa5); pon('1', 0x31); } else pon(c, ASCII(c) ? c.charCodeAt(0) : null); i++;
+    const an = s[i - 1] || '', si = s[i + 1] || '', suelta = !/[a-z]/.test(an + si); // una minúscula pegada a otras es una palabra que la calculadora no tiene
+    if (!lit && c === 'e' && suelta) { pon('e^', 0xa5); pon('1', 0x31); } else if (!lit && SOLAS[c] && suelta && ('ri'.includes(c) || !/[A-Z]/.test(an))) pon(c, SOLAS[c]);
+    else if (!lit && /[a-z]/.test(c)) o.push([c, null, false, /[a-zA-Z]*$/.exec(s.slice(0, i))[0] + /^[a-zA-Z]*/.exec(s.slice(i))[0]]); else o.push([c, ASCII(c) ? c.charCodeAt(0) : null, lit]); i++;
   }
   return o;
 }
@@ -68,11 +72,11 @@ function partir(s) {
 function unir(L) {
   let s = '', y = 0, esp = false; for (const x of L) {
     const f = typeof x === 'string' ? null : x, t = f ? f.t : x; if (y && /^\d$/.test(t)) { s += SUB[t]; y--; continue; }
-    y = f && f.k === 0x7ff0 ? 2 : 0; s = (t === '(' && esp ? s.slice(0, -1) : s) + t; esp = !!f && /^[^ ].* $/.test(t);
+    y = f && f.k >= 0x7ff0 && f.k <= 0x7ff4 ? 2 : 0; s = (t === '(' && esp ? s.slice(0, -1) : s) + t; esp = !!f && /^[^ ].* $/.test(t);
   }
   return s;
 }
-function aBytes(s) { const o = []; for (const [t, k] of partir(s)) { if (k === null) throw ERR('Sin código: ' + t); if (k > 255) o.push(k >> 8); o.push(k & 255); } return Uint8Array.from(o); }
+function aBytes(s) { const o = []; for (let [t, k, lit, palabra] of partir(s)) { if (k === null && lit) k = 63; /* en un cartel va ? */ if (k === null) throw ERR('Sin código: ' + (palabra || t)); if (k > 255) o.push(k >> 8); o.push(k & 255); } return Uint8Array.from(o); }
 function deBytes(b) { const L = []; for (let i = 0; i < b.length; i++) { let k = b[i]; if (k === 0 || k === 0xff) break; if (k === 0x7f || k === 0xf7) k = k << 8 | b[++i]; const f = PORCOD.get(k); if (f) L.push(f); else if (k >= 32 && k < 127) L.push(String.fromCharCode(k)); else throw ERR('Código ' + k.toString(16).toUpperCase()); } return unir(L); }
 
 // ---------- archivos .cat: formato de texto que usan los programas de PC para las calculadoras Casio ----------
