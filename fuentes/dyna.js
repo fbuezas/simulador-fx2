@@ -10,6 +10,9 @@ const dyCoef = y => { const t = y.ty || 'Y=', no = t === 'P' ? 'T' : t === 'r=' 
 const dyTit = y => { const t = y.ty || 'Y='; return ((t === 'P' ? 'f' : t[0]) + (y.i + 1) + (t === 'P' ? '=' : t[1]) + y.s + (t === 'P' ? ',' + y.s2 : '')).slice(0, 21); };
 const dyRango = () => { const { ini, fin, paso } = dySt(), n = Math.floor((fin - ini) / paso + 1e-9) + 1; if (!paso || !(n >= 1 && n <= DY_TOPE)) throw CAS.MA('Rng ERROR'); return Array.from({ length: n }, (_, k) => +(ini + k * paso).toPrecision(12)); };
 
+// Rótulos del cuadro: la función arriba y el valor del coeficiente abajo
+const dyRotulo = (y, x) => { if (dySt().gfunc === 'On') { const s = dyTit(y); rect(0, 0, s.length * 6 + 1, 8, 0); txt(s, 0, 0); } const s = dySt().v + '=' + fmt(x); rect(5, 56, s.length * 6 + 1, 8, 0); txt(s, 6, 57); };
+
 const DYNA = {
   __proto__: GRPH, nom: 'DYNA', i: 0, ed: null, pg: 0,
   draw() { GRPH.draw.call(this); rect(0, 0, W, 8, 1); const T = D.tipo; chico('DYNAMIC FUNC :' + (T === 'P' ? 'PARAM' : T === 'X=' ? 'X=C' : T), 3, 1, 0); barra(this.pg ? ['', '', '!B-IN', '', '', '!▷'] : ['!SEL', '!DEL', 'TYPE', '!VAR', '!RCL', '!▷']); },
@@ -84,7 +87,7 @@ const DYAN = {
     const f = this.estado(); if (f !== this.firma) { try { this.X = dyRango(); nT(); this.C = []; this.firma = f; this.k = Math.min(this.k, this.X.length - 1); } catch (e) { this.corta(e); return modo.draw(); } }
     this.marcha(); const n = this.X.length, m = this.C.length;
     if (m < n) { marco(8, 9, 112, 38); rect(120, 11, 2, 38, 1); rect(10, 47, 112, 2, 1); txt('One Moment Please', 13, 17); marco(18, 30, 92, 9); rect(19, 31, Math.round(90 * m / n), 7, 1); rect(123, 1, 4, 4, 1); return; }
-    LCD.set(this.C[this.k]); if (dySt().gfunc === 'On') { const s = dyTit(DYVAR.y); rect(0, 0, s.length * 6 + 1, 8, 0); txt(s, 0, 0); } const s = dySt().v + '=' + fmt(this.X[this.k]); rect(5, 56, s.length * 6 + 1, 8, 0); txt(s, 6, 57);
+    LCD.set(this.C[this.k]); dyRotulo(DYVAR.y, this.X[this.k]);
   },
   key(c) {
     const n = this.X.length; if (c === 'EXIT') { modo = DYVAR; return; } if (c === 'AC') return this.GT(); if (this.C.length < n) return;
