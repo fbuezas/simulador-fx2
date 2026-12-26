@@ -38,5 +38,15 @@ const falla = p => p.then(() => 'nada', e => e.message);
   [a, z] = par(); t('signo sin código', await falla(S.enviar(a, [['X', '1+∞']])), 'Sin código: ∞');
   // Ya existe: la calculadora contesta 21
   for (const si of [true, false]) { let v = 0; [a, z] = par((b, q) => q === 'recibe' && b.length === 1 && b[0] === 6 && ++v === 2 ? [0x21] : b); const pide = z.escribe; if (si) z.lee = (l => async ms => { const b = await l(ms); if (b === 6 && v === 2) { v = 3; await pide.call(z, [6]); return null; } return b; })(z.lee.bind(z)); let corta = false; const rec = falla(S.recibir(z, { corta: () => corta })); t('ya existe ' + si, await falla(S.enviar(a, [['X', '1']], { pisar: () => si })), si ? 'nada' : 'Break'); corta = true; await rec; }
+  // ---------- Send( y Receive( ----------
+  const h = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(' ');
+  t('END', S.paquete(S.FINAL).at(-1).toString(16) + ' ' + S.paquete(S.FINAL).length, '56 50'); // la suma que da el documento
+  t('-0.0125', h(S.aNumero(-0.0125)), '01 25 00 00 00 00 00 00 50 98'); t('123.45', h(S.aNumero(123.45)), '01 23 45 00 00 00 00 00 01 02'); t('0', h(S.aNumero(0)), '00 00 00 00 00 00 00 00 00 00');
+  for (const v of [0, 1, -1, 1 / 3, -2.5e-99, 9.99999999999999e99, 1e-7, 1234567890.12345]) t('número ' + v, S.deNumero(S.aNumero(v)), +v.toPrecision(15));
+  const V = { A: 5, B: [1, -2], θ: -1e-20 }, o = []; [a, z] = par(); let corta = false; const lado = falla(S.atiende(z, { valor: n => V[n], guarda: (n, v) => { V[n] = v; }, avisa: s => o.push(s), corta: () => corta }));
+  await S.mandaVar(a, 'X', 3.5); await S.mandaVar(a, 'r', [0, 1]); await S.mandaVar(a, 'A', undefined); await new Promise(r => setTimeout(r, 50)); t('Send', [V.A, V.B, V.θ, V.X, V.r].join('|'), '|1,-2|-1e-20|3.5|0,1');
+  t('Receive', JSON.stringify([await S.pideVar(a, 'X'), await S.pideVar(a, 'B'), await S.pideVar(a, 'θ'), await S.pideVar(a, 'Z') === undefined]), '[3.5,[1,-2],-1e-20,true]');
+  const u = a.T.lastIndexOf(0x15); t('pedido', h(a.T.slice(u, u + 14)), '15 3a 52 45 51 00 56 4d ff ff ff ff 5a ff'); await new Promise(r => setTimeout(r, 50)); t('avisos', o.join(), 'Send(X),Send(r),Send(A),Receive(X),Receive(B),Receive(θ),Receive(Z)');
+  corta = true; t('corta', await lado, 'Break'); [a] = par(); t('sin aparato', await falla(S.mandaVar(a, 'A', 1)), 'Com ERROR');
   console.log(bien + ' bien, ' + mal + ' mal'); process.exit(mal ? 1 : 0);
 })();

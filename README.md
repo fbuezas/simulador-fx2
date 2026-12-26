@@ -54,7 +54,12 @@ El cable USB oficial, SB-88, tiene un chip propio y probablemente no sirva.
 2. En la calculadora, *LINK → Transmit* y mandar un programa.
 3. Para el otro lado, primero dejar la calculadora esperando en *Receive* y después usar *F1 TRAN*.
 
-Conviene empezar recibiendo: la documentación del protocolo está incompleta y el simulador copia de ahí los datos que le faltan para transmitir. Si algo falla, *F6 LOG* guarda todo lo que pasó por el cable. Sólo pasa programas. Antes de la primera prueba, conviene tener un respaldo de lo que haya en la calculadora.
+Conviene empezar recibiendo: la documentación del protocolo está incompleta y el simulador copia de ahí los datos que le faltan para transmitir. Si algo falla, *F6 LOG* guarda todo lo que pasó por el cable. De LINK sólo pasa programas. Antes de la primera prueba, conviene tener un respaldo de lo que haya en la calculadora.
+
+**`Send(` y `Receive(`** pasan variables (A a Z, r y θ) a 9600 bps, según [esta descripción](https://www.grindheim.net/electronics/casio-comm.pdf). Listas y matrices todavía no.
+
+- *F3 REM* en la pantalla Cable: la calculadora real ejecuta `Send(A)` o `Receive(A)` y el simulador guarda o contesta su variable.
+- En un programa del simulador: primero se elige el puerto con *F5 PORT*, y del otro lado tiene que haber un aparato que conteste, por ejemplo un Arduino con [esta librería](https://github.com/nsg21/Arduino-Casio-Serial-library).
 
 ## Armar
 
