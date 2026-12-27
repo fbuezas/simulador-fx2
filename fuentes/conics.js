@@ -49,8 +49,8 @@ const coNum = v => { const s = fmt(v); return (s.length > 14 ? corto(v, 14) : s)
 const CONICS = {
   nom: 'CONICS', i: 0, top: 0,
   draw() {
-    rect(0, 0, W, 8, 1); chico('CONICS', 3, 1, 0); const B = CO_EC.map(e => e[1]()), al = B.map(b => b.h + 2); if (this.top > this.i) this.top = this.i; while (al.slice(this.top, this.i + 1).reduce((a, b) => a + b, 0) > 47) this.top++;
-    for (let k = this.top, y = 9; k < B.length && y + al[k] <= 57; y += al[k++]) { B[k].d(2, y + 1); if (k === this.i) for (let a = 0; a < 103; a++) for (let b = 0; b < al[k]; b++) if (y + b < 56) px(a, y + b, -1); }
+    txt('Conics Equation', 1, 0); const B = CO_EC.map(e => e[1]()), al = B.map(b => b.h + 2); if (this.top > this.i) this.top = this.i; while (al.slice(this.top, this.i + 1).reduce((a, b) => a + b, 0) > 47) this.top++;
+    for (let k = this.top, y = 8; k < B.length && y + al[k] <= 57; y += al[k++]) { B[k].d(2, y + 1); if (k === this.i) for (let a = 0; a < 103; a++) for (let b = 0; b < al[k]; b++) if (y + b < 56) px(a, y + b, -1); }
     coIcono(this.i, 103, 10); barra([]);
   },
   key(c) { const n = CO_EC.length; if (c === 'UP') this.i = (this.i + n - 1) % n; if (c === 'DOWN') this.i = (this.i + 1) % n; if (c === 'EXE') this.coef(); if (c === 'EXIT') ir(MENU); },
@@ -72,13 +72,13 @@ const COGRAF = Object.assign(Object.create(GRAF), {
   pinta() { this.fi = this.firma(); const s = LCD.slice(); cls(); try { ejes(); coDibuja(this.c); this.buf.set(LCD); } finally { LCD.set(s); } },
   GT() { this.limpio(); modo = this.vuelve; },
   draw() {
-    if (this.fi !== this.firma()) { this.limpio(); this.pinta(); } if (this.pun || this.mar || this.msg) return GRAF.draw.call(this); LCD.set(this.buf);
-    const cruz = (i, j) => { for (let k = -2; k <= 2; k++) { px(i + k, j + k, -1); if (k) px(i + k, j - k, -1); } }, pie = (a, b) => { rect(0, 56, W, 8, 0); chico(a, 0, 58); if (b) chico(b, 64, 58); };
+    if (this.fi !== this.firma()) { this.limpio(); this.pinta(); } if (this.pun || this.mar || this.msg) return GRAF.draw.call(this); ponG(this.buf);
+    const cruz = (i, j) => { cruz7(i, j); }, pie = (a, b) => { rect(0, 56, W, 8, 0); chico(a, 0, 58); if (b) chico(b, 64, 58); };
     if (this.cur) {
-      const [x, y, i, j] = this.cur.p, t = this.cur.t; if (j > 20) coCab(this.n); cruz(i, j); if (D.cfg.coord === 'On') pie('X=' + coNum(x), 'Y=' + coNum(y));
-      if (D.cfg.slope === 'On') { const [a, b] = this.c.gr(x, y), m = -a / b, s = 'dY/dX=' + (Math.abs(m) < 1e12 ? coNum(m || 0) : 'ERROR'); rect(0, 49, s.length * 4 + 1, 7, 0); chico(s, 0, 50); } if (t) { rect(W - t.length * 4 - 2, 49, t.length * 4 + 2, 7, 0); chico(t, W - t.length * 4 - 1, 50); }
+      const [x, y, i, j] = this.cur.p, t = this.cur.t; if (j > 20) coCab(this.n); cruz(i, j); if (D.cfg.coord === 'On') pie('X=' + coN(x), 'Y=' + coN(y));
+      if (D.cfg.slope === 'On') { const [a, b] = this.c.gr(x, y), m = -a / b, s = 'dY/dX=' + (Math.abs(m) < 1e12 ? coN(m || 0, 4) : 'ERROR'); rect(0, 49, s.length * 4 + 1, 7, 0); chico(s, 0, 50); } if (t) { rect(W - t.length * 4 - 2, 49, t.length * 4 + 2, 7, 0); chico(t, W - t.length * 4 - 1, 50); }
     } else if (this.res) {
-      const r = this.res, q = r.L[r.i]; if (r.dib) r.dib(); coCab(this.n); if (q && !q.s) cruz(Math.round(lim(pxX(q[0]))), Math.round(lim(pxY(q[1])))); if (q) { if (q.s) pie(q.s); else pie('X=' + coNum(q[0]), 'Y=' + coNum(q[1])); }
+      const r = this.res, q = r.L[r.i]; if (r.dib) r.dib(); coCab(this.n); if (q && !q.s) cruz(Math.round(lim(pxX(q[0]))), Math.round(lim(pxY(q[1])))); if (q) { if (q.s) pie(q.s); else pie('X=' + coN(q[0]), 'Y=' + coN(q[1])); }
       rect(W - r.t.length * 4 - 2, 49, r.t.length * 4 + 2, 7, 0); chico(r.t, W - r.t.length * 4 - 1, 50);
     } else barra(this.pg ? ['PICT', '', '', '', '', '!▷'] : ['!TRACE', 'ZOOM', 'SKTCH', 'G-SLV', '!RE-G', '!▷']);
   },

@@ -11,7 +11,7 @@ html = f'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulador Algebra FX 2.0</title>
 <meta name="claude:search" content="Simulador no oficial de una calculadora gráfica con álgebra simbólica, la Algebra FX 2.0. Tiene pantalla de 128 por 64 puntos y teclado completo: cálculo, gráficos y tablas, ecuaciones, programas en Basic y CAS. Anda en computadora y en celular.">
-<meta name="theme-color" content="#6b687a">
+<meta name="theme-color" content="#66696b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FX 2.0">
@@ -19,7 +19,7 @@ html = f'''<!DOCTYPE html>
 <link rel="apple-touch-icon" href="data:image/png;base64,{ico}">
 <style>
 body{{margin:0;overscroll-behavior:none}}
-@media (max-width:500px),(max-height:500px){{body{{background:#575465}}}}
+@media (max-width:500px),(max-height:500px){{body{{background:#505356}}}}
 {lee('teclado.css')}
 </style></head>
 <body><div id="calc"></div>
@@ -38,7 +38,7 @@ if '--sitio' in sys.argv:
         'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'lang': 'es',
         'name': 'Simulador FX 2.0', 'short_name': 'FX 2.0',
         'description': 'Simulador no oficial de la calculadora Algebra FX 2.0',
-        'theme_color': '#6b687a', 'background_color': '#575465',
+        'theme_color': '#66696b', 'background_color': '#505356',
         'icons': [{'src': 'icono.png', 'sizes': '512x512', 'type': 'image/png'},
                   {'src': 'icono_180.png', 'sizes': '180x180', 'type': 'image/png'},
                   {'src': 'icono_cuadrado.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'maskable'}],

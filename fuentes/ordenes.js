@@ -21,8 +21,9 @@ const orReg = Object.fromEntries(stREG.map(([k, , n]) => [k === 'MedMed' ? 'Med-
 const ORDENES = {
   DrawGraph(P) { const L = activas(); if (!L.length) throw CAS.MA('No Function'); orDib(P, () => { orFondo(); L.forEach(dibujaFn); sombra(L); }); },
   'DispF-Tbl'(P) { const t = orTabla(); t.arma(); P.graf = t; }, 'DrawFTG-Con'(P) { const t = orTabla(); t.arma(); orDib(P, () => { orFondo(); t.traza(true); }); }, 'DrawFTG-Plt'(P) { const t = orTabla(); t.arma(); orDib(P, () => { orFondo(); t.traza(false); }); },
+  Factor(P, x, y = x) { D.fact = [orPos(x), orPos(y)]; }, ZoomAuto() { const L = activas(); if (!L.length) throw CAS.MA('No Function'); const y = L.flatMap(l => l.f ? Array.from({ length: 127 }, (_, i) => l.f(gx(i))) : []).filter(Number.isFinite); if (!y.length) return; let a = Math.min(...y), b = Math.max(...y); if (a === b) { a--; b++; } Object.assign(D.vw, { ymin: a - (b - a) * .05, ymax: b + (b - a) * .05 }); },
   DrawDyna: P => orDyna(P), 'D Var'(P, v) { dySt().v = v; },
-  StoPict(P, k) { pictSto(orNum(k, 1, 6), P.gb); }, RclPict(P, k) { orDib(P, () => pictPone(k)); }, StoGMEM(P, k) { gmemSto(orNum(k, 1, 20)); }, RclGMEM(P, k) { gmemRcl(k); },
+  StoPict(P, k) { pictSto(orNum(k, 1, 20), P.gb); }, RclPict(P, k) { orDib(P, () => pictPone(k)); }, StoGMEM(P, k) { gmemSto(orNum(k, 1, 20)); }, RclGMEM(P, k) { gmemRcl(k); },
   'StoV-Win'(P, k) { D.vwm[orNum(k, 1, 6)] = { vw: VK.map(n => D.vw[n]), vt: [D.vt.min, D.vt.max, D.vt.ptch] }; guardar(); },
   'RclV-Win'(P, k) { const m = D.vwm[k]; if (!m) throw CAS.MA('No Data'); VK.forEach((n, i) => { D.vw[n] = m.vw[i]; }); D.vt = { min: m.vt[0], max: m.vt[1], ptch: m.vt[2] }; orDib(P, orFondo); },
   'BG-Pict'(P, k) { if (!D.pict[k]) throw CAS.MA('No Data'); dySt().bg = k; }, VarList(P, k) { D.tab.lista = orNum(k, 1, 20); }, File(P, k) { stArch(orNum(k, 1, 6)); },
@@ -60,6 +61,7 @@ const hostModos = P => ({
   orden: (n, a) => ORDENES[n](P, ...a), opcion: o => OR_OPC[o](), normal: (n, x) => stFP[n](x), estima: stEstima,
   lee(n) {
     if (n === 'F Result') { const t = orTabla(); t.arma(); return orCols(t.col); } if (n === 'R Result') { const t = orRecur(); t.calc(); return orCols(t.col); }
+    if (/^(Sim|Ply) /.test(n)) { const m = D.eqres && D.eqres[n]; if (!m) throw CAS.MA('No Data'); return m; }
     const v = orVar(n); if (v) return v[0][v[1]] || 0; const r = stD().res; if (!r || r[n] === undefined) throw CAS.MA('No Data'); return r[n];
   },
   pone(n, x) { const v = orVar(n), d = rcSt(); if (!v) throw CAS.MA('Arg ERROR'); v[0][v[1]] = v[2] ? v[2](x) : x; if (/[₀₂]$/.test(n)) d.b = n[1] === '₀' ? 0 : 1; else if (/₁$/.test(n) && d.t === 1) d.b = 1; }, // a₀ o a₁: desde qué término arranca

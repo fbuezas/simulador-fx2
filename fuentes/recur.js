@@ -32,8 +32,8 @@ const RECUR = {
   setup: () => [{ n: 'Σ Display', v: () => rcSt().sigma, ops: ONOFF.map(([r, v]) => ['!' + r, () => { rcSt().sigma = v; }]) }, F_GRAF[0], F_ANG(['Deg', 'Rad', 'Gra']), ...F_EJES, F_DISP],
   ins(s) { this.ed = this.ed || new Ed(); if (s === 'X') s = 'n'; this.ed.ins(s); }, GT() { if (this.fija()) intento(() => RCTAB.abrir()); }, salir() { this.ed = null; },
   draw() {
-    const { t } = rcSt(); rect(0, 0, W, 8, 1); chico('RECURSION', 3, 1, 0); chico(rcCab(0, t) + '=', 106, 1, 0);
-    this.F.forEach((f, k) => { const y = 9 + k * 16, n = rcNom(k), x = n.length * 6, m = Math.floor((W - x - 7) / 6), s = k === this.i; txt(n, 0, y); if (f.s && f.on) { rect(x, y - 1, 6, 8, 1); txt('=', x, y, 0); } else txt(f.s ? '=' : ':', x, y); if (s && this.ed) pintaEd(this.ed, x + 7, y, 2, Math.max(0, this.ed.lineas(m).cu[0] - 1)); else { txt(f.s.slice(0, m), x + 7, y); txt(f.s.slice(m, 2 * m), x + 7, y + 8, 1, 56); if (s) for (let a = 0; a < x; a++) for (let b = 0; b < 8; b++) px(a, y + b - 1, -1); } });
+    const { t } = rcSt(); txt('Recursion', 1, 0);
+    this.F.forEach((f, k) => { const y = 8 + k * 16, n = rcNom(k), x = 1 + n.length * 6, m = Math.floor((W - x - 6) / 6), s = k === this.i, g = f.s ? '=' : ':'; txt(n + g, 1, y); if (s && this.ed) return void pintaEd(this.ed, x + 6, y, 2, Math.max(0, this.ed.lineas(m).cu[0] - 1)); if (f.s && f.on) { rect(x, y, 5, 7, 1); txt(g, x, y, 0); } txt(f.s.slice(0, m), x + 6, y); txt(f.s.slice(m, 2 * m), x + 6, y + 8, 1, 56); if (s) invierte(y); });
     barra(this.ed ? ['!ₙ', '!ᵃₙ', '!ᵇₙ', 'ₙ.ᵃₙ·', '!RANG', '!TABL'] : ['!SEL', '!DEL', 'TYPE', 'ₙ.ᵃₙ·', '!RANG', '!TABL']);
   },
   fija() { if (!this.ed) return true; return intento(() => { const s = this.ed.s.trim(), f = this.F[this.i]; if (s) rcLee(s, rcSt().t); f.s = s; f.on = true; this.ed = null; guardar(); return true; }); },
@@ -41,7 +41,7 @@ const RECUR = {
     const d = rcSt(), t = d.t, nom = () => t === 2 ? [...RC].flatMap(c => [c + d.b, c + (d.b + 1)]) : t ? [...RC].map(c => c + d.b) : [], ver = n => n[0] + SUB[+n[1]], N = nom().length;
     const C = [['Start', d.ini], ['End', d.fin], ...nom().map(n => [ver(n), d.v[n] || 0]), ...(t === 1 ? [...RC].map((c, k) => [c + 'ₙStr', d.str[k]]) : [])], toma = () => nom().forEach((n, i) => { d.v[n] = C[2 + i][1]; });
     const pone = b => (_, i, f) => { if (!f.fija()) return; toma(); d.b = b; nom().forEach((n, k) => { C[2 + k][0] = ver(n); C[2 + k][1] = d.v[n] || 0; }); };
-    formulario('TABLE RANGE ' + rcCab(-1, t), C, L => { toma(); if (t === 1) d.str = L.slice(2 + N); if (L[0] % 1 || L[1] % 1 || L[1] < L[0]) throw CAS.MA('Rng ERROR'); d.ini = L[0]; d.fin = L[1]; }, { sale: true, barra: t ? ['!ᵃ0', '!ᵃ1', '', '', '', ''] : ['', '', '', '', '', ''], ...(t ? { F1: pone(0), F2: pone(1) } : {}) });
+    formulario('Table Range', C, L => { toma(); if (t === 1) d.str = L.slice(2 + N); if (L[0] % 1 || L[1] % 1 || L[1] < L[0]) throw CAS.MA('Rng ERROR'); d.ini = L[0]; d.fin = L[1]; }, { sale: true, cab: ['Table Range  ' + rcNom(0, t)], barra: t ? ['!ᵃ0', '!ᵃ1', '', '', '', ''] : ['', '', '', '', '', ''], ...(t ? { F1: pone(0), F2: pone(1) } : {}) });
   },
   key(c) {
     const e = this.ed, d = rcSt(), sim = () => abrirF(3, rcSim(d.t));
@@ -59,10 +59,8 @@ const RCTAB = {
   nom: 'RECUR TABLE', r: 0, c: 0, abrir() { this.calc(); this.r = this.c = 0; this.vuelve = RECUR; capa = null; modo = this; }, firma: () => rcSt().sigma + D.ang,
   calc() { const q = this.q = rcCalc(), S = rcSt().sigma === 'On'; this.k = this.firma(); this.col = [{ n: rcCab(-1, q.t), v: q.N }, ...q.act.flatMap(k => [{ n: rcCab(k, q.t), v: q.T[k] }, ...(S ? [{ n: 'Σ' + rcCab(k, q.t), v: rcSuma(q.T[k]) }] : [])])]; this.c = Math.min(this.c || 0, this.col.length - 1); },
   draw() {
-    if (this.k !== this.firma()) this.calc(); const n = this.q.N.length, m = Math.min(4, this.col.length), c0 = Math.max(0, Math.min(this.c - 2, this.col.length - m)), r0 = Math.max(0, Math.min(this.r - 2, n - 4)), x1 = 13 + m * 27;
-    for (let k = 0; k < m; k++) { const C = this.col[k + c0], x = 13 + k * 27; chico(C.n, x + 13 - C.n.length * 2, 2); rect(x + 1, 8, 25, 1, 1); for (let i = 0; i < 4 && i + r0 < n; i++) { const s = corto(C.v[i + r0], 6).replace('ᴇ', 'E'), y = 12 + i * 8, sel = k + c0 === this.c && i + r0 === this.r; if (sel) rect(x + 1, y - 1, 25, 7, 1); chico(s, x + 26 - s.length * 4, y, sel ? 0 : 1); } }
-    const a = r0 ? 10 : 11, b = r0 + 4 < n ? 43 : 42; rect(11, a, 1, b - a, 1); rect(x1, a, 1, b - a, 1); if (!r0) { rect(11, 11, 3, 1, 1); rect(x1 - 1, 11, 2, 1, 1); } if (r0 + 4 >= n) { rect(11, 42, 3, 1, 1); rect(x1 - 1, 42, 2, 1, 1); }
-    const v = this.col[this.c].v[this.r], s = Number.isFinite(v) ? fmt(v) : 'ERROR', g = rcSt().sigma === 'On' ? '' : '!'; txt(s, W - s.length * 6, 47); barra(['!Re-T', '!DEL·A', '', this.q.t === 1 ? '!WEB' : '', g + 'G·CON', g + 'G·PLT']);
+    if (this.k !== this.firma()) this.calc(); tablaC({ nf: this.q.N.length, nc: this.col.length, f: this.r, c: this.c, x0: 12, cab: k => this.col[k].n, val: (f, k) => corto(this.col[k].v[f], 6).replace('ᴇ', 'E') });
+    const v = this.col[this.c].v[this.r], s = Number.isFinite(v) ? fmt(v) : 'ERROR', g = rcSt().sigma === 'On' ? '' : '!'; txt(s, W - 1 - s.length * 6, 48); barra(['!Re-T', '!DEL·A', '', this.q.t === 1 ? '!WEB' : '', g + 'G·CON', g + 'G·PLT']);
   },
   GT() { intento(() => RCGRAF.abrir('con')); },
   // guarda en una lista la columna del cursor
@@ -95,7 +93,7 @@ const RCGRAF = {
   teje() { const l = this.L[this.tz.k], w = l.w; if (!w.p) { w.p = 1; return this.marca(); } const v = w.p % 2, x = v ? w.x : w.y, y = v ? l.f(w.x) : w.y; if (!Number.isFinite(y) || Math.abs(y) >= 1e100) { aviso = 'Ma ERROR'; return; } this.sobre(() => linea(lim(pxX(w.x)), lim(pxY(w.y)), lim(pxX(x)), lim(pxY(y)))); Object.assign(w, { x, y, p: w.p + 1 }); this.marca(); },
   draw() {
     if (this.k !== this.firma()) { this.limpio(); this.pinta(); } GRAF.draw.call(this); if (this.pts || this.mar || this.pun || this.msg) return;
-    if (this.tz) { const l = this.L[this.tz.k], s = (l.n + '=' + l.s).slice(0, 21); rect(0, 56, W, 8, 0); rect(0, 0, s.length * 6 + 1, 8, 0); txt(s, 0, 0); } else if (!this.pg) barra(['!TRACE', 'ZOOM', 'SKTCH', '!Re-G', '!TABL', '!▷']);
+    if (this.tz) { const l = this.L[this.tz.k], s = (l.n + '=' + l.s).slice(0, 21); rect(0, 56, W, 8, 0); rect(0, 0, s.length * 6 + 1, 8, 0); txt(s, 1, 0); } else if (!this.pg) barra(['!TRACE', 'ZOOM', 'SKTCH', '!Re-G', '!TABL', '!▷']);
   },
   mZoom() { GRAF.mZoom.call(this); if (this.g === 'web') return; const it = menu.items.find(i => i[0] === 'Auto'); it[1] = () => { const P = this.L.flatMap(l => l.p); if (!P.length) return; const m = (f, k) => P.reduce((s, p) => f(s, p[k]), P[0][k]), ab = k => { let a = m(Math.min, k), b = m(Math.max, k); if (a === b) { a--; b++; } return [a - (b - a) * .05, b + (b - a) * .05]; }, [xmin, xmax] = ab(0), [ymin, ymax] = ab(1); this.ventana({ xmin, xmax, ymin, ymax }); }; },
   GT() { modo = RCTAB; },

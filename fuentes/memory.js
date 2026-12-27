@@ -35,8 +35,8 @@ function memPregunta(L, si, sino) {
 const memSetup = () => [F_ANG(['Deg', 'Rad', 'Gra']), F_DISP], memListo = () => { aviso = 'Complete!'; };
 // Lista de hasta 5 renglones con bytes a la derecha y flechas si hay más
 function memLista(L, i, libre) {
-  const p = Math.max(0, Math.min(i - 2, L.length - 5)); for (let k = 0; k < 5 && k + p < L.length; k++) { const [n, b] = L[k + p], y = 8 + k * 8, s = k + p === i; zona(0, y - 1, W, 8, () => { if ('i' in modo) modo.i = k + p; }); if (s) rect(0, y - 1, W - 6, 8, 1); txt(n.padEnd(13) + ':' + String(b).padStart(6), 0, y, s ? 0 : 1); }
-  if (p) txt('↑', 122, 8); if (p + 5 < L.length) txt('↓', 122, 40); const t = libre + ' Bytes Free'; txt(t, 120 - t.length * 6, 48);
+  const p = Math.max(0, Math.min(i - 2, L.length - 5)); for (let k = 0; k < 5 && k + p < L.length; k++) { const [n, b] = L[k + p], y = 8 + k * 8, s = k + p === i; zona(0, y - 1, W, 8, () => { if ('i' in modo) modo.i = k + p; }); if (s) rect(0, y - 1, W - 6, 8, 1); txt(n.padEnd(13) + ':' + String(b).padStart(6), 1, y, s ? 0 : 1); }
+  if (p) txt('↑', 121, 8); if (p + 5 < L.length) txt('↓', 121, 40); const t = libre + ' Bytes Free'; txt(t, 120 - t.length * 6, 48);
 }
 const memMueve = (m, c, n) => { if (n && (c === 'UP' || c === 'DOWN')) m.i = (m.i + n + (c === 'UP' ? -1 : 1)) % n; };
 
