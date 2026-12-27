@@ -48,5 +48,14 @@ const falla = p => p.then(() => 'nada', e => e.message);
   t('Receive', JSON.stringify([await S.pideVar(a, 'X'), await S.pideVar(a, 'B'), await S.pideVar(a, 'θ'), await S.pideVar(a, 'Z') === undefined]), '[3.5,[1,-2],-1e-20,true]');
   const u = a.T.lastIndexOf(0x15); t('pedido', h(a.T.slice(u, u + 14)), '15 3a 52 45 51 00 56 4d ff ff ff ff 5a ff'); await new Promise(r => setTimeout(r, 50)); t('avisos', o.join(), 'Send(X),Send(r),Send(A),Receive(X),Receive(B),Receive(θ),Receive(Z)');
   corta = true; t('corta', await lado, 'Break'); [a] = par(); t('sin aparato', await falla(S.mandaVar(a, 'A', 1)), 'Com ERROR');
+  // ---------- puerto.js: el puerto de las aplicaciones tiene la forma de navigator.serial ----------
+  const PN = require('./puerto.js'); let L = [], cola = [], roto = false; const O = [], nat = async (q, d) => { if (q !== 'lee') O.push(q + (d ? ' ' + JSON.stringify(d) : '')); if (q === 'lista') return L; if (q === 'lee') { if (!cola.length) await new Promise(r => setTimeout(r, 10)); if (roto) throw new Error('desenchufado'); return cola.splice(0); } return null; };
+  const N = PN(nat, async l => l[1]); t('sin puertos', await falla(N.requestPort()), 'No Serial Port'); L = [{ id: 'a' }]; await (await N.requestPort()).open({ baudRate: 9600 }); L.push({ id: 'b' }); const q = await N.requestPort(); O.length = 0;
+  for (let i = 0; i < 2; i++) { // se puede cerrar y volver a abrir
+    await q.open({ baudRate: 38400 }); await q.setSignals({ dataTerminalReady: true, requestToSend: false }); const r = q.readable.getReader(), w = q.writable.getWriter(); await w.write(Uint8Array.of(22, 255)); setTimeout(() => cola.push(19, 6), 30);
+    t('lee', h((await r.read()).value), '13 06'); const pend = r.read(); await r.cancel(); t('corta la lectura', (await pend).done, true); r.releaseLock(); await w.close(); await q.close();
+  }
+  t('órdenes', O.join(';'), Array(2).fill('abre {"id":"b","bps":38400};senales {"dtr":true,"rts":false};escribe {"datos":[22,255]};cierra').join(';'));
+  await q.open({ baudRate: 9600 }); roto = true; t('desenchufado', await falla(q.readable.getReader().read()), 'desenchufado'); await q.close();
   console.log(bien + ' bien, ' + mal + ' mal'); process.exit(mal ? 1 : 0);
 })();

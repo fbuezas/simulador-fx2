@@ -2,6 +2,8 @@
 // Usa el navegador del sistema (WebView2, WebKit o WebKitGTK), por eso pesa tan poco.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod puerto;
+
 use std::{fs::OpenOptions, io::Write};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -32,7 +34,17 @@ fn guardar(app: AppHandle, nombre: String, datos: Vec<u8>) -> Result<(), String>
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![cerrar, guardar])
+        .manage(puerto::Abierto::default())
+        .invoke_handler(tauri::generate_handler![
+            cerrar,
+            guardar,
+            puerto::puerto_lista,
+            puerto::puerto_abre,
+            puerto::puerto_senales,
+            puerto::puerto_lee,
+            puerto::puerto_escribe,
+            puerto::puerto_cierra
+        ])
         .setup(|app| {
             let libre = app.primary_monitor()?.map_or(900.0, |m| m.work_area().size.height as f64 / m.scale_factor());
             let alto = (libre - 80.0).min(860.0); // lugar para el título y la barra de tareas
