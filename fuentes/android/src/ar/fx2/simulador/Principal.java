@@ -18,16 +18,22 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.OutputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONObject;
 
-/** Muestra el simulador (assets/index.html) a pantalla completa. No usa internet ni pide permisos. */
+/** Muestra el simulador (assets/index.html) a pantalla completa. No usa internet. Sólo pide permiso para usar un adaptador USB. */
 public class Principal extends Activity {
   private WebView web;
   private ClipboardManager papelera;
+  private Serie serie;
+  private final ExecutorService hilos = Executors.newCachedThreadPool();
   private ValueCallback<Uri[]> elegidos; // a quién avisarle qué archivos se eligieron
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     papelera = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+    serie = new Serie(getApplicationContext());
     web = new WebView(this);
     web.setBackgroundColor(0xff575465);
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
@@ -72,6 +78,12 @@ public class Principal extends Activity {
     });
   }
 
+  @Override protected void onDestroy() {
+    hilos.execute(new Runnable() { @Override public void run() { serie.cierra(); } });
+    hilos.shutdown();
+    super.onDestroy();
+  }
+
   @Override protected void onPause() { web.onPause(); super.onPause(); }
   @Override protected void onResume() { super.onResume(); web.onResume(); }
 
@@ -79,6 +91,16 @@ public class Principal extends Activity {
     /** OFF: cierra la aplicación. */
     @JavascriptInterface public void cerrar() {
       runOnUiThread(new Runnable() { @Override public void run() { finishAndRemoveTask(); } });
+    }
+
+    /** Puerto serie por USB: ejecuta la orden en otro hilo y contesta con fxPuerto(n, error, valor), en puerto.js. */
+    @JavascriptInterface public void puerto(final int n, final String que, final String datos) {
+      hilos.execute(new Runnable() { @Override public void run() {
+        String r;
+        try { r = "null," + serie.orden(que, new JSONObject(datos)); } catch (Exception e) { r = JSONObject.quote(String.valueOf(e.getMessage())) + ",null"; }
+        final String js = "fxPuerto(" + n + "," + r + ")";
+        runOnUiThread(new Runnable() { @Override public void run() { if (!isDestroyed()) web.evaluateJavascript(js, null); } });
+      } });
     }
 
     @JavascriptInterface public void copiar(String s) { papelera.setPrimaryClip(ClipData.newPlainText("FX 2.0", s)); }

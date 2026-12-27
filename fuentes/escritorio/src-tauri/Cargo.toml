@@ -9,6 +9,8 @@ publish = false
 tauri-build = "2.8"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serialport = { version = "4", default-features = false } # sin libudev: en Linux busca los puertos en /sys
 tauri = "2.13"
 
 # Lo más chico posible

@@ -46,12 +46,28 @@ const enlManda = {
   }
 };
 
-// ---------- cable a una calculadora real, por el puerto serie del navegador (Chrome y Edge en la computadora) ----------
+// ---------- cable a una calculadora real, por el puerto serie del navegador o el de las aplicaciones ----------
 //@incluir serie.js
+//@incluir puerto.js
+let enlPide = null; // ejecuta una orden de puerto.js, en las aplicaciones
+if (escritorio) enlPide = (orden, d) => escritorio('puerto_' + orden, d);
+else if (window.Android && Android.puerto) { // contesta después, llamando a fxPuerto
+  const E = new Map(); let n = 0; enlPide = (orden, d = {}) => new Promise((ok, no) => { E.set(++n, [ok, no]); Android.puerto(n, orden, JSON.stringify(d)); });
+  window.fxPuerto = (n, error, v) => { const [ok, no] = E.get(n); E.delete(n); if (error === null) ok(v); else no(new Error(error)); };
+}
+const enlNoEligio = () => Object.assign(new Error(), { name: 'NotFoundError' }); // el mismo error que da el navegador
+const enlElige = L => new Promise((ok, no) => {
+  const p = modo, sale = () => { modo = p; }; modo = {
+    nom: 'PORT', vuelve: p, i: 0, draw() { txt('Port', 1, 0); const d = Math.max(0, Math.min(this.i - 2, L.length - 5)); L.slice(d, d + 5).forEach(({ nombre }, k) => { const y = 8 + k * 8, s = k + d === this.i; zona(0, y - 1, W, 8, () => { this.i = k + d; }); if (s) rect(0, y - 1, W - 6, 8, 1); txt(nombre.slice(0, 20), 1, y, s ? 0 : 1); }); if (d) txt('↑', 122, 8); if (d + 5 < L.length) txt('↓', 122, 40); barra(['!SEL']); },
+    key(c) { memMueve(this, c, L.length); if (c === 'F1' || c === 'EXE') { sale(); ok(L[this.i]); } if (c === 'EXIT' || c === 'AC') { sale(); no(enlNoEligio()); } }
+  }; redibujar();
+});
+const enlPuertos = () => enlPide ? puertoNativo(enlPide, enlElige) : navigator.serial, enlSin = () => { if (enlPuertos()) return false; aviso = 'No Serial Port'; return true; };
+const enlFalla = e => { if (e.name !== 'NotFoundError') aviso = e.casio ? e.message : 'Com ERROR'; }; // NotFoundError: no eligió ninguno
 let enlTraza = [], enlMuestra = null; const ENL_CLAVE = 'fx2-cable'; try { enlMuestra = JSON.parse(localStorage.getItem(ENL_CLAVE)); } catch (e) {}
 let enlS = null; // el puerto elegido con PORT, que es el que usan Send( y Receive( en los programas
 async function enlPuerto(bps = 38400, S = null) {
-  S = S || await navigator.serial.requestPort(); enlS = S; await S.open({ baudRate: bps, dataBits: 8, stopBits: 2, parity: 'none', bufferSize: 8192 }); try { await S.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch (e) {} // los cables DB9 para Casio toman de DTR los 5 V y de RTS la tensión negativa
+  S = S || await enlPuertos().requestPort(); enlS = S; await S.open({ baudRate: bps, dataBits: 8, stopBits: 2, parity: 'none', bufferSize: 8192 }); try { await S.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch (e) {} // los cables DB9 para Casio toman de DTR los 5 V y de RTS la tensión negativa
   const r = S.readable.getReader(), w = S.writable.getWriter(), Q = [], t0 = performance.now(); let avisa = null, roto = false; const anota = (q, b) => { if (enlTraza.length < 5000) enlTraza.push(((performance.now() - t0) / 1000).toFixed(3) + ' ' + q + ' ' + Array.from(b, x => x.toString(16).padStart(2, '0')).join(' ')); }; enlTraza = [];
   const lazo = (async () => { try { for (;;) { const { value, done } = await r.read(); if (done) break; anota('<', value); Q.push(...value); if (avisa) avisa(); } } catch (e) {} roto = true; if (avisa) avisa(); })();
   return {
@@ -61,8 +77,8 @@ async function enlPuerto(bps = 38400, S = null) {
 }
 const enlPasa = { nom: 'CABLE', tit: '', n: '', corta: false, draw() { txt(this.tit, 1, 0); txt(this.n || 'Waiting...', 13, 25); barra([]); txt('AC:Break', 1, 56); }, key(c) { if (c === 'AC' || c === 'EXIT') this.corta = true; } };
 function enlCable(tit, f, bps) {
-  if (!navigator.serial) { aviso = 'No Serial Port'; return; } conToque(async () => {
-    let p; try { p = await enlPuerto(bps); } catch (e) { if (e.name !== 'NotFoundError') aviso = 'Com ERROR'; return redibujar(); } // NotFoundError: no eligió ninguno
+  if (enlSin()) return; conToque(async () => {
+    let p; try { p = await enlPuerto(bps); } catch (e) { enlFalla(e); return redibujar(); }
     const v = enlSerie, M = Object.assign(Object.create(enlPasa), { tit, n: '', corta: false }); modo = M; redibujar(); let r = null, error = null; const op = { corta: () => M.corta || !encendida, avisa: n => { M.n = n; redibujar(); }, muestra: enlMuestra };
     try { r = await f(p, op, M); } catch (e) { error = e; } await p.cierra(); if (modo === M) modo = v; if (error) intento(() => { throw error; }); else intento(r); redibujar();
   });
@@ -73,14 +89,14 @@ const enlSerie = {
     if (c === 'EXIT') modo = this.vuelve; if (c === 'F1') enlManda.abre(this);
     if (c === 'F2') enlCable('Receive', async (p, op) => { const mal = []; op.aprende = m => { enlMuestra = m; try { localStorage.setItem(ENL_CLAVE, JSON.stringify(m)); } catch (e) {} }; op.falla = (n, e) => mal.push(n + ' ' + e.message); const P = await SERIE.recibir(p, op); return () => { if (P.length) enlPone(P); if (mal.length) throw CAS.MA(mal[0]); if (!P.length) throw CAS.MA('No Programs'); }; });
     if (c === 'F3') enlCable('Remote', async (p, op, M) => { M.n = 'Ready'; redibujar(); Object.assign(op, { valor: n => D.vars[n], guarda: (n, v) => { if (v === undefined) delete D.vars[n]; else D.vars[n] = v; guardar(); } }); try { await SERIE.atiende(p, op); } catch (e) { if (e.message !== 'Break') throw e; } return () => {}; }, 9600); // una calculadora real ejecuta Send( y Receive( contra las variables del simulador
-    if (c === 'F5') { if (!navigator.serial) { aviso = 'No Serial Port'; return; } conToque(async () => { try { enlS = await navigator.serial.requestPort(); memListo(); } catch (e) { if (e.name !== 'NotFoundError') aviso = 'Com ERROR'; } redibujar(); }); }
+    if (c === 'F5') { if (enlSin()) return; conToque(async () => { try { enlS = await enlPuertos().requestPort(); memListo(); } catch (e) { enlFalla(e); } redibujar(); }); }
     if (c === 'F6') { if (!enlTraza.length) { aviso = 'No Data'; return; } intentoA(async () => { await enlBaja('fx2-cable.txt', enlTraza.join('\n') + '\n'); memListo(); }).then(redibujar); } // para ver qué pasó si la calculadora no contesta como se espera
   },
   manda(P) { enlCable('Transmit', async (p, op, M) => { op.pisar = n => new Promise(ok => { modo = M; memPregunta(['[' + n.padEnd(8) + ']', 'Already Exists', 'Overwrite OK?'], () => ok(true), () => ok(false)); redibujar(); }); await SERIE.enviar(p, P, op); return memListo; }); }
 };
 // Send( y Receive( de un programa. El puerto queda abierto hasta que el programa termina: abrirlo reinicia muchas placas
 const enlOrden = async (P, g, e) => {
-  if (!/^[A-Zrθ]$/.test(e.nombre)) throw CAS.MA('Data ERROR'); if (!P.com) { try { P.com = await enlPuerto(9600, enlS); } catch (x) { throw CAS.MA('Com ERROR'); } } const op = { corta: () => P.gen !== g }; // por ahora, sólo variables
+  if (!/^[A-Zrθ]$/.test(e.nombre)) throw CAS.MA('Data ERROR'); if (!P.com) { try { if (!enlS) throw 0; P.com = await enlPuerto(9600, enlS); } catch (x) { throw CAS.MA('Com ERROR'); } } const op = { corta: () => P.gen !== g }; // por ahora, sólo variables
   if (e.envia) { await SERIE.mandaVar(P.com, e.nombre, e.valor, op); return undefined; } const v = await SERIE.pideVar(P.com, e.nombre, op); return v === undefined ? 0 : v;
 };
 const enlSuelta = P => { if (P.com) P.com.cierra(); P.com = null; };
