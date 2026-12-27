@@ -1,6 +1,6 @@
 const A=require('./arnes.js');(async()=>{const b=await A.abrir(),{T,foto,est,D,ev,esp}=b;let f=0,n=0;const ok=(t,a,e)=>{n++;if(JSON.stringify(a)!==JSON.stringify(e)){f++;console.log('FALLA',t,'\n  dio',JSON.stringify(a),'\n  esp',JSON.stringify(e))}};
  // altura (fila) del primer punto encendido de una columna entre dos filas
- const pun=(x,y)=>ev(`FX.lcd[${y}*128+${x}]`),col=(x,a=9,z=55)=>ev(`(()=>{for(let j=${a};j<=${z};j++)if(FX.lcd[j*128+${x}])return j;return -1})()`);
+ const pun=(x,y)=>ev(`FX.lcd[(${y}+1)*128+${x}+1]`),col=(x,a=9,z=55)=>ev(`(()=>{for(let j=${a}+1;j<=${z};j++)if(FX.lcd[j*128+${x}+1])return j-1;return -1})()`);
  const nom=async()=>(await est()).modo,av=async()=>(await est()).aviso,listo=async()=>{for(let i=0;i<60;i++){await esp(30);if(await ev('!FX.lcd[1*128+124]||!FX.lcd[4*128+126]||!FX.lcd[9*128+8]'))return}};
  const huella=()=>ev(`(()=>{let h=7;for(let i=0;i<8192;i++)h=(h*31+FX.lcd[i])|0;return h})()`);
  try{
@@ -29,7 +29,7 @@ const A=require('./arnes.js');(async()=>{const b=await A.abrir(),{T,foto,est,D,e
  await T('SHIFT EXIT');ok('QUIT',await nom(),'DYNA');
  // Ejemplo 5-8-4: tiro oblicuo
  await T("SHIFT OPTN '-1 EXE 4 2 EXE 5 EXE DOWN '-1 EXE 1 6 EXE 2 EXE 0 EXE 6 EXE '.1 EXE EXIT CTRL F3 F2 DOWN DOWN DOWN DOWN F1 EXIT");ok('ventana',await ev('(d=>[d.vw.xmin,d.vw.xmax,d.vw.xscl,d.vw.ymin,d.vw.ymax,d.vw.yscl,d.vt.min,d.vt.max,d.vt.ptch,d.ang])(FX.D())'),[-1,42,5,-1,16,2,0,6,.1,'Deg']);
- await T("UP DOWN F1 F3 3 '(20 COS ALPHA XTT ') ') XTT EXE '(20 SIN ALPHA XTT ') ') XTT '- 4 '.9 XTT SQ EXE");await foto('Param');ok('Xt Yt',await ev('(y=>[y.ty,y.s,y.s2])(FX.D().Y[1])'),['P','(20cos(A))T','(20sin(A))T-4.9T²']);
+ await T("UP DOWN F1 F3 3 '(20 COS '( ALPHA XTT ') ') XTT EXE '(20 SIN '( ALPHA XTT ') ') XTT '- 4 '.9 XTT SQ EXE");await foto('Param');ok('Xt Yt',await ev('(y=>[y.ty,y.s,y.s2])(FX.D().Y[1])'),['P','(20cos (A))T','(20sin (A))T-4.9T²']);
  await T('F4 F2 3 0 EXE 6 0 EXE 1 5 EXE EXIT F3 F1 EXIT F6');await listo();
  for(const g of [30,45,60]){await foto('tiro '+g);const t=2,x=20*Math.cos(g*Math.PI/180)*t,y=20*Math.sin(g*Math.PI/180)*t-4.9*t*t;if(g<60)ok('tiro '+g+' en T=2',await pun(Math.round((x+1)/43*126),Math.round((16-y)/17*62)),1);if(g<60)await T('EXE')}
  await T('AC');await foto('AC (manual 5-8-5)');await T('EXIT EXIT');

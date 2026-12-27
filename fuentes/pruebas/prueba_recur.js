@@ -1,7 +1,7 @@
 // Ejemplos del manual (5-9) y casos de borde del modo RECUR
 const A=require(__dirname+'/arnes.js');(async()=>{const b=await A.abrir(),{T,foto,est,ev}=b;let fallas=0,n=0;const eq=(q,a,e)=>{n++;if(JSON.stringify(a)!==JSON.stringify(e)){fallas++;console.log('FALLA',q,JSON.stringify(a),'esperado',JSON.stringify(e))}};
 const col=async l=>{await T('OPTN F1 '+l+' EXE');return ev(`FX.D().listas[${l}]`)},modo=async()=>(await est()).modo,av=async()=>(await est()).aviso,cerca=(q,a,e)=>eq(q,a&&a.map(v=>+v.toPrecision(9)),e.map(v=>+v.toPrecision(9)));
-const pix=()=>ev('FX.lcd.join("")'),pt=(s,x,y)=>+s[y*128+x];
+const pix=()=>ev('FX.lcd.join("")'),pt=(s,x,y)=>+s[(y+1)*128+x+1];
 // Fibonacci
 await T('5');await foto('inicio');await T('F3');await foto('TYPE');await T('3 F4');await foto('n.an');await T('3 ADD F2');await foto('edita');await T('EXE F5');await foto('RANG');await T('F2 1 EXE 6 EXE 1 EXE 1 EXE');await foto('RANG a1 a2');await T('EXIT F6');await foto('Fibonacci');
 eq('modo tabla',await modo(),'RECUR TABLE');await T('RIGHT');cerca('Fibonacci',await col(1),[1,1,2,3,5,8]);await T('EXIT');eq('vuelve',await modo(),'RECUR');

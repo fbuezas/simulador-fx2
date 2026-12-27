@@ -150,14 +150,14 @@ const DELHOST = {
   ...Object.fromEntries(['DrawGraph', 'DrawStat', 'DrawDyna', 'DispF-Tbl', 'DrawFTG-Con', 'DrawFTG-Plt', 'DispR-Tbl', 'DrawR-Con', 'DrawR-Plt', 'DrawRΣ-Con', 'DrawRΣ-Plt', 'Scl'].map(n => [n, [0, 0]])),
   ...Object.fromEntries(['StoPict', 'RclPict', 'StoGMEM', 'RclGMEM', 'StoV-Win', 'RclV-Win', 'BG-Pict', 'File', 'VarList', 'D Var'].map(n => [n, [1, 1]])),
   ...Object.fromEntries(['G', 'T', 'D', 'R'].flatMap(c => ['On', 'Off'].map(o => [c + ' Sel' + o, [0, 1]]))),
-  DrawWeb: [1, 2], '1-Variable': [1, 2], '2-Variable': [2, 3], ...Object.fromEntries(REGS.map(n => [n, [2, 3]])), 'S-Gph1': [1, 6], 'S-Gph2': [1, 6], 'S-Gph3': [1, 6],
+  Factor: [1, 2], ZoomAuto: [0, 0], DrawWeb: [1, 2], '1-Variable': [1, 2], '2-Variable': [2, 3], ...Object.fromEntries(REGS.map(n => [n, [2, 3]])), 'S-Gph1': [1, 6], 'S-Gph2': [1, 6], 'S-Gph3': [1, 6],
 };
 // Palabras que sólo valen como argumento de esas órdenes, y símbolos de las recurrencias
 const OPC = ['DrawOn', 'DrawOff', 'Scatter', 'xyLine', 'NPPlot', 'Hist', 'MedBox', 'Modified', 'N-Dist', 'Broken', 'Linear', 'Med-Med', 'Quad', 'Cubic', 'Quart', 'Log', 'Exp', 'Power', 'Sinusoid', 'Logistic', 'Square', 'Cross', 'Dot'];
 const REC = ['a', 'b', 'c'].flatMap(c => ['ₙ', 'ₙ₊₁', 'ₙ₊₂'].map(s => c + s));
 // Variables que guarda el host: ventana polar, tablas, gráfico dinámico, recurrencias y resultados de estadística (ｅ y ｒ anchas: no son el número e ni el radio r)
 const DATOS = ['Tθmin', 'Tθmax', 'Tθptch', 'Xfct', 'Yfct', 'F Start', 'F End', 'F pitch', 'F Result', 'D Start', 'D End', 'D pitch', 'R Start', 'R End', 'R Result', ...['a', 'b', 'c'].flatMap(c => [c + '₀', c + '₁', c + '₂', c + 'ₙStart']),
-  '\uE010', 'Σx', 'Σx²', 'xσn', 'xσn\uE015', 'n', 'minX', 'maxX', '\uE011', 'Σy', 'Σy²', 'Σxy', 'yσn', 'yσn\uE015', 'minY', 'maxY', 'Q₁', 'Med', 'Q₃', 'Mod', 'a', 'b', 'c', 'd', 'ｅ', 'ｒ', 'x₁', 'y₁', 'x₂', 'y₂', 'x₃', 'y₃'];
+  '\uE010', 'Σx', 'Σx²', 'xσn', 'xσn\uE015', 'n', 'minX', 'maxX', '\uE011', 'Σy', 'Σy²', 'Σxy', 'yσn', 'yσn\uE015', 'minY', 'maxY', 'Q₁', 'Med', 'Q₃', 'Mod', 'a', 'b', 'c', 'd', 'ｅ', 'ｒ', 'x₁', 'y₁', 'x₂', 'y₂', 'x₃', 'y₃', 'Sim Result', 'Sim Coef', 'Ply Result', 'Ply Coef'];
 const VENT = { Xmin: 'xmin', Xmax: 'xmax', Xscl: 'xscl', Ymin: 'ymin', Ymax: 'ymax', Yscl: 'yscl' };
 const TIPO = new Map(); const poner = (k, l) => l.forEach(w => TIPO.set(w, k));
 poner('pal', ['If', 'Then', 'Else', 'IfEnd', 'For', 'To', 'Step', 'Next', 'While', 'WhileEnd', 'Do', 'LpWhile', 'Break', 'Return', 'Stop', 'Goto', 'Lbl', 'Isz', 'Dsz', 'Prog', 'Locate', 'ClrText', 'Cls', 'ViewWindow', 'Plot', 'Line', 'F-Line', 'Circle', 'PlotOn', 'PlotOff', 'PlotChg', 'PxlOn', 'PxlOff', 'PxlChg', 'Vertical', 'Horizontal', 'Graph', 'Text', 'Deg', 'Rad', 'Gra', 'Fix', 'Sci', 'Norm', 'ClrList', 'ClrMat', 'Fill', 'SortA', 'SortD', 'Swap', '*Row', '*Row+', 'Row+', 'Tangent', 'Normal', 'Inverse', 'Send', 'Receive', 'Eng', 'Mcl', ...OPCIONES]);
@@ -214,7 +214,7 @@ const leeDato = n => E => { const v = pideH(E.h, 'lee').lee(n); return Array.isA
 // Función guardada: se compila una vez y se evalúa con el valor actual de X, θ o T
 function leeForm(t) { let s0, f; return E => { const s = pideH(E.h, 'leeForm').leeForm(t.ty, t.n); if (!s) throw ERR('Var ERROR'); if (s !== s0) { f = compilarExpr(s); s0 = s; } if ((E.hondo = (E.hondo || 0) + 1) > 8) { E.hondo--; throw ERR('Ne ERROR'); } try { return f(E); } finally { E.hondo--; } }; }
 const enX = (E, f, v = 'X') => x => conVar(E, v, pon => { try { pon(x); return real(f(E)); } catch (e) { if (e.casio) return NaN; throw e; } });
-const nLista = (E, f) => { const n = entero(f(E)); if (n < 1 || n > 26) throw ARG(); return n; };
+const nLista = (E, f) => { const n = entero(f(E)); if (n < 1 || n > 20) throw ARG(); return n; };
 const verLista = (E, f) => { const a = E.h.listas[nLista(E, f)]; if (!a || !a.length) throw DIM(); return a; };
 const verMat = (E, n) => { const m = E.h.matrices[n]; if (!m || !m.length) throw DIM(); return m; };
 
@@ -253,7 +253,7 @@ class Analizador {
   inv(a) { return E => { const x = a(E); if (typeof x === 'number') return divi(1, x); return x instanceof Matriz ? new Matriz(inversa(x.m)) : operar(OP['÷'], 1, x, E); }; }
   args(fin = ')') { const a = [this.expr()]; while (this.come(',')) a.push(this.expr()); this.cierra(fin); return a; }
   argFn() { if (this.come('(')) return this.args(); if (++this.prof > MAXPAR) throw ERR('Ne ERROR', this.t.l); const n = this.come('-'), a = this.imp(true); this.prof--; return [n ? menos(a) : a]; }
-  numLista() { const t = this.t; if (t.k === 'num') { this.p++; return cte(t.v); } if (t.k === 'var') { this.p++; return leeVar(t.v); } throw this.syn(); }
+  numLista() { const t = this.t; if (t.k === 'num') { if (!(t.v >= 1 && t.v <= 20)) throw this.syn(); this.p++; return cte(t.v); } if (t.k === 'var') { this.p++; return leeVar(t.v); } throw this.syn(); }
   letra() { const t = this.t; if (t.k !== 'var') throw this.syn(); this.p++; return t.v; }
   ato() {
     const t = this.t; this.p++;
@@ -671,7 +671,7 @@ Text 1,2,"θ(T)"
 `,
 };
 // ¿Empieza con una orden de dibujo, de tabla o de estadística? RUN las ejecuta como un programa de un renglón
-const esOrden = s => { try { const t = lexico(s)[0]; return t.k === 'hor' || (t.k === 'pal' && /^(Graph|Tangent|Normal|Inverse|Swap|\*?Row\+|\*Row|S-Wind\w+|.*Type)$/.test(t.v)); } catch (e) { return false; } };
-return { compilar, ejecutar, esOrden, EJEMPLOS, PALABRAS: [...TIPO.keys()] };
+const esOrden = s => { try { const t = lexico(s)[0]; return t.k === 'hor' || (t.k === 'pal' && /^(Graph|Plot|PlotO\w+|PlotChg|F?-?Line|Pxl(On|Off|Chg)|Circle|Vertical|Horizontal|Text|Tangent|Normal|Inverse|Swap|\*?Row\+|\*Row|S-Wind\w+|.*Type)$/.test(t.v)); } catch (e) { return false; } };
+return { compilar, ejecutar, esOrden, EJEMPLOS, DATOS, PALABRAS: [...TIPO.keys()] };
 })();
 if (typeof module !== 'undefined') module.exports = BASIC;

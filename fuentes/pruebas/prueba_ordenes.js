@@ -1,7 +1,7 @@
 // Programas que usan los otros modos (ordenes.js). Uso: FXV=$PWD/v node prueba_ordenes.js
 const A=require('./arnes.js');(async()=>{const b=await A.abrir(),{T,foto,est,D,ev,esp}=b;let f=0,n=0;const ok=(t,a,e)=>{n++;if(JSON.stringify(a)!==JSON.stringify(e)){f++;console.log('FALLA',t,'\n  dio',JSON.stringify(a),'\n  esp',JSON.stringify(e))}};
  const corre=async(s,ms=120)=>{await T('MENU');await ev(`FX.D().prog={P:${JSON.stringify(s)}};0`);await T('MENU 8 F1');await esp(ms)},av=async()=>(await est()).aviso,mal=async(t,s,e)=>{await corre(s);ok(t,await av(),e);await T('EXIT EXIT EXIT')};
- const px=(x,y)=>ev(`FX.lcd[${y}*128+${x}]`),cuenta=()=>ev('FX.lcd.reduce((a,b)=>a+b,0)'),huella=()=>ev(`(()=>{let h=7;for(let i=0;i<8192;i++)h=(h*31+FX.lcd[i])|0;return h})()`),V=v=>D('vars.'+v);
+ const px=(x,y)=>ev(`FX.lcd[(${y}+1)*128+${x}+1]`),cuenta=()=>ev('FX.lcd.reduce((a,b)=>a+b,0)'),huella=()=>ev(`(()=>{let h=7;for(let i=0;i<8192;i++)h=(h*31+FX.lcd[i])|0;return h})()`),V=v=>D('vars.'+v);
  const L='{1,2,3,4,5}→List 1:{2,4,5,4,5}→List 2\n';
  try{
  // funciones, gráficos y memorias
@@ -27,7 +27,7 @@ const A=require('./arnes.js');(async()=>{const b=await A.abrir(),{T,foto,est,D,e
  await corre('ViewWindow 0,1,1,0,1,1:"3.2aₙ(1-aₙ)"→aₙ₊₁:.1→aₙStart:DrawWeb aₙ₊₁,40');ok('DrawWeb',await av(),null);await foto('DrawWeb');
  // matrices, listas, modos
  await corre('[[1,2][3,4]]→Mat A:Swap A,1,2:*Row 2,A,1:*Row+ 10,A,2,1:Row+ A,1,2:List→Mat({1,2},{3,4})→Mat B:Mat→List(Mat B,2)→List 1:Percent {1,3}→List 2:FMin(X²-2X,0,5)→List 3:d²/dx²(X³,2)→A:Deg:sin 30°→B:sin ((π÷2)ʳ)→C:Rad:Eng:25000');
- ok('filas',[await D('matrices.A'),await D('matrices.B'),await D('listas[1]'),await D('listas[2]'),await D('listas[3]')],[[[16,28],[17,30]],[[1,3],[2,4]],[3,4],[25,75],[1,-1]]);ok('d2, grados',await ev("'ABC'.split('').map(k=>+FX.D().vars[k].toFixed(7))"),[12,.5,1]);await foto('Eng');await corre('Eng:AxesOff:GridOn:Cls:Text 1,1,"SIN EJES"');ok('SET UP',[await D('disp'),await D('cfg.axes'),await D('cfg.grid')],['Norm1','Off','On']);await corre('AxesOn:GridOff');
+ ok('filas',[await D('matrices.A'),await D('matrices.B'),await D('listas[1]'),await D('listas[2]'),await D('listas[3]')],[[[16,28],[17,30]],[[1,3],[2,4]],[3,4],[25,75],[1,-1]]);ok('d2, grados',await ev("'ABC'.split('').map(k=>+FX.D().vars[k].toFixed(7))"),[12,.5,1]);await foto('Eng');await corre('Eng:AxesOff:GridOn:Cls:Text 1,1,"SIN EJES"');ok('SET UP',[await D('disp'),await D('cfg.axes'),await D('cfg.grid')],['Norm2','Off','On']);await corre('AxesOn:GridOff');
  // errores
  await mal('sin función','G SelOff:DrawGraph','No Function L1');await mal('Com','1\nSend(A)','Com ERROR L2');await mal('Receive','Receive(List 1)','Com ERROR L1');await mal('Pict vacío','RclPict 5','No Data L1');await mal('fórmula mala','"2+"→Y₁','Syn ERROR L1');await mal('variable','Scl:Σx→A','No Data L1');await mal('tipo','"X"→A','Syn ERROR L1');
  // desde RUN, y los menús del editor

@@ -1,6 +1,6 @@
 // Ejemplos del manual (capítulo 3 de las funciones adicionales), soluciones analíticas y casos de borde del modo DIFF EQ
 const A=require(__dirname+'/arnes.js');let B;(async()=>{const b=B=await A.abrir(),{T,foto,est,ev,esp}=b;let fallas=0,n=0;const eq=(q,a,e)=>{n++;if(JSON.stringify(a)!==JSON.stringify(e)){fallas++;console.log('FALLA',q,JSON.stringify(a),'esperado',JSON.stringify(e))}},ok=(q,c,x='')=>{n++;if(!c){fallas++;console.log('FALLA',q,x)}};
-const modo=async()=>(await est()).modo,av=async()=>(await est()).aviso,pix=()=>ev('FX.lcd.join("")'),pt=(s,x,y)=>+s[y*128+x],L=k=>ev(`FX.D().listas[${k}]`);
+const modo=async()=>(await est()).modo,av=async()=>(await est()).aviso,pix=()=>ev('FX.lcd.join("")'),pt=(s,x,y)=>+s[(y+1)*128+x+1],L=k=>ev(`FX.D().listas[${k}]`);
 const INI='SHIFT OPTN F1 EXIT',calc=async()=>{await T('F6');for(let i=0;i<100;i++){const a=await pix();await esp(60);if(a===await pix())break}};
 const PAR=(a,z,h)=>`F5 1 '${a} EXE '${z} EXE '${h} EXE EXIT`,OUT='F5 2 F4 EXIT';
 // error máximo contra la solución exacta; las listas 11, 12… reciben x e y
@@ -23,8 +23,8 @@ await T('EXIT EXIT F2 0 EXE 9 EXE SIN 3 XTT EXE 0 EXE 1 EXE 1 EXE');await foto('
 // 3-4-2 cuarto orden
 await T('EXIT EXIT F3');await foto('N-th');await T('F3 4 EXE');await foto('orden 4');await T('0 EXE 0 EXE 0 EXE NEG 2 EXE 0 EXE 3 EXE F5 1 NEG 5 EXE 5 EXE 0 DOT 1 EXE EXIT '+OUT+' '+INI);await listas(['0,0',11],['1,0',12]);await calc();await foto('y(4)=0');{const e=await err(12,x=>x**3/2-2*x);ok('y4=0',e<1e-10,e)}
 // 3-4-4 conversión
-await T('EXIT EXIT F3 F3 3 EXE SIN XTT RPAR SUB F3');await foto('y(n)');await T('1 SUB F3 2 EXE 0 EXE 0 EXE 1 EXE 0 EXE');await foto('N=3');await calc();const y3=(await T('EXIT F5 2 F2 1 1 EXE DOWN F2 1 2 EXE EXIT'),await calc(),await L(12));await T('EXIT F2');await foto('→SYS');await T('EXE');await foto('sistema');
-eq('F convertidas',await ev('FX.D().difeq.act.F'),['(ʏ2)','(ʏ3)','sin(X)-(ʏ2)-(ʏ3)']);eq('I convertidas',await ev('FX.D().difeq.act.I'),['0','0','1','0']);await T('UP');await foto('y30');await listas(['0,0',11],['1,0',13]);await calc();eq('sistema = orden 3',await L(13),y3);
+await T('EXIT EXIT F3 F3 3 EXE SIN XTT SUB F3');await foto('y(n)');await T('1 SUB F3 2 EXE 0 EXE 0 EXE 1 EXE 0 EXE');await foto('N=3');await calc();const y3=(await T('EXIT F5 2 F2 1 1 EXE DOWN F2 1 2 EXE EXIT'),await calc(),await L(12));await T('EXIT F2');await foto('→SYS');await T('EXE');await foto('sistema');
+eq('F convertidas',await ev('FX.D().difeq.act.F'),['(ʏ2)','(ʏ3)','sin X-(ʏ2)-(ʏ3)']);eq('I convertidas',await ev('FX.D().difeq.act.I'),['0','0','1','0']);await T('UP');await foto('y30');await listas(['0,0',11],['1,0',13]);await calc();eq('sistema = orden 3',await L(13),y3);
 // 3-5-2 sistema 1
 await T('EXIT EXIT F4 F2 F3 2 EXE NEG F3 1 ADD SIN XTT EXE 0 EXE 1 EXE 0 DOT 1 EXE F5 1 NEG 2 EXE 5 EXE 0 DOT 1 EXE EXIT F5 2 F4 DOWN DOWN F1');await foto('Output SEL');await T('EXIT SHIFT OPTN NEG 3 EXE 6 EXE 1 EXE DOWN NEG 2 EXE 2 EXE 1 EXE EXIT');await listas(['0,0',11],['1,0',12],['2,0',13]);await calc();await foto('sistema 1');
 {const e=await err(12,x=>Math.cos(x)+.6*Math.sin(x)-x*Math.cos(x)/2);ok('sistema 1',e<2e-5,e)}

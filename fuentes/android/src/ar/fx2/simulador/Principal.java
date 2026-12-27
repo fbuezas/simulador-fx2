@@ -29,7 +29,7 @@ public class Principal extends Activity {
     super.onCreate(b);
     papelera = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
     web = new WebView(this);
-    web.setBackgroundColor(0xff575465);
+    web.setBackgroundColor(0xff505356);
     web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);

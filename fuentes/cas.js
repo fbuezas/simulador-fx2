@@ -73,7 +73,7 @@ function str0(e) {
 function fracParts(e) {
   const n = [], d = [];
   for (const x of factors(e)) {
-    if (x.t === 'n') { if (x.n !== 1n || x.d === 1n) { if (!(is1(x))) n.push(N(x.n)); } if (x.d !== 1n) d.unshift(N(x.d)); }
+    if (x.t === 'n') { if (x.n !== 1n || x.d === 1n) { if (!is1(x) || n.length) n.push(N(x.n)); } if (x.d !== 1n) d.unshift(N(x.d)); }
     else if (x.t === '^' && x.b.t !== 'f' && isNegNum(coefOf(x.e))) d.push(pow(x.b, neg(x.e)));
     else n.push(x);
   }
@@ -612,6 +612,8 @@ const quadr = ([c, b, a]) => { const D = simplify(expand(sub(mul(b, b), mul(N(4)
 const sqrtSafe = D => { if (isNum(D)) return sqrt(D); try { const s = sqrtP(D); if (s) return s; const L = flist(D); let o = ONE, i = L.c; for (const [f, k] of L.f) { o = mul(o, pow(f, N(Math.floor(k / 2)))); if (k % 2) i = mul(i, f); } return mul(o, sqrt(expand(i))); } catch (e) { return sqrt(D); } };
 
 // ---------- derivar ----------
+const conTan = e => str(e).replace(/atan\(/g, '').includes('tan('); // con tangentes la calculadora no simplifica la derivada
+let TANQ = false; // la orden diff deja la derivada de tan como tan²+1; las integrales usan 1÷cos²
 function diff(e, x) {
   if (GRUPO.has(e.t)) return rebuild(e, y => diff(y, x));
   if (free(e, x)) return ZERO;
@@ -626,7 +628,7 @@ function diff(e, x) {
     case 'fn': {
       const u = e.a[0], d = diff(u, x), q = v => pow(v, TWO);
       const D = {
-        sin: () => fn('cos', u), cos: () => neg(fn('sin', u)), tan: () => pow(fn('cos', u), N(-2)),
+        sin: () => fn('cos', u), cos: () => neg(fn('sin', u)), tan: () => TANQ ? add(pow(e, TWO), ONE) : pow(fn('cos', u), N(-2)),
         asin: () => pow(sub(ONE, q(u)), N(-1, 2)), acos: () => neg(pow(sub(ONE, q(u)), N(-1, 2))), atan: () => pow(add(ONE, q(u)), M1),
         sinh: () => fn('cosh', u), cosh: () => fn('sinh', u), tanh: () => pow(fn('cosh', u), N(-2)),
         asinh: () => pow(add(q(u), ONE), N(-1, 2)), acosh: () => pow(sub(q(u), ONE), N(-1, 2)), atanh: () => pow(sub(ONE, q(u)), M1),
@@ -850,7 +852,12 @@ function solveEq(eq, x) {
   if (!r.length) return S('No Solution'); if (str(r[0]) === x.s) return S('Always True');
   const o = r.map(v => [v, (() => { try { return ev(v, Object.fromEntries([...syms(v)].map(s => [s, 1.37]))); } catch (z) { return [0, 0]; } })()]).sort((a, b) => (Math.abs(a[1][1]) > 1e-9) - (Math.abs(b[1][1]) > 1e-9) || a[1][0] - b[1][0]).map(p => ({ t: '=', l: x, r: p[0] })); return o.length === 1 ? o[0] : { t: 'list', a: o };
 }
-const OPC = { real: false };
+const OPC = { real: false, grados: false };
+// Con Angle en Deg las cuentas se hacen igual en radianes: gra() pasa cada función a radianes al leerla y sal() la devuelve a grados al mostrarla
+const TRI = ['sin', 'cos', 'tan'], ATRI = ['asin', 'acos', 'atan'], gra = (f, u) => !OPC.grados || u.t === '=' || esC(u) ? fn0(f, u) : TRI.includes(f) ? fn0(f, mul(u, PI, N(1, 180))) : ATRI.includes(f) || '°ʳᵍ'.includes(f) ? mul(fn0(f, u), N(180), pow(PI, M1)) : fn0(f, u);
+const fn0 = (f, u) => SYM.fn(f, u);
+const sal = e => { if (!OPC.grados) return e; const r = x => x.t === 'fn' ? TRI.includes(x.f) ? { t: 'fn', f: x.f, a: [mul(r(x.a[0]), N(180), pow(PI, M1))] } : ATRI.includes(x.f) ? mul({ t: 'fn', f: x.f, a: x.a.map(r) }, PI, N(1, 180)) : { t: 'fn', f: x.f, a: x.a.map(r) } : rebuild(x, r); return r(e); };
+const entra = e => { if (!OPC.grados) return e; const r = x => x.t === 'fn' && (TRI.includes(x.f) || ATRI.includes(x.f)) ? gra(x.f, r(x.a[0])) : rebuild(x, r); return r(e); };
 function solveIneq(q, x) { // desigualdades: ceros reales y signo en cada intervalo
   x = x || S(syms(q).has('X') ? 'X' : [...syms(q)][0] || 'X'); if (x.t !== 's') throw MA('Arg ERROR');
   if (q.l.t === 'fn' && q.l.f === 'Abs' && free(q.r, x) && syms(q.r).size) return CMD.absExpand(q);
@@ -899,7 +906,13 @@ function approx(e) {
   return e.t === '^' && isInt(e.e) ? pow(approx(e.b), e.e) : isNum(e) ? F(num(e)) : rebuild(e, approx);
 }
 function collect(e, x) { x = x || S(syms(e).has('X') ? 'X' : [...syms(e)][0] || 'X'); const P = poly(e, x); if (!P) return simplify(e); return add(ZERO, ...P.map((c, i) => mul(simplify(c), pow(x, N(i))))); }
-function taylor(e, x, n, a = ZERO) { if (!isInt(n) || n.n > 20n || n.n < 0n) throw MA('Arg ERROR'); let f = e, k = ONE; const o = []; for (let i = 0n; i <= n.n; i++) { if (i) { f = simplify(diff(f, x)); k = mul(k, N(i)); } o.push(mul(div(limit(f, x, a), k), i ? pow(sub(x, a), N(i)) : ONE)); } return add(...o); }
+// Con tangentes, como la calculadora: deriva sin simplificar y pasa las del punto a sin÷cos. null si crece demasiado o no se puede evaluar
+function taylorTan(e, x, n, a) {
+  let f = e, k = ONE; const o = []; TANQ = true;
+  try { for (let i = 0; i <= n; i++) { if (i) { f = diff(f, x); k = mul(k, N(i)); } if (str(f).length > 1500) return null; const c = tanOut(replace(f, x, a)); if (!syms(c).size && !Number.isFinite(tryN(c))) return null; o.push(mul(div(c, k), i ? pow(sub(x, a), N(i)) : ONE)); } } catch (z) { if (!z.casio) throw z; return null; } finally { TANQ = false; }
+  return add(...o);
+}
+function taylor(e, x, n, a = ZERO) { if (!isInt(n) || n.n > 20n || n.n < 0n) throw MA('Arg ERROR'); const T = conTan(e) && taylorTan(e, x, Number(n.n), a); if (T) return T; let f = e, k = ONE; const o = []; for (let i = 0n; i <= n.n; i++) { if (i) { f = simplify(diff(f, x)); k = mul(k, N(i)); } o.push(mul(div(limit(f, x, a), k), i ? pow(sub(x, a), N(i)) : ONE)); } return add(...o); }
 function sum(f, k, a, b) {
   if (isInt(a) && isInt(b)) { if (b.n - a.n > 3000n) throw MA(); let s = ZERO; for (let i = a.n; i <= b.n; i++) s = add(s, replace(f, k, N(i))); return s; }
   const P = poly(f, k); if (P && isInt(a)) { const xs = [], ys = []; let s = ZERO; for (let i = 0; i <= P.length; i++) { s = add(s, replace(f, k, N(a.n + BigInt(i)))); xs.push(N(a.n + BigInt(i))); ys.push(s); } return factor(add(...ys.map((y, i) => mul(y, ...xs.map((q, j) => j === i ? ONE : div(sub(b, q), sub(xs[i], q))))))); }
@@ -954,7 +967,7 @@ const need = (n, f) => (...a) => { if (a.length < n) throw MA('Arg ERROR'); retu
 const CMD = {
   simplify: need(1, simplify), expand: need(1, e => { const y = expand(e); return y.t === '+' || y.t !== '*' ? y : y; }), factor: need(1, factor), rFactor: need(1, rFactor), collect: need(1, collect), combine: need(1, e => rebuildEq(e, together)),
   tExpand: need(1, tExpand), tCollect: need(1, tCollect), approx: need(1, approx),
-  diff: need(1, (e, x, n, a) => { x = V(x); const k = n && isInt(n) ? Number(n.n) : 1; for (let i = 0; i < k; i++) e = diff(e, x); e = simplify(e); return a ? simplify(replace(e, x, a)) : e; }),
+  diff: need(1, (e, x, n, a) => { x = V(x); const k = n && isInt(n) ? Number(n.n) : 1; TANQ = true; try { for (let i = 0; i < k; i++) e = diff(e, x); } finally { TANQ = false; } if (!conTan(e)) e = simplify(e); return a ? simplify(replace(e, x, a)) : e; }),
   '∫': need(1, (e, x, a, b) => { if (x && x.t !== 's') { b = a; a = x; x = S('X'); } return integral(e, V(x), a, b); }),
   lim: need(3, (e, x, a, d) => limit(e, V(x), a, d)), 'Σ': need(4, (e, k, a, b) => sum(e, V(k), a, b)), taylor: need(3, (e, x, n, a) => taylor(e, V(x), n, a)),
   solve: need(1, solveEq), subst: need(2, (e, ...s) => { for (const q of s.flatMap(q => q.t === 'list' ? q.a : [q])) { if (q.t !== '=') throw MA('Arg ERROR'); e = replace(e, q.l, q.r); } return simplify(e); }),
@@ -1023,7 +1036,18 @@ const CRU = {
   fn: (f, ...a) => CMDR[f] ? CMDR[f](...a) : CMD[f] ? CMD[f](...a.map(canon)) : a[0].t === '=' ? rel(CRU.fn(f, a[0].l), CRU.fn(f, a[0].r), a[0].o) : f === '√' ? { t: '^', b: a[0], e: HALF } : f === '³√' ? { t: '^', b: a[0], e: N(1, 3) } : f === '°' ? fn(f, ...a.map(canon)) : { t: 'fn', f, a }, num: s => SYM.num(s)
 };
 const CMDR = {
-  getLeft: need(1, lado(e => e.l)), getRight: need(1, lado(e => e.r)), exchange: CMD.exchange, andConnect: CMD.andConnect,
+  // expand distribuye y deja los productos armados, sin hacer las cuentas: (X-2)² = X²+2X(-2)+(-2)², (X+2)(X+3) = XX+X·3+2X+2·3
+  expand: need(1, function ex(e) {
+    if (GRUPO.has(e.t) || e.t === 'chain') return e.t === '=' ? rel(ex(e.l), ex(e.r), e.o) : CMD.expand(canon(e));
+    const pr = L => L.length === 1 ? L[0] : { t: '*', a: L }, fs = x => x.t === '*' ? x.a : [x], S = L => L.length === 1 ? L[0] : { t: '+', a: L };
+    if (e.t === '+') return S(e.a.flatMap(x => terms(ex(x))));
+    if (e.t === '*') { let T = [[]]; for (const x of e.a) { const q = terms(ex(x)); if (T.length * q.length > 200) return CMD.expand(canon(e)); T = T.flatMap(t => q.map(y => [...t, ...(t.length && isNeg(y) ? [y] : fs(y))])); } return S(T.map(L => pr(is1(L[0]) && L.length > 1 && !(L[1].t === '^' && isNeg(L[1].e)) ? L.slice(1) : L))); }
+    if (e.t !== '^' || e.b.t !== '+' || !isInt(e.e) || e.e.n < 2n || e.e.n > 20n) return e;
+    const n = Number(e.e.n); if (e.b.a.length > 2) return n > 3 ? CMD.expand(canon(e)) : ex({ t: '*', a: Array(n).fill(e.b) });
+    const [a, b] = e.b.a, P = (x, k) => k === 0 ? [] : k === 1 ? fs(x) : [{ t: '^', b: x, e: N(k) }]; let C = 1; const o = [];
+    for (let k = 0; k <= n; k++) { o.push(pr([...(C === 1 ? [] : [N(C)]), ...P(a, n - k), ...P(b, k)])); C = C * (n - k) / (k + 1); }
+    return S(o);
+  }),
   rewrite: need(1, lado(e => rel(is0(e.r) ? e.l : CRU.add(e.l, ...terms(e.r).map(negR)), ZERO, e.o))),
   arrange: need(1, e => { if (e.t === '=') return rel(CMDR.arrange(e.l), CMDR.arrange(e.r), e.o); if (e.t !== '+') return e; const T = e.a.map(t => [canon(t), t]); T.sort((a, b) => { const x = rest(a[0]), y = rest(b[0]), nx = isNum(a[0]), ny = isNum(b[0]); if (nx || ny) return nx && ny ? num(a[0]) - num(b[0]) : nx - ny; return str(x) === str(y) ? num(coefOf(a[0])) - num(coefOf(b[0])) : cmpT(x, y); }); return { t: '+', a: T.map(t => t[1]) }; }),
   replace: need(1, e => { const v = AMB; const r = x => x.t === 's' && v[x.s] ? v[x.s] : x.t === '+' ? CRU.add(...x.a.map(r)) : x.t === '*' ? CRU.mul(ONE, ...x.a.map(r)) : x.t === '^' ? { t: '^', b: r(x.b), e: r(x.e) } : x.t === '=' ? rel(r(x.l), r(x.r), x.o) : x.a ? { ...x, _k: undefined, a: x.a.map(r) } : x; const y = r(e), q = x => x.t === '=' ? rel(q(x.l), q(x.r), x.o) : x.t === '+' ? { t: '+', a: x.a.map(q) } : x.t === '*' && x.a.length > 1 && is1(x.a[0]) ? q(x.a.length === 2 ? x.a[1] : { t: '*', a: x.a.slice(1) }) : x; return q(y); })
@@ -1046,8 +1070,8 @@ function parse(src, raw = false, env = {}) {
   const impl = (nofn) => { let l = frac(); while (prim0() && !(nofn && (T[p].k === 'fn' || pk('(')))) l = O.mul(l, frac()); return l; };
   const frac = () => { const a = powr(); if (!eat('⌟')) return a; const b = powr(); if (!eat('⌟')) return O.mul(a, O.pow(b, m1)); return O.add(a, O.mul(b, O.pow(powr(), m1))); };
   const powr = () => { const b = post(); if (eat('^')) { const n = eat('-'); let x = powr(); return O.pow(b, n ? O.mul(m1, x) : x); } return b; };
-  const post = () => { let e = atom(); for (;;) { if (eat('²')) e = O.pow(e, raw ? F(2) : TWO); else if (eat('³')) e = O.pow(e, raw ? F(3) : N(3)); else if (eat('⁻¹')) e = O.pow(e, m1); else if (eat('!')) e = O.fn('fact', e); else if (pk('ʳ') || pk('ᵍ')) e = O.fn(T[p++].v, e);
-    else if (eat('°')) { if (raw && T[p] && T[p].k === 'num') { const m = O.num(T[p++].v); let s = F(0); if (!eat("'")) syn(); if (T[p] && T[p].k === 'num') { s = O.num(T[p++].v); if (!eat('"')) syn(); } e = O.fn('dms', e, m, s); } else e = O.fn('°', e); }
+  const post = () => { let e = atom(); for (;;) { if (eat('²')) e = O.pow(e, raw ? F(2) : TWO); else if (eat('³')) e = O.pow(e, raw ? F(3) : N(3)); else if (eat('⁻¹')) e = O.pow(e, m1); else if (eat('!')) e = O.fn('fact', e); else if (pk('ʳ') || pk('ᵍ')) e = raw || alg ? O.fn(T[p++].v, e) : gra(T[p++].v, e);
+    else if (eat('°')) { if (raw && T[p] && T[p].k === 'num') { const m = O.num(T[p++].v); let s = F(0); if (!eat("'")) syn(); if (T[p] && T[p].k === 'num') { s = O.num(T[p++].v); if (!eat('"')) syn(); } e = O.fn('dms', e, m, s); } else e = raw || alg ? O.fn('°', e) : gra('°', e); }
     else if (pk('[') && esC(e)) { p++; const a = args(); if (!eat(']') && p < T.length) syn(); e = setIdx(e, a); } else return e; } };
   const args = () => { const a = [eqn()]; while (eat(',')) a.push(eqn()); return a; };
   const atom = () => {
@@ -1056,7 +1080,7 @@ function parse(src, raw = false, env = {}) {
     if (t.k === 'fn' && (t.v === 'eqn' || t.v === 'rclEqn')) { const par = eat('('), a = par ? args() : [atom()]; if (par && !eat(')') && p < T.length) syn(); const L = a.map(k => ecu(k)); return L.length === 1 ? L[0] : LST(L); }
     if (t.k === 'fn' && t.v === 'LU') { if (!eat('(')) syn(); const m = expr(), v = []; while (eat(',')) { const q = T[p++]; if (!q || q.k !== 'sym') syn(); v.push(S(q.v)); } if (!eat(')') && p < T.length) syn(); return CMD.LU(m, ...v); }
     if (t.k === 'fn' && t.v === 'Swap' && !pk('(')) return O.fn('Swap', ...args());
-    if (t.k === 'fn') { if (eat('(')) { const a = args(); if (!eat(')') && p < T.length) syn(); return O.fn(t.v, ...a); } return O.fn(t.v, eat('-') ? O.mul(m1, impl(true)) : impl(true)); }
+    if (t.k === 'fn') { if (eat('(')) { const a = args(); if (!eat(')') && p < T.length) syn(); return a.length === 1 && !raw && !alg ? gra(t.v, a[0]) : O.fn(t.v, ...a); } return (raw || alg ? O.fn : gra)(t.v, eat('-') ? O.mul(m1, impl(true)) : impl(true)); }
     if (t.v === '(') { const e = eqn(); if (!eat(')') && p < T.length) syn(); return e; }
     if (t.v === '[') {
       if (pk('[')) { const M = []; while (eat('[')) { M.push(args()); if (!eat(']')) syn(); eat(','); } if (!eat(']') && p < T.length) syn(); if (M.some(f => f.length !== M[0].length)) throw DIMe(); return MAT(M); }
@@ -1068,6 +1092,6 @@ function parse(src, raw = false, env = {}) {
   const ecu = k => { const L = env.$eqn || [], q = canon(k), n = raw || !isNum(q) ? NaN : num(q); if (!L[n - 1]) throw MA('Undefined'); return parse(L[n - 1], alg ? 'alg' : false).e; };
   const e = eqn(); let to = null, idx = null; if (eat('→')) { const t = T[p++]; if (!t || t.k !== 'sym' || !/^[A-Zrθ]$/.test(t.v)) { p--; syn(); } to = t.v; if (!raw && eat('[')) { idx = args(); if (!eat(']') && p < T.length) syn(); } } if (p < T.length) syn(); return { e, to, idx };
 }
-return { parse, str, ev, evr, tryN, comp, simplify, expand, factor, diff, integral, limit, solve: solveEq, numRoots, gauss, ratApprox, quad, fracParts, isNum, isN, isInt, isNeg, is1, is0, num, coefOf, neg, mul, add, pow, N, F, S, syms, has, CMD, MA, OPC, GIRO, rel, filas, setIdx, negR, canon, replace, tokens: lex, prec, toExpr, terms };
+return { parse, sal, entra, str, ev, evr, tryN, comp, simplify, expand, factor, diff, integral, limit, solve: solveEq, numRoots, gauss, ratApprox, quad, fracParts, isNum, isN, isInt, isNeg, is1, is0, num, coefOf, neg, mul, add, pow, N, F, S, syms, has, CMD, MA, OPC, GIRO, rel, filas, setIdx, negR, canon, replace, tokens: lex, prec, toExpr, terms };
 })();
 if (typeof module !== 'undefined') module.exports = CAS;
