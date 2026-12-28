@@ -12,7 +12,7 @@ const MEM_T = [['Program', ['prog']], ['Matrix', ['matrices']], ['Statistics', [
 const memClaves = t => t[1] || Object.keys(D).filter(k => !MEM_T.some(q => q[1] && q[1].includes(k)));
 // Bytes estimados: 9 por número (18 si es complejo), 1 por carácter y 24 por nombre de programa, según el manual
 const memVal = v => typeof v === 'number' ? 9 : typeof v === 'string' ? v.length : v && typeof v === 'object' ? Object.values(v).reduce((s, x) => s + memVal(x), 4) : v === true || v === false ? 1 : 0;
-const memProgs = o => Object.values(o).reduce((s, p) => s + p.length + 24, 0), memFn = Y => Y.filter(y => y.s || y.s2).reduce((s, y) => s + memVal(y), 0);
+const memProgs = o => Object.values(o).reduce((s, p) => s + FICHA.enMemoria(p), 0), memFn = Y => Y.filter(y => y.s || y.s2).reduce((s, y) => s + memVal(y), 0);
 const memPeso = (k, v) => k === 'prog' ? memProgs(v) : k === 'Y' ? memFn(v) : k === 'pict' ? Object.values(v).reduce((s, h) => s + (h.length >> 1), 0) : k === 'gmem' ? Object.values(v).reduce((s, g) => { const m = JSON.parse(g); return s + memFn(m.Y) + memVal(m.vw) + memVal(m.vt); }, 0) : memVal(v);
 // Lo que está en su valor inicial no ocupa
 const memBytes = (t, b = memBase()) => t[0] === 'Equation' ? (EQUA.eq || '').length : memClaves(t).reduce((s, k) => s + (D[k] === undefined || JSON.stringify(D[k]) === JSON.stringify(b[k]) ? 0 : memPeso(k, D[k])), 0);
@@ -47,7 +47,7 @@ const MEMORY = {
 // ---------- programas: área actual ↔ almacenamiento ----------
 const memArch = {
   nom: 'MEM PROG', vuelve: MEMORY, alm: false, i: 0, bus: null, sel: new Set(), get O() { return this.alm ? memAlm.prog : D.prog; }, get L() { return Object.keys(this.O).sort(); },
-  draw() { const L = this.L, o = this.O; this.i = Math.max(0, Math.min(this.i, L.length - 1)); txt(this.alm ? 'Storage Area' : 'Current Area', 1, 0); if (L.length) memLista(L.map(n => [(this.sel.has(n) ? '▶' : ' ') + n, o[n].length + 24]), this.i, this.alm ? memLibreAlm() : memLibre()); else txt('No Programs', 31, 25); const v = L.length ? '!' : 0, z = this.alm ? '!CRNT' : '!STRG'; barra(this.bus !== null ? ['!SRC'] : v ? ['!SEL', '!DEL', '!DEL·A', '!SRC', this.alm ? '!LOAD' : '!SAVE', z] : ['', '', '', '', '', z]); },
+  draw() { const L = this.L, o = this.O; this.i = Math.max(0, Math.min(this.i, L.length - 1)); txt(this.alm ? 'Storage Area' : 'Current Area', 1, 0); if (L.length) memLista(L.map(n => [(this.sel.has(n) ? '▶' : ' ') + n, FICHA.enMemoria(o[n])]), this.i, this.alm ? memLibreAlm() : memLibre()); else txt('No Programs', 31, 25); const v = L.length ? '!' : 0, z = this.alm ? '!CRNT' : '!STRG'; barra(this.bus !== null ? ['!SRC'] : v ? ['!SEL', '!DEL', '!DEL·A', '!SRC', this.alm ? '!LOAD' : '!SAVE', z] : ['', '', '', '', '', z]); },
   // busca el siguiente (d = 1) o el anterior (d = -1) que empieza con la clave
   busca(d, k = this.i) { const L = this.L, n = L.length; for (let j = 1; j <= n; j++) { const q = (k + d * j + n * 2) % n; if (L[q].startsWith(this.bus)) { this.i = q; return true; } } return false; },
   pasa() {

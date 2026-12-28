@@ -4,6 +4,7 @@ const t = (n, g, w) => { if (g === w) bien++; else { mal++; console.log('MAL', n
 const hex = s => [...F.aBytes(s)].map(b => b.toString(16).padStart(2, '0')).join(' ');
 t('códigos', hex('ClrText\n"X=A-1"?→X'), 'f7 18 0d 22 58 3d 41 99 31 22 3f 0e 58');
 t('menos', hex('-5-A×-2'), '87 35 99 41 a9 87 32');
+t('ocupa', F.ocupa('ClrText\n"X=A-1"?→X'), 13 + 1); t('ocupa fn', F.ocupa('ƒ1→Z'), 5 + 1); t('orden', F.nombres({ 'GAUSS LU': 0, 'F-GAMMA': 0, FOURIER: 0, 'F(XY)2': 0 }).join(), 'F(XY)2,FOURIER,F-GAMMA,GAUSS LU');
 t('Int -5', hex('Int -5'), 'a6 87 35');
 t('For', hex('For 1→I To 9'), 'f7 04 31 0e 49 f7 05 39');
 t('And', hex('If A>1 And B<2'), 'f7 00 41 3e 31 7f b0 42 3c 32');

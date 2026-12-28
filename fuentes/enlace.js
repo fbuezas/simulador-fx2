@@ -38,8 +38,8 @@ const LINK = {
 };
 // Lista para elegir qué programas mandar: uno solo sale como .txt; varios, juntos en un .cat
 const enlManda = {
-  nom: 'TRANSMIT', vuelve: LINK, i: 0, sel: new Set(), abre(v) { if (!Object.keys(D.prog).length) { aviso = 'No Programs'; return; } Object.assign(this, { vuelve: v, i: 0, sel: new Set() }); modo = this; }, get L() { return Object.keys(D.prog).sort(); },
-  draw() { txt('Transmit', 1, 0); memLista(this.L.map(n => [(this.sel.has(n) ? '▶' : ' ') + n, D.prog[n].length + 24]), this.i, memLibre()); barra(['!SEL', '!ALL', '', '', '', '!TRAN']); },
+  nom: 'TRANSMIT', vuelve: LINK, i: 0, sel: new Set(), abre(v) { if (!Object.keys(D.prog).length) { aviso = 'No Programs'; return; } Object.assign(this, { vuelve: v, i: 0, sel: new Set() }); modo = this; }, get L() { return FICHA.nombres(D.prog); },
+  draw() { txt('Transmit', 1, 0); memLista(this.L.map(n => [(this.sel.has(n) ? '▶' : ' ') + n, FICHA.enMemoria(D.prog[n])]), this.i, memLibre()); barra(['!SEL', '!ALL', '', '', '', '!TRAN']); },
   key(c) {
     const L = this.L, n = L[this.i]; memMueve(this, c, L.length); if (c === 'EXIT') modo = this.vuelve; if (c === 'F1' && !this.sel.delete(n)) this.sel.add(n); if (c === 'F2') this.sel = new Set(this.sel.size === L.length ? [] : L);
     if (c === 'F6' || c === 'EXE') { const N = this.sel.size ? L.filter(q => this.sel.has(q)) : [n]; if (this.vuelve.manda) return this.vuelve.manda(N.map(q => [q, D.prog[q]])); intentoA(async () => { await (N.length === 1 ? enlBaja(N[0] + '.txt', D.prog[N[0]]) : enlBaja('fx2-programas.cat', FICHA.aCat(N.map(q => [q, D.prog[q]])))); memListo(); }).then(redibujar); }
