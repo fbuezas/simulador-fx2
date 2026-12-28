@@ -160,7 +160,7 @@ const DATOS = ['Tθmin', 'Tθmax', 'Tθptch', 'Xfct', 'Yfct', 'F Start', 'F End'
   '\uE010', 'Σx', 'Σx²', 'xσn', 'xσn\uE015', 'n', 'minX', 'maxX', '\uE011', 'Σy', 'Σy²', 'Σxy', 'yσn', 'yσn\uE015', 'minY', 'maxY', 'Q₁', 'Med', 'Q₃', 'Mod', 'a', 'b', 'c', 'd', 'ｅ', 'ｒ', 'x₁', 'y₁', 'x₂', 'y₂', 'x₃', 'y₃', 'Sim Result', 'Sim Coef', 'Ply Result', 'Ply Coef'];
 const VENT = { Xmin: 'xmin', Xmax: 'xmax', Xscl: 'xscl', Ymin: 'ymin', Ymax: 'ymax', Yscl: 'yscl' };
 const TIPO = new Map(); const poner = (k, l) => l.forEach(w => TIPO.set(w, k));
-poner('pal', ['If', 'Then', 'Else', 'IfEnd', 'For', 'To', 'Step', 'Next', 'While', 'WhileEnd', 'Do', 'LpWhile', 'Break', 'Return', 'Stop', 'Goto', 'Lbl', 'Isz', 'Dsz', 'Prog', 'Locate', 'ClrText', 'Cls', 'ViewWindow', 'Plot', 'Line', 'F-Line', 'Circle', 'PlotOn', 'PlotOff', 'PlotChg', 'PxlOn', 'PxlOff', 'PxlChg', 'Vertical', 'Horizontal', 'Graph', 'Text', 'Deg', 'Rad', 'Gra', 'Fix', 'Sci', 'Norm', 'ClrList', 'ClrMat', 'Fill', 'SortA', 'SortD', 'Swap', '*Row', '*Row+', 'Row+', 'Tangent', 'Normal', 'Inverse', 'Send', 'Receive', 'Eng', 'Mcl', ...OPCIONES]);
+poner('pal', ['If', 'Then', 'Else', 'IfEnd', 'For', 'To', 'Step', 'Next', 'While', 'WhileEnd', 'Do', 'LpWhile', 'Break', 'Return', 'Stop', 'Goto', 'Lbl', 'Isz', 'Dsz', 'Prog', 'Locate', 'ClrText', 'Cls', 'ViewWindow', 'Plot', 'Line', 'F-Line', 'Circle', 'PlotOn', 'PlotOff', 'PlotChg', 'PxlOn', 'PxlOff', 'PxlChg', 'Vertical', 'Horizontal', 'Graph', 'Text', 'Deg', 'Rad', 'Gra', 'Fix', 'Sci', 'Norm', 'ClrList', 'ClrMat', 'Fill', 'SortA', 'SortD', 'Swap', '*Row', '*Row+', 'Row+', 'Tangent', 'Normal', 'Inverse', 'Send', 'Receive', 'Eng', 'Mcl', 'Orange', 'Green', 'Blue', ...OPCIONES]);
 poner('fn', [...Object.keys(UN).filter(x => x !== '!' && x !== 'Not'), ...Object.keys(VAR)]);
 poner('esp', ['Seq', 'FMin', 'FMax', 'd²/dx²', 'd/dx', '∫', 'Σ', 'Solve', 'RanInt#']); // reciben expresiones sin evaluar o van siempre con paréntesis
 poner('hor', Object.keys(DELHOST)); poner('opc', OPC); poner('rec', REC); poner('dato', DATOS);
@@ -183,6 +183,7 @@ function lexico(s) {
     if (c === "'" || c === '’') { while (i < s.length && s[i] !== '\n') i++; continue; }
     if (c === '"' || c === '“' || c === '”') { let j = i + 1; while (j < s.length && !'"“”\n'.includes(s[j])) j++; if (j >= s.length || s[j] === '\n') throw ERR('Syn ERROR', l); pon('cad', s.slice(i + 1, j)); i = j + 1; continue; }
     FORM.lastIndex = i; const y = FORM.exec(s); if (y) { pon('form', y[0]); Object.assign(T[T.length - 1], { ty: y[1], n: +[...y[2]].map(d => SUBI.indexOf(d)).join('') }); i += y[0].length; continue; }
+    const fm = /^(?:ƒ|fn)(\d{1,2})/.exec(s.substr(i, 4)); if (fm) { pon('form', fm[0]); Object.assign(T[T.length - 1], { ty: 'ƒ', n: +fm[1] }); i += fm[0].length; continue; } // fn1: función de la memoria FMEM
     NUM.lastIndex = i; const m = /^[12]-Var/.test(s.substr(i, 5)) ? null : NUM.exec(s); if (m) { const t = m[0].replace('−', '-'); pon('num', Number((t[0] === 'ᴇ' ? '1' : '') + t.replace('ᴇ', 'e'))); T[T.length - 1].txt = m[0]; i += m[0].length; continue; }
     const w = (PALABRAS[c] || []).find(w => s.startsWith(w, i)); if (w) { const v = ALIAS[w] || w; pon(TIPO.get(v) || 'op', v); i += w.length; continue; }
     if (/[A-Z]/.test(c)) { pon('var', c); i++; continue; }
@@ -423,6 +424,7 @@ function compilar(fuente) {
       case 'Do': pila.push({ t: 'Do', ini: C.length, l: t.l, br: [] }); return true;
       case 'LpWhile': { const x = tope(t, 'Do'), f = P.expr(); pila.pop(); emite(SI, { f, d: x.ini }); aca(...x.br); return false; }
       case 'Break': { const x = pila.filter(x => x.br).pop(); if (!x) throw P.syn(t); x.br.push(emite(IR)); return false; }
+      case 'Orange': case 'Green': case 'Blue': return P.t.k === 'sep' || P.t.k === 'fin' ? false : sentencia(); // colores de la CFX: la Algebra los acepta y no hacen nada
       case 'Return': emite(RETURN); return false;
       case 'Stop': emite(STOP); return false;
       case 'Goto': { const r = rotulo(); gotos.push({ r, i: emite(IR), l: t.l }); return false; }

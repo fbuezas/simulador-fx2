@@ -94,6 +94,12 @@ function deCat(s) {
   }
   return o;
 }
-return { FICHAS, partir, aBytes, deBytes, aCat, deCat };
+// Bytes de un programa, los que muestra la lista de la calculadora: cada orden es uno o dos códigos, no sus letras, más el del final (F(XY)2: 4386)
+const TAM = new Map();
+function ocupa(s) { let n = TAM.get(s); if (n === undefined) { n = partir(s).reduce((a, [t, k]) => a + (k > 255 || t === 'ƒ' ? 2 : 1), 1); if (TAM.size > 500) TAM.clear(); TAM.set(s, n); } return n; }
+const enMemoria = s => ocupa(s) + 23; // el nombre solo, sin programa, ocupa 24
+// Orden de los nombres, por el código de cada letra: + - × ÷ van detrás de las letras
+const CLAVE = n => n.replace(/[-+×÷]/g, c => ({ '+': '\x89', '-': '\x99', '×': '\xa9', '÷': '\xb9' })[c]), nombres = o => Object.keys(o).sort((a, b) => { a = CLAVE(a); b = CLAVE(b); return a < b ? -1 : a > b ? 1 : 0; });
+return { FICHAS, partir, aBytes, deBytes, aCat, deCat, ocupa, enMemoria, nombres };
 })();
 if (typeof module !== 'undefined') module.exports = FICHA;

@@ -34,6 +34,9 @@ v('sin 30', .5, { angulo: Math.PI / 180 }); v('tan 90', 'Ma ERROR', { angulo: Ma
 t('"HOLA"\n5◢\n2→A◢', 'HOLA|>5|◢|>2|◢'); t('"A:B"◢:"C"', 'A:B|◢|C'); t("1→A ' comentario \"x\n' otro\nA◢", '>1|◢');
 t('"BASE"?→A\n?→B\nA×B◢', '?BASE/A|?/B|>6|◢', {}, ['1+1', '3']); t('?→A:A◢', '?/A|?/A!Syn ERROR|?/A!Ma ERROR|>7|◢', {}, ['2+', '1÷0', '7']); t('9→A:?→A:A◢', '?/A|>9|◢', {}, ['']);
 t('{1,2,3}→List 1\n"X"?→List 1[2]\nList 1◢\nDim List 1◢', '?X/List 1[2]|>{1,8,3}|◢|>3|◢', {}, ['8']); t('?→List 2:Sum List 2◢', '?/List 2|>6|◢', {}, ['{1,2,3}']);
+t('Orange "A"\n1→D\nD=1⇒Green "B"\nD=2⇒Blue "C"\nIf D=1\nThen Orange "D"\nIfEnd\nGreen 5◢', 'A|B|D|>5|◢'); // colores de la CFX
+{ const F = { ƒ1: 'X²+Y', ƒ2: '2ƒ1' }; t('3→X:1→Y:ƒ1→Z:Z◢:fn2◢', '>10|◢|>20|◢', { leeForm: (c, n) => F[c + n] }); t('ƒ3→Z', 'Var ERROR@1', { leeForm: (c, n) => F[c + n] }); }
+t('1→A\n0→N\nA=1⇒While N<3\nN+1→N\nN◢\nA=1⇒WhileEnd\n"F"', '>1|◢|>2|◢|>3|◢|F'); // While y WhileEnd detrás de ⇒
 t('1->A~C:A+B+C◢', '>3|◢'); t('3→Dim List 1:5→List 1[4]:List 1◢:7→List 1[9]', '>{0,0,0,5}|◢|Dim ERROR@1');
 t('{2,3}→Dim Mat A\n5→Mat A[2,3]\nMat A◢\nDim Mat A◢\nMat A[1+1,3]◢\nMat A[3,1]', '>[[0,0,0][0,0,5]]|◢|>{2,3}|◢|>5|◢|Dim ERROR@6');
 t('[[2,1][1,1]]→Mat B:Mat B×Mat B⁻¹→Mat C:Mat C◢:Trn [[1,2]]◢:Mat B²◢', '>[[1,0][0,1]]|◢|>[[1][2]]|◢|>[[5,3][3,2]]|◢'); t('1+2i◢:-i◢', '>1+2i|◢|>-i|◢');

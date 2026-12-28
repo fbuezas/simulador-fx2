@@ -34,6 +34,10 @@ const A=require('./arnes.js');(async()=>{const b=await A.abrir(),{T,foto,est,D,e
  await T('MENU 1 AC');await ev(`for(const t of ['G SelOn ','1'])FX.texto(t);0`);await T('EXE');await esp(80);ok('RUN',[await av(),await D('Y[0].on')],[null,true]);
  await ev('FX.D().prog={P:""};0');await T('MENU 8 F2 SHIFT VARS');for(const p of [1,2,3]){await foto('menú PRGM '+p);await T('F6')}await foto('menú PRGM 4');await T('F1 2');await foto('GPH');await T('1 F1 1 1 F1 5');await foto('CALC');await T('1 EXE');
  await T('VARS F2 1');await foto('VARS GRPH');await T('3 EXE VARS F3 1');await foto('VARS STAT');await T('5 EXE VARS F6 F3 5 EXE SHIFT VARS F6 F6 F3');await foto('DISP');await T('4 1 EXE SHIFT VARS F6 F6 F6 F5');await foto('SETUP');await T('1 1');await foto('editor');await T('EXIT EXIT');ok('menús',await D('prog.P'),'S-Gph1 DrawOn1-Variable \nY₃\nxσn\uE015\na₁\nDispF-Tbl\nCoordOn');
+ // barra del editor como en la estándar: JUMP SRC MAT STAT LIST ▷ · GRPH DYNA RECR ▷
+ await ev('FX.D().prog={P:""};0');await T('MENU 8 F2 F3 1 F4 1 1 F5 2 F6');await foto('barra 2');await T('F2 1 F3 1 1 F6 F5 1 OPTN F6 F6 F1 1 EXIT EXIT EXIT EXIT');ok('barra',await D('prog.P'),'Swap DrawOnSortD(D SelOn R SelOn SortA(Cls');
+ // el EXE que contesta un ? o sigue después de un ◢ no le queda a Getkey
+ await ev('FX.D().prog={P:"?→A\\nGetkey→B\\nA◢\\nGetkey→C"};0');await T('MENU 8 F1 7 EXE');await b.esp(120);await T('EXE');await b.esp(120);ok('EXE y Getkey',await ev('["A","B","C"].map(k=>FX.D().vars[k]).join()'),'7,0,0');
  ok('sin errores',b.errs,[]);
  }catch(e){f++;console.log(e.stack)}
  console.log(n,'pruebas,',f,'fallas');await b.fin('ordenes');process.exit(f?1:0)})();
