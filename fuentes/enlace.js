@@ -1,6 +1,6 @@
 // Modo LINK: pasa programas y respaldos por archivos, y programas por cable con una calculadora real. Se incluye dentro de app.js.
 //@incluir fichas.js
-const DATO = () => CAS.MA('Data ERROR'), enlNombre = s => s.replace(/[^\wθ]/g, '').toUpperCase().slice(0, 8);
+const DATO = () => CAS.MA('Data ERROR'), enlNombre = s => s.replace(/ \(\d+\)$/, '').replace(/[^\wθ()[\]{}'~.+×÷ -]/g, '').trim().toUpperCase().slice(0, 8); // «(1)» lo agrega el navegador a los archivos repetidos
 const enlRespaldo = 'fx2-simulador'; // marca de los respaldos en JSON
 // Descarga un archivo de texto. En Android y en la aplicación de escritorio va a la carpeta Descargas
 async function enlBaja(nombre, texto) {

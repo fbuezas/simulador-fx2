@@ -70,7 +70,7 @@ const hostModos = P => ({
     s = s.trim(); if (/ₙ/.test(c)) { const t = rcSuf.indexOf(c.slice(1)); if (s) rcLee(s, t); rcSt().F[t][RC.indexOf(c[0])] = { s, on: true }; return; }
     orNum(n, 1, 20); if (s) CAS.parse(expan(s), true); const ty = { r: 'r=', X: 'X=', Xt: 'P', Yt: 'P' }[c] || (D.tipo[0] === 'Y' ? D.tipo : 'Y='), k = c === 'Yt' ? 's2' : 's', y = D.Y[n - 1] = (D.Y[n - 1].ty || 'Y=') === ty ? D.Y[n - 1] : { s: '', on: true }; Object.assign(y, { ty, [k]: s, on: true }); if (!y.s && !y.s2) D.Y[n - 1] = { s: '', on: true };
   },
-  leeForm(c, n) { const y = D.Y[orNum(n, 1, 20) - 1], t = (y.ty || 'Y=')[0]; if (t !== { Y: 'Y', r: 'r', X: 'X', Xt: 'P', Yt: 'P' }[c]) return ''; return c === 'Yt' ? y.s2 : y.s; }
+  leeForm(c, n) { if (c === 'ƒ') return (D.fmem || [])[n - 1]; const y = D.Y[orNum(n, 1, 20) - 1], t = (y.ty || 'Y=')[0]; if (t !== { Y: 'Y', r: 'r', X: 'X', Xt: 'P', Yt: 'P' }[c]) return ''; return c === 'Yt' ? y.s2 : y.s; }
 });
 // Trazos que basic.js pide con una función ya compilada
 const trazosProg = (P, g) => ({

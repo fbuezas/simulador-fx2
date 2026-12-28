@@ -6,12 +6,16 @@ const PREFN = { 'ｍ': -3, 'µ': -6, 'ｎ': -9, 'ｐ': -12, 'ｆ': -15, 'ｋ': 3
 for (const [k, e] of Object.entries(PREFN)) { const q = k === 'Ｅ\uFE00' ? 'ᴱ' : k, l = q === 'ᴱ' ? 'E' : q === 'µ' ? q : String.fromCharCode(q.charCodeAt(0) - 0xFEE0); if (q !== k) { PREFN[q] = e; delete PREFN[k]; } if (q !== 'µ') F57[q] = F57[l]; L_ESYM.push([l, q]); }
 const L_NUMR = [...L_NUM, ['E-SYM', L_ESYM]], prefijos = s => s.replace(/(\d[\d.]*(?:ᴇ-?\d+)?|\.\d+)?([ｍµｎｐｆｋＭＧＴＰᴱ])/g, (_, a, p) => a ? '(' + a + '×(1ᴇ' + PREFN[p] + '))' : '×(1ᴇ' + PREFN[p] + ')');
 const L_FN = () => ['Y', 'r', 'Xt', 'Yt', 'X'].map(c => [c + 'n', SUBS.map(n => c + n)]);
+// Dibujo e imágenes: también en el OPTN del editor de programas
+const M_GRAF = [
+    ['SKTCH', ['Cls', ['PLOT', [['On', 'PlotOn '], ['Off', 'PlotOff '], ['Change', 'PlotChg '], ['Plot', 'Plot ']]], ['LINE', [['F-Line', 'F-Line '], 'Line']], ['GRPH', [['Y=', 'Graph Y='], ['∫dx', 'Graph ∫(']]], ['Text', 'Text '], ['PIXL', [['On', 'PxlOn '], ['Off', 'PxlOff '], ['Change', 'PxlChg '], ['Test', 'PxlTest(']]], ['Tangnt', 'Tangent '], ['Normal', 'Normal '], ['Invrse', 'Inverse '], ['Circle', 'Circle '], ['Vert', 'Vertical '], ['Horz', 'Horizontal ']]],
+    ['PICT', [['Store', 'StoPict '], ['Recall', 'RclPict ']]]
+];
 const oOPTNR = () => opciones([
   [['LIST', L_LIST], ['MAT', L_MAT], ['CPLX', L_CPLX], ['CALC', L_CALC], ['NUM', L_NUMR]],
   [['PROB', [...L_PROB, ['P(', 'Ρ('], ['Q(', 'Ԛ('], ['R(', 'Ʀ('], ['t(', 't(']]], ['HYP', L_HYP], ['ANGL', L_ANGL], ['STAT', [['\uE012', '\uE012'], ['ŷ', 'ŷ']]], ['FMEM', FMEM()]],
   [['ZOOM', [['Factor', 'Factor '], ['Auto', 'ZoomAuto']]],
-    ['SKTCH', ['Cls', ['PLOT', [['On', 'PlotOn '], ['Off', 'PlotOff '], ['Change', 'PlotChg '], ['Plot', 'Plot ']]], ['LINE', [['F-Line', 'F-Line '], 'Line']], ['GRPH', [['Y=', 'Graph Y='], ['∫dx', 'Graph ∫(']]], ['Text', 'Text '], ['PIXL', [['On', 'PxlOn '], ['Off', 'PxlOff '], ['Change', 'PxlChg '], ['Test', 'PxlTest(']]], ['Tangnt', 'Tangent '], ['Normal', 'Normal '], ['Invrse', 'Inverse '], ['Circle', 'Circle '], ['Vert', 'Vertical '], ['Horz', 'Horizontal ']]],
-    ['PICT', [['Store', 'StoPict '], ['Recall', 'RclPict ']]], ['SYBL', L_SYBL], ["°'''", () => RUN.gms()]],
+    ...M_GRAF, ['SYBL', L_SYBL], ["°'''", () => RUN.gms()]],
   [["←°'''", () => RUN.decimal()], ['ENG', () => RUN.eng(-1)], ['←ENG', () => RUN.eng(1)]]]);
 const oVARSR = () => opciones([
   [['V-WIN', [['Xmin', 'Xmin'], ['Xmax', 'Xmax'], ['Xscale', 'Xscl'], ['Ymin', 'Ymin'], ['Ymax', 'Ymax'], ['Yscale', 'Yscl'], 'Tθmin', 'Tθmax', 'Tθptch']], ['FACT', [['Xfact', 'Xfct'], ['Yfact', 'Yfct']]],
