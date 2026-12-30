@@ -18,6 +18,10 @@ html = f'''<!DOCTYPE html>
 <link rel="icon" type="image/png" href="data:image/png;base64,{ico}">
 <link rel="apple-touch-icon" href="data:image/png;base64,{ico}">
 <style>
+/* El alto sale de la ventana (100%) y no de 100dvh: en la aplicación instalada en Android, al recargar,
+   Chrome calcula vh y dvh con el alto de una barra que no tiene, y la calculadora no entra */
+html,body,#calc{{height:100%}}
+#calc{{--fx-alto:100%}}
 body{{margin:0;overscroll-behavior:none}}
 @media (max-width:500px),(max-height:500px){{body{{background:#505356}}}}
 {lee('teclado.css')}
