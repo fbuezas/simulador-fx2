@@ -226,6 +226,37 @@ class Consola {
   }
   pone(s, caja) { this.it.push({ s, caja, nl: new Ed(s).lineas().L.length }); if (this.it.length > 40) this.it.shift(); this.ed.set(''); this.nav = null; }
 }
+
+// ---------- estado de la pantalla ----------
+// Lo que se ve en la pantalla vive en E, aparte de D (la memoria), en datos que se guardan tal cual: así al abrir
+// la calculadora sigue donde quedó, como la real. Cada modo declara sus campos con estado(m, nombre, campos): el
+// código del modo sigue usando this.i, pero el dato está en E.m[nombre].i, en un solo lugar.
+// El modo actual no se copia: al guardar se deriva de modo (ver pantallaActual)
+const CLAVE_E = 'fx2-pantalla', MODOS = {};
+// Un editor se guarda como sus trozos y el cursor; una caja (un resultado ya armado) como sus puntos, así sirve cualquiera
+const esCaja = v => v && typeof v.d === 'function' && typeof v.w === 'number';
+function foto(b) {
+  const P = [], s = LCD.slice(), x0 = -2, y0 = -2, w = Math.ceil(b.w) + 4, h = Math.ceil(b.h) + 4;
+  for (let oy = 0; oy < h; oy += H) for (let ox = 0; ox < w; ox += W) { LCD.fill(0); b.d(-x0 - ox, -y0 - oy); for (let j = 0; j < H && oy + j < h; j++) for (let i = 0; i < W && ox + i < w; i++) { const v = LCD[j * W + i]; if (v) P.push(x0 + ox + i, y0 + oy + j, v); } }
+  LCD.set(s); return { w: b.w, h: b.h, a: b.a, P };
+}
+const revelar = f => ({ w: f.w, h: f.h, a: f.a, d: (x, y) => { for (let k = 0; k < f.P.length; k += 3) px(x + f.P[k], y + f.P[k + 1], f.P[k + 2]); } });
+const aTexto = o => JSON.stringify(o, (k, v) => v instanceof Ed ? { $ed: [v.t, v.c, v.pisar] } : esCaja(v) ? { $caja: foto(v) } : v);
+const deTexto = s => JSON.parse(s, (k, v) => v && v.$ed ? Object.assign(new Ed(v.$ed[0]), { c: v.$ed[1], pisar: v.$ed[2] }) : v && v.$caja ? revelar(v.$caja) : v);
+let E = { modo: 'MENU', m: {} }; const E_DEF = {};
+try { const g = localStorage.getItem(CLAVE_E); if (g) E = Object.assign(E, deTexto(g)); } catch (e) {}
+function estado(m, nombre, campos) {
+  E_DEF[nombre] = aTexto(Object.fromEntries(campos.map(c => [c, m[c]])));
+  const s = E.m[nombre] = Object.assign(deTexto(E_DEF[nombre]), E.m[nombre]);
+  // Un objeto que hereda de m (Object.create(GRPH)) guarda lo suyo en sí mismo, no en el estado de m
+  for (const c of campos) Object.defineProperty(m, c, { configurable: true, enumerable: true, get() { return s[c]; }, set(v) { if (this === m) s[c] = v; else Object.defineProperty(this, c, { value: v, writable: true, enumerable: true, configurable: true }); } });
+  MODOS[nombre] = m; return m;
+}
+// Los modos armados al vuelo (una tabla de soluciones, un cuadro) no se guardan: queda el primero de la cadena de vuelve que sí
+// Un programa que corre desde RUN·MAT vuelve a RUN·MAT
+const pantallaActual = () => { for (let m = modo === PRGM && PRGM.v === 'run' && PRGM.src ? PRGM.src : modo, k = 0; m && k < 30; m = m.vuelve, k++) for (const n in MODOS) if (MODOS[n] === m) return n; return 'MENU'; };
+const guardarPantalla = () => { try { E.modo = pantallaActual(); localStorage.setItem(CLAVE_E, aTexto(E)); } catch (e) {} };
+const olvidarPantalla = () => { for (const n in E_DEF) Object.assign(E.m[n], deTexto(E_DEF[n])); E.modo = 'MENU'; try { localStorage.removeItem(CLAVE_E); } catch (e) {} };
 // Listas de funciones, con los nombres y el orden del manual
 const L_HYP = [['sinh', 'sinh '], ['cosh', 'cosh '], ['tanh', 'tanh '], ['sinh⁻¹', 'asinh '], ['cosh⁻¹', 'acosh '], ['tanh⁻¹', 'atanh ']];
 const L_NUM = [['Abs', 'Abs '], ['Int', 'Int '], ['Frac', 'Frac '], ['Rnd', 'Rnd('], ['Intg', 'Intg ']], L_PROB = [['x!', '!'], 'nPr', 'nCr', 'Ran#'];
@@ -458,11 +489,18 @@ const esApp = () => matchMedia('(display-mode: standalone)').matches;
 function apagar() { setTimeout(() => { if (encendida) return; alSalir(); if (window.Android) Android.cerrar(); else if (escritorio) escritorio('cerrar'); else if (esApp()) window.close(); }, 300); }
 function ajustarVentana() { if (window.Android || escritorio || !esApp() || matchMedia('(pointer: coarse)').matches) return; const dx = Math.max(0, outerWidth - innerWidth), dy = Math.max(0, outerHeight - innerHeight), h = Math.min(860, screen.availHeight - dy); resizeTo(Math.round(Math.max(320, Math.min(440, h * .6))) + dx, h + dy); }
 [60, 500].forEach(t => setTimeout(ajustarVentana, t));
-const alSalir = () => { PRGM.salvar(); guardar(); };
+const alSalir = () => { PRGM.salvar(); guardar(); guardarPantalla(); };
 ['beforeunload', 'pagehide'].forEach(n => window.addEventListener(n, alSalir));
 // La ventana de escritorio se cierra sin avisarle a la página: se guarda después de cada tecla
 if (escritorio) ['keyup', 'pointerup'].forEach(n => window.addEventListener(n, () => setTimeout(alSalir)));
 document.addEventListener('visibilitychange', () => { if (document.hidden) alSalir(); });
 setInterval(() => { if (modo === PRGM && PRGM.gen && !PRGM.inp && !PRGM.pausa) return; parpadeo = !parpadeo; redibujar(); }, 500);
-modo = MENU; redibujar(); window.fxAtras = () => { if (!encendida || (modo === MENU && !menu && !preg && !aviso)) return true; tecla('EXIT'); return false; }; window.FX = { lcd: LCD, tecla, texto, D: () => D, estado: () => ({ modo: modo.nom, aviso, menu: menu && menu.items.map(i => i[0]), tutor: TUTOR.sol && { ...TUTOR.sol, e: TUTOR.sol.e && CAS.str(TUTOR.sol.e) }, pasos: TUTOR.P && TUTOR.P.map(p => [p.s, CAS.str(p.e)]) }) };
+// Lo que se guarda de cada modo al cerrar; lo demás de cada uno se arma de nuevo al abrir
+estado(MENU, 'MENU', ['i', 'f']);
+estado(RUN, 'RUN·MAT', ['it', 'ed', 'nav', 'sy', 'sx', 'frac']);
+estado(PRGM, 'PROGRAM', ['v', 'i', 'n', 'ed', 'top', 'pg']);
+// Sigue donde quedó. Un programa que corría no se puede retomar: vuelve a la lista
+const abrirDonde = () => { modo = MODOS[E.modo] || MENU; if (PRGM.v === 'run') PRGM.v = 'lista'; redibujar(); };
+try { abrirDonde(); } catch (e) { console.error(e); olvidarPantalla(); modo = MENU; redibujar(); }
+window.fxAtras = () => { if (!encendida || (modo === MENU && !menu && !preg && !aviso)) return true; tecla('EXIT'); return false; }; window.FX = { lcd: LCD, tecla, texto, D: () => D, estado: () => ({ modo: modo.nom, aviso, menu: menu && menu.items.map(i => i[0]), tutor: TUTOR.sol && { ...TUTOR.sol, e: TUTOR.sol.e && CAS.str(TUTOR.sol.e) }, pasos: TUTOR.P && TUTOR.P.map(p => [p.s, CAS.str(p.e)]) }) };
 })();
