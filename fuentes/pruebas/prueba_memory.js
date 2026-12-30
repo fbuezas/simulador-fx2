@@ -1,5 +1,5 @@
 const A=require('./arnes.js');(async()=>{const b=await A.abrir(),{T,foto,est,ev,esp}=b;let fallas=0,n=0;const ok=(t,c,x)=>{n++;if(!c){fallas++;console.log('FALLA',t,x===undefined?'':JSON.stringify(x))}};
-const S=()=>ev('JSON.stringify(FX.D())').then(JSON.parse),alm=()=>ev("JSON.parse(localStorage.getItem('fx2-almacen')||'{}')"),lcd=()=>ev('FX.lcd.join("")');
+const S=()=>ev('JSON.stringify(FX.D())').then(JSON.parse),alm=()=>ev("JSON.parse(localStorage.getItem(FX.v+'-almacen')||'{}')"),lcd=()=>ev('FX.lcd.join("")');
 const pone=()=>ev(`(()=>{const D=FX.D();D.prog={AAA:'1→A',SAMPLE:'"HOLA"',TEST:'Cls'};D.matrices={A:[[1,2],[3,4]]};D.stat={x:1};D.listas={1:[1,2,3],2:[4]};D.Y[0]={s:'X²',on:true};D.tipo='r=';D.vw.xmin=-9;D.vt.max=5;D.fact=[3,3];D.gmem={1:JSON.stringify({Y:D.Y,vw:D.vw,vt:D.vt}),3:JSON.stringify({Y:D.Y,vw:D.vw,vt:D.vt})};D.vwm={2:{vw:[1,2,3,4,5,6],vt:[1,2,3]}};D.pict={1:'0'.repeat(2048),6:'f'.repeat(2048)};D.tab={ini:0,fin:5,paso:1};D.dyna={a:1};D.recur={a:2};D.conics={a:3};D.nueva={z:1};D.cas={A:'X'};D.casAns='X';D.eqn=['X=1'];D.sol={cas:[]};D.vars={A:5};D.ans=7;D.disp='Fix3';D.ang='Deg';D.mixta=false;D.cfg.grid='On'})()`);
 const main=async i=>{await T('MENU');await ev("FX.texto('D')");await T('F4 F1'+' DOWN'.repeat(i))};
 await T('MENU');await ev("FX.texto('D')");await T('UP');await foto('inicio');ok('entra',(await est()).modo==='MEMORY',await est());
@@ -13,7 +13,7 @@ for(let i=0;i<TT.length;i++){await pone();await main(i);const a=await S();await 
  if([0,3,4,20,21].includes(i))await foto('confirma '+i);
  for(const k of ['EXIT','F1','F6','DEL','AC','5','OPTN','UP','XTT','QUIT','SETUP','GT','VWIN','MENU']){await T(k);if(k==='VWIN'){ok('VWIN no abre',(await lcd())!=='' );await T('EXIT')}ok('NO con '+k,eq(a,await S()),i);await main(i);await T('F6');}
  await T('EXE');const d=await S();for(const k of new Set([...Object.keys(a),...Object.keys(d)]))ok('borra '+i+' '+k,TT[i].includes(k)?eq(d[k],ini[k]):eq(d[k],a[k]),[k,d[k]]);
- const g=JSON.parse(await ev("localStorage.getItem('fx2-simulador')"));ok('guardado '+i,eq(g,d));await T('F6');ok('queda en 0 '+i,(await est()).aviso==='No Data');await T('EXIT');}
+ const g=JSON.parse(await ev("localStorage.getItem(FX.v+'-simulador')"));ok('guardado '+i,eq(g,d));await T('F6');ok('queda en 0 '+i,(await est()).aviso==='No Data');await T('EXIT');}
 // SET UP desde la confirmación es No, y el EXE que cierra SET UP no borra
 await pone();await main(0);await T('F6');await T('SETUP EXE EXE EXE');ok('SETUP+EXE',Object.keys((await S()).prog).length===3);
 await main(0);await T('F6 VWIN EXIT');ok('VWIN',Object.keys((await S()).prog).length===3);
@@ -40,5 +40,5 @@ await pone();await T('MENU 8 F2');await T('MENU');await ev("FX.texto('D')");awai
 await recarga();ok('recarga',eq((await S()).prog,{}),Object.keys((await S()).prog));
 // Solver de EQUA, y estado viejo sin casi ninguna clave
 await T('MENU 7 F3');await ev("FX.texto('X');FX.texto('=');FX.texto('2')");await T('EXE');await main(12);await T('F6 EXE F6');ok('Equation',(await est()).aviso==='No Data');await T('EXIT');
-await ev("localStorage.setItem('fx2-simulador',JSON.stringify({vars:{A:1},prog:{P:'1'}}));Storage.prototype.setItem=()=>{};0");await recarga();ok('viejo',eq((await S()).prog,{P:'1'}));await main(0);for(let i=0;i<22;i++)await T('F6 EXE EXIT F4 F1'+' DOWN'.repeat(i+1));const v=await S();ok('todo borrado',eq(v.prog,{})&&eq(v.vars,{}),v);
+await ev("localStorage.setItem(FX.v+'-simulador',JSON.stringify({vars:{A:1},prog:{P:'1'}}));Storage.prototype.setItem=()=>{};0");await recarga();ok('viejo',eq((await S()).prog,{P:'1'}));await main(0);for(let i=0;i<22;i++)await T('F6 EXE EXIT F4 F1'+' DOWN'.repeat(i+1));const v=await S();ok('todo borrado',eq(v.prog,{})&&eq(v.vars,{}),v);
 ok('consola',!b.errs.length,b.errs);console.log('pruebas:',n,'fallas:',fallas);await b.fin('mem')})().catch(e=>{console.log(e);process.exit(1)});

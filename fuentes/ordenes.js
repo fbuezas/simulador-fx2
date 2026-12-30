@@ -4,13 +4,13 @@
 const orNum = (n, a, b) => { if (!Number.isInteger(n) || n < a || n > b) throw CAS.MA('Arg ERROR'); return n; };
 const orPos = v => { if (!(v > 0)) throw CAS.MA('Rng ERROR'); return v; };
 // Dibuja sobre la imagen del programa y la muestra
-const orDib = (P, f) => { const s = LCD.slice(); LCD.set(P.gb); try { f(); P.gb.set(LCD); } finally { LCD.set(s); } P.graf = true; };
+const orDib = (P, f) => { enImagen(P.gb, f); P.graf = true; };
 const orFondo = () => { cls(); if (D.dyna && D.dyna.bg && D.pict[D.dyna.bg]) pictPone(D.dyna.bg); ejes(); };
 const orTabla = () => Object.assign(Object.create(TABLA), { r: 0, c: 0, pg: 0 }), orRecur = () => Object.assign(Object.create(RCTAB), { r: 0, c: 0 });
 const orCols = C => C[0].v.map((_, i) => C.map(c => { const v = c.v[i]; if (!Number.isFinite(v)) throw CAS.MA(); return v; }));
 const orLista = (a, k = 1) => a === undefined || a === 1 ? 0 : a && a.lista ? a.lista : orNum(NaN, k, k), orStat = (a, y) => { if (!a[0] || !a[0].lista || (y && (!a[1] || !a[1].lista))) throw CAS.MA('Arg ERROR'); return stDatos(a[0].lista, y ? a[1].lista : 0, orLista(a[y ? 2 : 1])); };
 // Gráfico de una recurrencia, sin salir del programa
-const orSerie = (P, g, sig, q) => { const o = Object.assign(Object.create(RCGRAF), { buf: new Uint8Array(W * H), k: null, g, sig }); o.L = o.series(q, g, sig); o.pinta(); P.gb.set(o.buf); P.graf = true; return o; };
+const orSerie = (P, g, sig, q) => { const o = Object.assign(Object.create(RCGRAF), { buf: nuevaLCD(), k: null, g, sig }); o.L = o.series(q, g, sig); o.pinta(); P.gb.set(o.buf); P.graf = true; return o; };
 // Animación de DrawDyna: cada valor es la espera hasta el cuadro siguiente; null (Stop & Go) espera EXE
 function* orDyna(P) {
   const y = dySel(), S = dySt(), L = dyCoef(y); if (!L.length) throw CAS.MA('No Variable'); if (!L.includes(S.v)) throw CAS.MA('Var ERROR'); const X = dyRango(), C = []; nT();
@@ -29,7 +29,7 @@ const ORDENES = {
   'BG-Pict'(P, k) { if (!D.pict[k]) throw CAS.MA('No Data'); dySt().bg = k; }, VarList(P, k) { D.tab.lista = orNum(k, 1, 20); }, File(P, k) { stArch(orNum(k, 1, 6)); },
   // estadística
   '1-Variable'(P, ...a) { P.graf = stPant('1-Variable', stL1(stCalc1(orStat(a)))); }, '2-Variable'(P, ...a) { P.graf = stPant('2-Variable', stCalc2(orStat(a, true))); }, Scl() { Object.assign(stD(), { uno: null, reg: null, res: undefined }); },
-  DrawStat(P) { const I = [0, 1, 2].filter(k => stD().g[k].on), { G, H, Q } = stArma(I); if (H.length) stInterv(H, Q); const o = Object.assign(Object.create(STGR), { buf: new Uint8Array(W * 64), G, extra: [], defs: [], conDef: false }); if (stD().wind === 'Auto') o.auto(); o.pinta(); P.gb.set(o.buf); P.graf = true; },
+  DrawStat(P) { const I = [0, 1, 2].filter(k => stD().g[k].on), { G, H, Q } = stArma(I); if (H.length) stInterv(H, Q); const o = Object.assign(Object.create(STGR), { buf: nuevaLCD(), G, extra: [], defs: [], conDef: false }); if (stD().wind === 'Auto') o.auto(); o.pinta(); P.gb.set(o.buf); P.graf = true; },
   // recurrencias
   'DispR-Tbl'(P) { const t = orRecur(); t.calc(); P.graf = t; },
   DrawWeb(P, s, n = 30) { const q = rcCalc(), k = RC.indexOf(s[0]); if (q.t !== 1) throw CAS.MA('Type ERROR'); if (!q.act.includes(k)) throw CAS.MA('No Function'); const o = orSerie(P, 'web', false, { ...q, act: [k] }); orNum(n, 1, 500); o.tz = { k: 0, i: 0 }; o.teje(); for (let i = 0; i < n && !aviso; i++) o.teje(); P.gb.set(o.buf); },

@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Junta las fuentes en ../casio-fx2.html (un solo archivo, sin dependencias).
+También arma ../casio-fx3.html, la FX 3.0: lo mismo con la pantalla en color y alta resolución (color.js).
 Con --sitio arma además ../sitio/, la página que se instala como aplicación y anda sin internet (PWA)."""
 import base64, hashlib, json, pathlib, re, shutil, sys
 d = pathlib.Path(__file__).resolve().parent
-lee = lambda n: re.sub(r'^//@incluir (\S+)$', lambda m: lee(m[1]), (d / n).read_text(encoding='utf-8'), flags=re.M)
-js = '\n'.join(f'<script>\n{lee(n).replace("</script", "<\\/script")}\n</script>' for n in ('cas.js', 'basic.js', 'teclado.js', 'app.js'))
+v3 = False
+def lee(n):
+    s = re.sub(r'^//@solo3 (\S+)\n', lambda m: lee(m[1]) if v3 else '', (d / n).read_text(encoding='utf-8'), flags=re.M)
+    return re.sub(r'^//@incluir (\S+)$', lambda m: lee(m[1]), s, flags=re.M)
+junta = lambda: '\n'.join(f'<script>\n{lee(n).replace("</script", "<\\/script")}\n</script>' for n in ('cas.js', 'basic.js', 'teclado.js', 'app.js'))
+js = junta()
 ico = base64.b64encode((d / 'icono_180.png').read_bytes()).decode()
 html = f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
@@ -32,6 +37,15 @@ body{{margin:0;overscroll-behavior:none}}
 '''
 (d.parent / 'casio-fx2.html').write_text(html, encoding='utf-8')
 print('casio-fx2.html', len(html.encode()) // 1024, 'KB')
+
+v3 = True
+html3 = html.replace(js, junta())
+for a, b in (('<title>Simulador Algebra FX 2.0', '<title>Simulador FX 3.0'), ('con álgebra simbólica, la Algebra FX 2.0. Tiene pantalla de 128 por 64 puntos', 'con álgebra simbólica, con pantalla en color de 1024 por 512 puntos'), ('content="FX 2.0"', 'content="FX 3.0"')):
+    assert html3.count(a) == 1, a
+    html3 = html3.replace(a, b)
+v3 = False
+(d.parent / 'casio-fx3.html').write_text(html3, encoding='utf-8')
+print('casio-fx3.html', len(html3.encode()) // 1024, 'KB')
 
 if '--sitio' in sys.argv:
     sitio = d.parent / 'sitio'

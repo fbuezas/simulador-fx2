@@ -130,13 +130,13 @@ const DEOUT = {
 
 // Pantalla de resultado: hereda de GRAF el zoom, los dibujos, G-SLV y PICT; el trazo recorre los puntos calculados
 const DEGRAF = {
-  __proto__: GRAF, nom: 'DIFF EQ GRAPH', buf: new Uint8Array(W * H), L: [], C: [], job: null, vuelve: DEEC, plano: null, pg: 0, limpio() { GRAF.limpio.call(this); this.tz = null; }, firma: () => JSON.stringify([D.vw, D.cfg.draw, D.cfg.axes, D.cfg.grid, D.cfg.label, D.ang]),
+  __proto__: GRAF, nom: 'DIFF EQ GRAPH', buf: nuevaLCD(), L: [], C: [], job: null, vuelve: DEEC, plano: null, pg: 0, limpio() { GRAF.limpio.call(this); this.tz = null; }, firma: () => JSON.stringify([D.vw, D.cfg.draw, D.cfg.axes, D.cfg.grid, D.cfg.label, D.ang]),
   abrir() {
     const d = deSt(), q = d.act, p = d.par, S = deSis(q); let ini = null; try { ini = deIni(q); } catch (e) { if (q.t > 3 || !p.sf) throw e.casio ? e : CAS.MA('Arg ERROR'); }
     if (ini) { const { k0, k1 } = deRango(ini.x0, p), m = Math.max(k1, 0) + Math.max(-k0, 0); if (!(m <= 2e5) || m * ini.Y.length * (q.n + 1) > 2e6 || Object.keys(q.out.L).length && (k1 - k0) / p.step > 999) throw CAS.MA('Memory ERROR'); }
     q.outU = deCopia(q.out); D.gmem[d.gm] = JSON.stringify({ Y: D.Y, vw: D.vw, vt: D.vt }); guardar(); // el manual documenta que las funciones quedan en esa memoria
     Object.assign(this, { q, p: { ...p }, S, ini, L: [], C: [], sel: Array.from({ length: q.n }, (_, i) => !!q.out.sel[i + 1]), campo: q.t < 4 && p.sf ? p.sf : 0, ang: D.ang, orig: { ...D.vw }, prev: null, pg: 0 }); this.job = null; capa = null; modo = this; this.limpio(); this.pinta(); if (!ini) return;
-    const R = { C: [], corte: false }, J = this.job = { R, g: deInt(S, ini, this.p, (i, a, b, x, y) => { if (this.sel[i]) this.tramo(a, b, x, y); }, R) }; this.sigue(J);
+    const R = { C: [], corte: false }, J = this.job = { R, g: deInt(S, ini, this.p, (i, a, b, x, y) => { if (this.sel[i]) { tinte(i); this.tramo(a, b, x, y); tinte(); } }, R) }; this.sigue(J);
   },
   // Tandas de 25 ms; si se abre otra pantalla encima (V-Window, SET UP) espera, y si se sale del modo se corta
   sigue(J) {
@@ -160,7 +160,7 @@ const DEGRAF = {
     const s = W / this.campo, r = .356 * s, v = D.vw, sx = 126 / (v.xmax - v.xmin), sy = 62 / (v.ymax - v.ymin), k = [0]; for (let b = Math.max(0, s / 2 - 1); b < 63; b += s) for (let a = s / 2; a < 127; a += s) { const i = Math.round(a), j = Math.round(b); this.S.f(gx(i), [gy(j)], k); if (!Number.isFinite(k[0])) continue; const m = Math.hypot(sx, k[0] * sy), c = r * sx / m, d = Number.isFinite(m) ? r * k[0] * sy / m : r; linea(i - c, j + d, i + c, j - d); }
   },
   pinta() { // la primera vez se dibuja con todos los pasos; al volver a dibujar, cada Step
-    this.fi = this.firma(); const s = LCD.slice(), { step } = this.p; cls(); try { ejes(); if (this.campo) this.flechas(); for (const l of this.L) { let a = null; l.X.forEach((x, i) => { if ((l.k + i) % step) return; const y = l.Y[i]; if (a) this.tramo(a[0], a[1], x, y); a = [x, y]; }); } if (!this.job) this.aros(); } finally { this.buf.set(LCD); LCD.set(s); }
+    this.fi = this.firma(); const s = LCD.slice(), { step } = this.p; cls(); try { ejes(); if (this.campo) this.flechas(); for (const l of this.L) { tinte(l.i); let a = null; l.X.forEach((x, i) => { if ((l.k + i) % step) return; const y = l.Y[i]; if (a) this.tramo(a[0], a[1], x, y); a = [x, y]; }); } tinte(); if (!this.job) this.aros(); } finally { this.buf.set(LCD); LCD.set(s); }
   },
   draw() {
     if (this.fi !== this.firma()) { if (this.job || this.ang !== D.ang) { intento(() => this.abrir()); if (this.fi !== this.firma()) { this.job = null; modo = this.vuelve; return modo.draw(); } } else { this.limpio(); this.pinta(); } }

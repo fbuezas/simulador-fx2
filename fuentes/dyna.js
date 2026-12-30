@@ -75,7 +75,7 @@ const DYAN = {
   estado() { const { v, ini, fin, paso, bg } = dySt(); return JSON.stringify([D.Y, D.vw, D.vt, D.cfg, D.ang, D.vars, v, ini, fin, paso, bg]); },
   cuadro(v) {
     const S = dySt(), V = D.vars, s = LCD.slice(), p = S.bg && D.pict[S.bg]; D.vars = { ...V, [S.v]: v }; cls();
-    try { if (p) [...p].forEach((h, i) => { const b = parseInt(h, 16); for (let z = 0; z < 4; z++) if (b >> (3 - z) & 1) LCD[i * 4 + z] = 1; }); ejes(); try { const L = activas(); L.forEach(dibujaFn); sombra(L); } catch (e) { if (e.message !== 'Ma ERROR') throw e; } return LCD.slice(); } finally { LCD.set(s); D.vars = V; } // sin valor para este coeficiente: sólo los ejes
+    try { if (p) [...p].forEach((h, i) => { const b = parseInt(h, 16); for (let z = 0; z < 4; z++) if (b >> (3 - z) & 1) px((i * 4 + z) % W, (i * 4 + z) >> 7); }); ejes(); try { const L = activas(); L.forEach(dibujaFn); sombra(L); } catch (e) { if (e.message !== 'Ma ERROR') throw e; } return LCD.slice(); } finally { LCD.set(s); D.vars = V; } // sin valor para este coeficiente: sólo los ejes
   },
   corta(e) { modo = DYVAR; intento(() => { throw e; }); },
   marcha() { // un paso pendiente por vez; si la pantalla cambió, el paso se pierde y draw() lo vuelve a pedir

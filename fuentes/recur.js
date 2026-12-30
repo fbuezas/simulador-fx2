@@ -75,7 +75,7 @@ const RCTAB = {
 
 // Pantalla de gráficos: hereda de GRAF el zoom, los dibujos y el puntero. Tipos: con (líneas), plt (puntos) y web (telaraña)
 const RCGRAF = {
-  __proto__: GRAF, nom: 'RECUR GRAPH', buf: new Uint8Array(W * H), limpio() { GRAF.limpio.call(this); this.tz = null; }, firma: () => JSON.stringify([D.vw, D.cfg, D.ang]),
+  __proto__: GRAF, nom: 'RECUR GRAPH', buf: nuevaLCD(), limpio() { GRAF.limpio.call(this); this.tz = null; }, firma: () => JSON.stringify([D.vw, D.cfg, D.ang]),
   series(q, g, sig) { // lo que se dibuja: puntos de cada sucesión o la función de la telaraña
     let L;
     if (g === 'web') L = q.act.map(k => { const { e, u } = rcLee(q.F[k], 1), v = RC[k] + 'ₙ'; if ([...u].some(w => w !== v)) throw CAS.MA('Arg ERROR'); const E = entorno(), an = K(); return { k, n: rcNom(k, 1), ty: 'Y=', s: q.F[k], f: x => { E[v] = x; return rcEval(e, E, an); } }; });
@@ -87,7 +87,7 @@ const RCGRAF = {
   pinta() { // la tela se borra al volver a dibujar
     if (this.k && this.ka !== D.ang) { this.k = null; RCTAB.calc(); return this.abrir(this.g, this.sig); } const s = LCD.slice(); this.k = this.firma(); this.ka = D.ang; this.L.forEach(l => { l.w = { x: rcSt().str[l.k], y: 0, p: 0 }; }); cls(); try { ejes(); this.dibuja(); } finally { this.buf.set(LCD); LCD.set(s); }
   },
-  dibuja() { if (this.g === 'web') { curva(x => x); this.L.forEach(l => curva(l.f)); return; } for (const l of this.L) { let a = null; for (const [x, y] of l.p) { const p = [lim(pxX(x)), lim(pxY(y))]; if (this.g === 'con' && a) linea(a[0], a[1], p[0], p[1]); else px(Math.round(p[0]), Math.round(p[1])); a = p; } } },
+  dibuja() { if (this.g === 'web') { curva(x => x); this.L.forEach((l, i) => { tinte(i); curva(l.f); }); tinte(); return; } for (const [i, l] of this.L.entries()) { tinte(i); let a = null; for (const [x, y] of l.p) { const p = [lim(pxX(x)), lim(pxY(y))]; if (this.g === 'con' && a) linea(a[0], a[1], p[0], p[1]); else px(Math.round(p[0]), Math.round(p[1])); a = p; } } tinte(); },
   marca() { const l = this.L[this.tz.k], y = { n: l.n, ty: l.ty, s: l.s }; if (!l.s) y.ty = 'Y '; this.pts = l.w && this.g === 'web' ? (l.w.p ? { t: '', L: [[l.w.x, l.w.y]], i: 0, y } : null) : l.p.length ? { t: '', L: l.p, i: this.tz.i = Math.min(this.tz.i, l.p.length - 1), y } : null; },
   // un tramo por EXE: vertical hasta la curva y horizontal hasta y = x
   teje() { const l = this.L[this.tz.k], w = l.w; if (!w.p) { w.p = 1; return this.marca(); } const v = w.p % 2, x = v ? w.x : w.y, y = v ? l.f(w.x) : w.y; if (!Number.isFinite(y) || Math.abs(y) >= 1e100) { aviso = 'Ma ERROR'; return; } this.sobre(() => linea(lim(pxX(w.x)), lim(pxY(w.y)), lim(pxX(x)), lim(pxY(y)))); Object.assign(w, { x, y, p: w.p + 1 }); this.marca(); },

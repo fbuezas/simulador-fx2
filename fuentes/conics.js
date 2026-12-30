@@ -30,7 +30,7 @@ function coPuntos(c) {
   for (let i = 0; i < 127; i++) { const x = cero(gx(i), sx); c.ys(x).forEach(y => pon(x, cero(y, sy), true)); } for (let j = 0; j < 63; j++) { const y = cero(gy(j), sy); c.xs(y).forEach(x => pon(cero(x, sx), y, false)); }
   if (c.cerrada && !o.length && 2 * c.a * Math.max(sx, sy) < 4) { const [x, y] = c.ver[1], i = Math.round(pxX(x)), j = Math.round(pxY(y)); if (i >= 0 && i < 127 && j >= 0 && j < 63) o.push([x, y, i, j]); } return o;
 }
-const coDibuja = c => coPuntos(c).forEach(p => px(p[2], p[3]));
+let coDibuja = c => coPuntos(c).forEach(p => px(p[2], p[3]));
 // Los de una rama, en el orden en que se recorre la curva y sin repetir punto de pantalla
 const coRama = (c, r) => coPuntos(c).filter(p => !c.rama || c.rama(p[0], p[1]) === r).map(p => [c.ord(p[0], p[1]), p]).sort((a, b) => a[0] - b[0]).map(q => q[1]).filter((p, i, L) => !i || p[2] !== L[i - 1][2] || p[3] !== L[i - 1][3]);
 // Recta por (x0, y0) con dirección (u, v)
@@ -66,10 +66,10 @@ const CONICS = {
 
 // Gráfico: el de GRPH·TBL (ZOOM, SKTCH, PICT, desplazamiento) con su propio TRACE y G-SLV
 const COGRAF = Object.assign(Object.create(GRAF), {
-  nom: 'CONICA', buf: new Uint8Array(W * H), limpio() { GRAF.limpio.call(this); this.cur = this.res = null; },
+  nom: 'CONICA', buf: nuevaLCD(), limpio() { GRAF.limpio.call(this); this.cur = this.res = null; },
   abrir(i) { const c = CO_EC[i][2](...coVal(i)); this.n = i; this.c = c; this.L = [0, 1].map(k => ({ f: x => { const y = c.ys(x); return y[Math.min(k, y.length - 1)]; } })); this.plano = null; this.vuelve = modo; capa = null; this.limpio(); this.pg = 0; this.orig = { ...D.vw }; this.prev = null; modo = this; this.pinta(); },
   firma: () => JSON.stringify([D.vw, D.cfg.draw, D.cfg.axes, D.cfg.grid, D.cfg.label]),
-  pinta() { this.fi = this.firma(); const s = LCD.slice(); cls(); try { ejes(); coDibuja(this.c); this.buf.set(LCD); } finally { LCD.set(s); } },
+  pinta() { this.fi = this.firma(); const s = LCD.slice(); cls(); try { ejes(); tinte(0); coDibuja(this.c); tinte(); this.buf.set(LCD); } finally { LCD.set(s); } },
   GT() { this.limpio(); modo = this.vuelve; },
   draw() {
     if (this.fi !== this.firma()) { this.limpio(); this.pinta(); } if (this.pun || this.mar || this.msg) return GRAF.draw.call(this); ponG(this.buf);

@@ -174,14 +174,14 @@ function stGraficar(I) {
   f.key = function (c) { const h = !!this.ed; if (c === 'EXE' && !h) return void intento(listo); k0.call(this, c); if (this.i > 1) this.i = c === 'UP' ? 1 : 0; };
 }
 const STGR = Object.assign(Object.create(GRAF), {
-  nom: 'STAT GRAPH', buf: new Uint8Array(W * H), plano: null, L: [], G: [], extra: [], defs: [], limpio() { GRAF.limpio.call(this); this.st = this.sel = this.yc = null; },
+  nom: 'STAT GRAPH', buf: nuevaLCD(), plano: null, L: [], G: [], extra: [], defs: [], limpio() { GRAF.limpio.call(this); this.st = this.sel = this.yc = null; },
   abrir(G) { this.G = G; this.conDef = false; this.extra = []; this.defs = []; this.pg = 0; this.vuelve = STAT; capa = null; this.limpio(); if (stD().wind === 'Auto') this.auto(); this.orig = { ...D.vw }; this.prev = null; this.pinta(); modo = this; guardar(); },
   auto() { const X = [], Y = []; this.G.forEach(q => { const t = q.t; if (q.B) { X.push(q.Q.st, q.Q.st + q.B.length * q.Q.p); Y.push(0, Math.max(...q.B)); return; } X.push(Math.min(...q.d.X), Math.max(...q.d.X)); if (t === 'N·Dis') Y.push(0, 1 / (q.u.sn * Math.sqrt(2 * Math.PI))); else if (t === 'NPP') { const z = stZnpp(q.d.X.length); Y.push(z[0], z[z.length - 1]); } else if (!q.una) Y.push(Math.min(...q.d.Y), Math.max(...q.d.Y)); }); if (!Y.length) Y.push(0, 1); stVent(Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)); },
   firma: () => JSON.stringify([D.vw, D.cfg.axes, D.cfg.grid, D.cfg.label, D.cfg.draw]),
   pinta() {
     const s = LCD.slice(); cls(); this.L = []; this.ras = []; let caja = 0; try {
       ejes(); stBorde();
-      this.G.forEach(q => { const { d, u, g, t } = q, tit = 'StatGraph' + (q.i + 1), seg = P => P.forEach((p, i) => i && linea(...P[i - 1], ...p)), P = L => L.map(([x, y]) => [lim(pxX(x)), lim(pxY(y))]); let pts, ley;
+      this.G.forEach(q => { tinte(q.i); const { d, u, g, t } = q, tit = 'StatGraph' + (q.i + 1), seg = P => P.forEach((p, i) => i && linea(...P[i - 1], ...p)), P = L => L.map(([x, y]) => [lim(pxX(x)), lim(pxY(y))]); let pts, ley;
         if (t === 'Scat' || t === 'xy') { pts = d.X.map((x, i) => [x, d.Y[i]]); const Z = P(pts); if (t === 'xy') seg(Z); Z.forEach(z => stMarca(...z, g.m)); }
         else if (t === 'NPP') { const z = stZnpp(d.X.length); pts = d.X.slice().sort((a, b) => a - b).map((x, i) => [x, z[i]]); P(pts).forEach(z => stMarca(...z, g.m)); }
         else if (t === 'Hist') { const y0 = lim(pxY(0)); q.B.forEach((n, k) => { if (!n) return; const [[a, y], [b]] = P([[q.Q.st + k * q.Q.p, n], [q.Q.st + (k + 1) * q.Q.p, n]]); seg([[a, y0], [a, y], [b, y], [b, y0]]); }); pts = q.B.map((n, k) => [q.Q.st + k * q.Q.p, n, q.Q.st + (k + .5) * q.Q.p]); }
@@ -190,9 +190,9 @@ const STGR = Object.assign(Object.create(GRAF), {
           const fu = t === 'Box' ? [] : [...new Set(d.X.filter(x => x < a || x > b))].sort((p, q) => p - q); fu.forEach(x => stMarca(f(x), y, 0)); pts = [...fu.filter(x => x < a).map(x => [x, 'minX']), [a, 'minX'], [u.q1, 'Q1'], [u.med, 'Med'], [u.q3, 'Q3'], [b, 'maxX'], ...fu.filter(x => x > b).map(x => [x, 'maxX'])]; if (t === 'ModB') { pts.forEach((p, k) => { if ((p[1] === 'minX' || p[1] === 'maxX') && k && k < pts.length - 1) p[1] = 'X'; }); } ley = y; }
         else { const f = t === 'N·Dis' ? x => Math.exp(-((x - u.m) ** 2) / (2 * u.sn ** 2)) / (u.sn * Math.sqrt(2 * Math.PI)) : q.R.f; curva(f); this.L.push({ n: 'Y', ty: 'Y=', s: t === 'N·Dis' ? 'N-Dist' : q.R.s, f, tit, reg: t !== 'N·Dis' }); this.ras.push({ tit, f }); return; }
         this.ras.push({ tit, pts, ley }); });
-      this.extra.forEach(R => { curva(R.f); this.L.push({ n: 'Y', ty: 'Y=', s: R.s, f: R.f, tit: 'Regression', reg: true }); this.ras.push({ tit: 'Regression', f: R.f }); });
-      this.defs = this.conDef ? activas().filter(y => y.ty === 'Y=') : []; this.defs.forEach(y => { curva(y.f); this.L.push({ ...y, tit: y.n + '=' + y.s }); this.ras.push({ tit: y.n + '=' + y.s, f: y.f }); });
-    } finally { this.buf.set(LCD); LCD.set(s); } this.fir = this.firma();
+      tinte(1); this.extra.forEach(R => { curva(R.f); this.L.push({ n: 'Y', ty: 'Y=', s: R.s, f: R.f, tit: 'Regression', reg: true }); this.ras.push({ tit: 'Regression', f: R.f }); });
+      this.defs = this.conDef ? activas().filter(y => y.ty === 'Y=') : []; this.defs.forEach(y => { tinte(y.i + 2); curva(y.f); this.L.push({ ...y, tit: y.n + '=' + y.s }); this.ras.push({ tit: y.n + '=' + y.s, f: y.f }); });
+    } finally { tinte(); this.buf.set(LCD); LCD.set(s); } this.fir = this.firma();
   },
   ins(s) { if (this.yc) return this.pideX(this.yc.y, s === 'X' ? '' : s); GRAF.ins.call(this, s); },
   draw() {
@@ -328,11 +328,11 @@ function stTabla(tit, cab, fil, M) { modo = { nom: tit, vuelve: modo, f: 0, c: 0
 F35['←'] = [2, 4, 7, 4, 2]; F35['→'] = [2, 1, 7, 1, 2]; F35['^'] = [2, 5, 0, 0, 0];
 // Gráfico de un test, una densidad o la interacción de ANOVA
 const STDI = {
-  nom: 'STAT DIST', buf: new Uint8Array(W * H), firma: () => JSON.stringify([D.vw, D.cfg, stD().wind]), sobre: GRAF.sobre,
+  nom: 'STAT DIST', buf: nuevaLCD(), firma: () => JSON.stringify([D.vw, D.cfg, stD().wind]), sobre: GRAF.sobre,
   abrir(R, tit, vuelve) {
     const g = R.g, w = g.w; this.R = R; this.vuelve = vuelve; if (!g.cal || stD().wind === 'Auto') { if (w) VK.forEach((k, i) => { D.vw[k] = w[i]; }); else if (g.inter) { const V = g.inter.flat(); stVent(1, g.inter[0].length, Math.min(...V), Math.max(...V)); } else { const a = g.x0 || 0, b = g.x1; let m = 0; for (let i = 1; i < 95; i++) { const v = g.f(a + (b - a) * i / 94); if (Number.isFinite(v)) m = Math.max(m, v); } stVent(g.x0 === undefined ? 0 : a, b, 0, Math.min(m, 2) || 1); } }
     this.pinta(); capa = null; modo = this; guardar(); return { R, fir: this.firma() }; },
-  pinta() { const s = LCD.slice(), g = this.R.g; cls(); try { ejes(); stBorde(); if (g.inter) g.inter.forEach(L => L.forEach((v, i) => { const x = pxX(i + 1), y = lim(pxY(v)); if (i) linea(pxX(i), lim(pxY(L[i - 1])), x, y); stMarca(x, y, 2); })); else { curva(g.f); if (g.sh) { const y0 = Math.round(lim(pxY(0))); for (let i = 0; i < 127; i++) { const x = gx(i), v = g.f(x); if (g.sh(x) && (v > 0)) for (let j = Math.max(0, Math.round(lim(pxY(v)))); j <= Math.min(62, y0); j++) px(i, j); } } } } finally { this.buf.set(LCD); LCD.set(s); } this.pt = null; this.fir = this.firma(); },
+  pinta() { const s = LCD.slice(), g = this.R.g; cls(); try { ejes(); stBorde(); if (g.inter) g.inter.forEach((L, b) => L.forEach((v, i) => { tinte(b); const x = pxX(i + 1), y = lim(pxY(v)); if (i) linea(pxX(i), lim(pxY(L[i - 1])), x, y); stMarca(x, y, 2); })); else { tinte(0); curva(g.f); if (g.sh) { const y0 = Math.round(lim(pxY(0))); for (let i = 0; i < 127; i++) { const x = gx(i), v = g.f(x); if (g.sh(x) && (v > 0)) for (let j = Math.max(0, Math.round(lim(pxY(v)))); j <= Math.min(62, y0); j++) px(i, j); } } } } finally { tinte(); this.buf.set(LCD); LCD.set(s); } this.pt = null; this.fir = this.firma(); },
   ins(s) { const q = this.pt; if (q && q.cal) this.pcal(s === 'X' ? '' : s); },
   pcal(v = '') { pedir('Enter X-Value  X:', s => { const x = stEval(s), p = this.R.g.f(x); if (!Number.isFinite(p)) stNo(); this.pt = { cal: 1, x, y: p, a: 'x=' + coN(x), b: 'p=' + corto(p, 8) }; D.vars.X = x; D.vars.P = p; guardar(); }, v); },
   draw() { if (this.fir !== this.firma()) this.pinta(); ponG(this.buf); const g = this.R.g, q = this.pt; if (!q) return barra(g.inter ? ['!TRACE', '', 'PICT'] : g.cal ? ['!P-CAL', '', 'PICT'] : ['!' + g.r, '!P', 'PICT']); if (q.x !== undefined) { const i = pxX(q.x), j = pxY(q.y); if (i >= 0 && i <= 126 && j >= 0 && j <= 62) stMas(Math.round(i), Math.round(j)); } if (q.b && D.cfg.coord === 'On') stPie(q.a, q.b); else { rect(0, 56, W, 8, 0); if (!q.b) txt(q.a, 1, 57); } },

@@ -31,7 +31,7 @@ eq('el programa corre',(await est()).modo,'PROGRAM');await recargar();eq('despu�
 
 // Un estado guardado que no sirve no deja la calculadora trabada: arranca en el menú
 // (se pone antes de que corra la página, porque al recargar pagehide guarda el estado bueno encima)
-await c('Page.addScriptToEvaluateOnNewDocument',{source:"if(!sessionStorage.roto){sessionStorage.roto=1;localStorage.setItem('fx2-pantalla',JSON.stringify({modo:'RUN·MAT',m:{'RUN·MAT':{it:5,ed:{$ed:[7,0,false]}}}}))}"});await recarga();
+await c('Page.addScriptToEvaluateOnNewDocument',{source:"if(!sessionStorage.roto){sessionStorage.roto=1;for(const v of [2,3])localStorage.setItem('fx'+v+'-pantalla',JSON.stringify({modo:'RUN·MAT',m:{'RUN·MAT':{it:5,ed:{$ed:[7,0,false]}}}}))}"});await recarga();
 eq('con un estado roto arranca en el menú',(await est()).modo,'MENU');
 await T('MENU 1');await escribe('1+1');await T('EXE');eq('y RUN·MAT anda',await ev('FX.D().ans'),2);
 
