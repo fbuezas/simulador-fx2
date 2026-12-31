@@ -72,12 +72,21 @@ export const abrir = async () => {
     if (r.exceptionDetails) throw Error(JSON.stringify(r.exceptionDetails));
     return r.result.value;
   };
+  // La página nueva ya cargó cuando está FX y no quedó la marca de la anterior
+  const lista = async () => {
+    for (let i = 0; i < 500; i++) {
+      const r = await c('Runtime.evaluate', { expression: 'typeof FX==="object"&&!window.vieja', returnByValue: true });
+      if (r.result?.value === true) return;
+      await esp(20);
+    }
+    throw Error('la página no terminó de cargar: ' + errs.join());
+  };
   await c('Page.enable');
   await c('Runtime.enable');
   await c('Page.navigate', {
     url: 'file://' + (process.env.FXHTML || path.resolve(import.meta.dirname, '../../casio-fx2.html')),
   });
-  await esp(700);
+  await lista();
   const ayudas = `window.T=(s)=>{for(const k of s.trim().split(/\\s+/)){const o=k.startsWith("'")?FX.texto(k.slice(1)):k.startsWith('"')?k.slice(1).split('~').join(' ').split('').forEach(q=>FX.texto(q)):FX.tecla(/^\\d$/.test(k)?'N'+k:k)}};window.F=()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,128);x.fillStyle='#000';FX.lcd.forEach((v,i)=>v&&x.fillRect(i%128*2,(i>>7)*2,2,2));return c.toDataURL().split(',')[1]};0`;
   await ev(ayudas);
   const fotos = [];
@@ -87,8 +96,11 @@ export const abrir = async () => {
     esp,
     errs,
     recargar: async () => {
+      // Primero cierra: si se recarga justo al guardar, a veces Chrome lee lo de antes
+      await ev("window.vieja=1;dispatchEvent(new Event('pagehide'))");
+      await esp(100);
       await c('Page.reload');
-      await esp(700);
+      await lista();
       await ev(ayudas);
     },
     T: s => ev(`T(${JSON.stringify(s)})`),

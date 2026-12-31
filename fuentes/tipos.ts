@@ -7,6 +7,8 @@ export interface Caja {
   h: number;
   a: number;
   d: (x: number, y: number) => void;
+  /** Los renglones, si es solo texto */
+  lin?: string[];
 }
 
 /** Función de la lista de GRPH·TBL. */

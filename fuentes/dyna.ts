@@ -250,7 +250,7 @@ export const DYNA: Modo = {
   },
 };
 // Funciones incorporadas: SEL la copia a la lista y la deja como única elegida
-const DYBIN: Modo = {
+export const DYBIN: Modo = {
   nom: 'DYNA B-IN',
   i: 0,
   draw() {
@@ -359,7 +359,7 @@ const dyForm = {
     return false;
   },
 };
-const DYVAR: Modo = {
+export const DYVAR: Modo = {
   __proto__: dyForm,
   nom: 'DYNA VAR',
   i: 0,
@@ -424,7 +424,7 @@ const DYVAR: Modo = {
     if (this.fija()) intento(() => this.lanza());
   },
 };
-const DYRAN: Modo = {
+export const DYRAN: Modo = {
   __proto__: dyForm,
   nom: 'DYNA RANG',
   i: 0,
@@ -448,7 +448,7 @@ const DYRAN: Modo = {
   GT() {},
 };
 // Velocidad: se llega con SPEED o con AC desde la animación (ahí también guarda en la memoria)
-const DYVEL: Modo = {
+export const DYVEL: Modo = {
   nom: 'DYNA SPEED',
   draw() {
     const S = dySt(),

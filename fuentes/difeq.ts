@@ -524,7 +524,7 @@ export const DIFEQ = {
   },
 };
 // Funciones y valores iniciales de la ecuación
-const DEEC = {
+export const DEEC = {
   nom: 'DIFF EQ EQUATION',
   i: 0,
   ed: null,
@@ -732,7 +732,7 @@ const DEEC = {
   },
 };
 // OUTPUT: renglones x, y, y(1)…; columnas, los valores iniciales en orden. SEL marca lo que se grafica y cada casilla tiene el número de lista
-const DEOUT = {
+export const DEOUT = {
   nom: 'DIFF EQ OUTPUT',
   r: 0,
   c: 0,
@@ -799,7 +799,7 @@ const DEOUT = {
 };
 
 // Pantalla de resultado: hereda de GRAF el zoom, los dibujos, G-SLV y PICT; el trazo recorre los puntos calculados
-const DEGRAF = {
+export const DEGRAF = {
   __proto__: GRAF,
   nom: 'DIFF EQ GRAPH',
   buf: nuevaLCD(),

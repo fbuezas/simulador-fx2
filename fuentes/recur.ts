@@ -416,7 +416,7 @@ export const RCTAB: Modo = {
 };
 
 // Pantalla de gráficos: hereda de GRAF el zoom, los dibujos y el puntero. Tipos: con (líneas), plt (puntos) y web (telaraña)
-export const RCGRAF = {
+export const RCGRAF: Modo = {
   __proto__: GRAF,
   nom: 'RECUR GRAPH',
   buf: nuevaLCD(),

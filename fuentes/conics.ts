@@ -376,7 +376,7 @@ export const CONICS = {
 };
 
 // Gráfico: el de GRPH·TBL (ZOOM, SKTCH, PICT, desplazamiento) con su propio TRACE y G-SLV
-const COGRAF = Object.assign(Object.create(GRAF), {
+export const COGRAF = Object.assign(Object.create(GRAF), {
   nom: 'CONICA',
   buf: nuevaLCD(),
   limpio() {

@@ -1,12 +1,12 @@
 import './modos';
+import './retoma';
 import { FXV } from './version';
 import { Teclado } from './teclado';
 import { LCD, encendida, lienzo, paraCopiar, ponCtx, ponLienzo } from './lcd';
 import { D, escritorio } from './datos';
 import { conectarPantalla, deAfuera, porCopiar } from './pantalla';
 import { aviso, menu, modo, ponModo, preg } from './interfaz';
-import { E, MODOS, estado, olvidarPantalla } from './sesion';
-import { RUN } from './run';
+import { abrirDonde, olvidarPantalla } from './sesion';
 import { PRGM } from './prgm';
 import { MENU } from './menu';
 import { pegar, redibujar, tecla, texto, textoCopia, turno } from './entrada';
@@ -47,8 +47,14 @@ document.addEventListener('copy', e => {
 // (en la aplicación de escritorio, el tamaño lo pone fuentes/escritorio/src-tauri/src/main.rs)
 
 ['beforeunload', 'pagehide'].forEach(n => window.addEventListener(n, alSalir));
-// La ventana de escritorio se cierra sin avisarle a la página: se guarda después de cada tecla
-if (escritorio) ['keyup', 'pointerup'].forEach(n => window.addEventListener(n, () => setTimeout(alSalir)));
+// También se guarda después de cada tecla. La ventana de escritorio se cierra sin avisarle a la página, el teléfono puede cortar
+// la aplicación, y al recargar Chrome a veces lee lo de antes si se acaba de guardar. Con un programa corriendo espera a que termine
+let guardado = 0;
+const guardaPronto = () => {
+  clearTimeout(guardado);
+  guardado = window.setTimeout(() => (modo === PRGM && PRGM.gen ? guardaPronto() : alSalir()), escritorio ? 0 : 300);
+};
+['keyup', 'pointerup'].forEach(n => window.addEventListener(n, guardaPronto));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) alSalir();
 });
@@ -57,18 +63,9 @@ setInterval(() => {
   ponParpadeo(!parpadeo);
   redibujar();
 }, 500);
-// Lo que se guarda de cada modo al cerrar; lo demás de cada uno se arma de nuevo al abrir
-estado(MENU, 'MENU', ['i', 'f']);
-estado(RUN, 'RUN·MAT', ['it', 'ed', 'nav', 'sy', 'sx', 'frac']);
-estado(PRGM, 'PROGRAM', ['v', 'i', 'n', 'ed', 'top', 'pg']);
-// Sigue donde quedó. Un programa que corría no se puede retomar: vuelve a la lista
-const abrirDonde = () => {
-  ponModo(MODOS[E.modo] || MENU);
-  if (PRGM.v === 'run') PRGM.v = 'lista';
-  redibujar();
-};
 try {
   abrirDonde();
+  redibujar();
 } catch (e) {
   console.error(e);
   olvidarPantalla();

@@ -253,7 +253,7 @@ const memoG = s =>
 // Arma el resultado: cada ecuación o desigualdad lleva su número de fórmula, recuadrado a la derecha
 const esEc = e => e.t === '=' || e.t === 'chain';
 const ecsDe = e => (esEc(e) ? [e] : e.t === 'list' && e.a.length && e.a.every(esEc) ? e.a : []);
-function cuadro(e, nums, real?: any) {
+export function cuadro(e, nums, real?: any) {
   ponVReal(!!real);
   try {
     return cuadro0(e, nums);
@@ -1443,4 +1443,4 @@ export const TUTOR: Modo = {
     }
   },
 };
-const ALGT = new Algebra('TUTOR', 'aut', true);
+export const ALGT = new Algebra('TUTOR', 'aut', true);

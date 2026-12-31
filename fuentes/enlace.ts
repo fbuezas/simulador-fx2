@@ -192,7 +192,7 @@ export const LINK = {
   },
 };
 // Lista para elegir qué programas mandar: uno solo sale como .txt; varios, juntos en un .cat
-const enlManda = {
+export const enlManda = {
   nom: 'TRANSMIT',
   vuelve: LINK,
   i: 0,
@@ -435,7 +435,7 @@ function enlCable(tit, f, bps?: any) {
     redibujar();
   });
 }
-const enlSerie = {
+export const enlSerie = {
   nom: 'CABLE',
   vuelve: LINK,
   draw() {

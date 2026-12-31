@@ -1,4 +1,4 @@
-// Al cerrar y volver a abrir sigue donde quedó, como la real: el modo y lo que había en la pantalla (estado de la pantalla, E en app.js)
+// Al cerrar y volver a abrir sigue donde quedó, como la real: el modo y lo que había en la pantalla (estado de la pantalla, E en sesion.ts)
 import { abrir } from './arnes';
 (async () => {
   const b = await abrir(),
