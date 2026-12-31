@@ -113,5 +113,6 @@ Los drivers de los adaptadores USB en el APK son los de [usb-serial-for-android]
 
 - Cada PR a `main` se compila, sin publicar nada.
 - Cada PR que se mergea a `main` publica una release. Sube el último número (1.3.0 → 1.3.1), salvo que el PR tenga la etiqueta `minor` (1.4.0) o `major` (2.0.0).
-- Si falla una versión de escritorio (por ejemplo, GitHub no tiene runners de macOS libres), la release sale igual sin ese archivo. Para agregarlo después, en Actions: *Re-run failed jobs*.
+- La versión de Mac tarda más y la release no la espera: se agrega sola unos minutos después. En un PR se arma solo si tiene la etiqueta `mac`.
+- Si falla una versión de escritorio, la release sale igual sin ese archivo. Para agregarlo después, en Actions: *Re-run failed jobs*.
 - Cada cambio en `main` publica la página en GitHub Pages (`.github/workflows/pagina.yml`).
