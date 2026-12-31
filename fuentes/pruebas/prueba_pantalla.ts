@@ -90,7 +90,7 @@ import { abrir } from './arnes';
   // (se pone antes de que corra la página, porque al recargar pagehide guarda el estado bueno encima)
   await c('Page.addScriptToEvaluateOnNewDocument', {
     source:
-      "if(!sessionStorage.roto){sessionStorage.roto=1;for(const v of [2,3])localStorage.setItem('fx'+v+'-pantalla',JSON.stringify({modo:'RUN·MAT',m:{'RUN·MAT':{it:5,ed:{$ed:[7,0,false]}}}}))}",
+      "if(location.protocol==='file:'&&!sessionStorage.roto){sessionStorage.roto=1;for(const v of [2,3])localStorage.setItem('fx'+v+'-pantalla',JSON.stringify({modo:'RUN·MAT',m:{'RUN·MAT':{it:5,ed:{$ed:[7,0,false]}}}}))}",
   });
   await recarga();
   eq('con un estado roto arranca en el menú', (await est()).modo, 'MENU');

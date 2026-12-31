@@ -100,7 +100,7 @@ De abajo hacia arriba; cada capa usa las anteriores.
 - **Motores**, sin pantalla: `cas.ts` (álgebra), `basic.ts` (Casio Basic), `fichas.ts`, `serie.ts` y `puerto.ts` (archivos y cable).
 - **Memoria**: `datos.ts` tiene `D`, lo que la calculadora guarda.
 - **Dibujo**: `resolucion.ts`, `lcd.ts`, `cajas.ts` (fórmulas) y `barra.ts` (F1 a F6). `color.ts` y `letras.ts` son lo propio de la FX 3.0.
-- **Interfaz**: `interfaz.ts` (menús, avisos y el modo actual), `editor.ts`, `consola.ts`, `formularios.ts`, `pantalla.ts` (tocar) y `sesion.ts` (`E`, lo que se retoma al abrir).
+- **Interfaz**: `interfaz.ts` (menús, avisos y el modo actual), `editor.ts`, `consola.ts`, `formularios.ts`, `pantalla.ts` (tocar) y `sesion.ts` (`E`, lo que se retoma al abrir). La lista de qué se guarda de cada modo está en `retoma.ts`.
 - **Modos**: `run.ts`, `stat.ts`, `graficos.ts`, `dyna.ts`, `recur.ts`, `conics.ts`, `equa.ts`, `prgm.ts`, `algebra.ts`, `enlace.ts`, `memory.ts`, `sistema.ts` y `difeq.ts`.
 - **Arranque**: `modos.ts` registra los modos y conecta `acciones.ts`, lo que los modos le piden a la aplicación; `entrada.ts` atiende las teclas y `principal.ts` arranca.
 

@@ -68,7 +68,7 @@ const [parte, partes] = (process.env.PARTE ?? '0/1').split('/').map(Number);
   const lcd = async (): Promise<string> => {
     await esp(120);
     return ev(
-      "FX.tecla('NADA');Array.from(FX.lcd).map((v,i)=>v+(FX.lcd.hi?'.'+FX.lcd.hi.slice(i*64,i*64+64).join(''):'')).join('')",
+      "FX.tecla('NADA');Array.from(FX.lcd).map((v,i)=>v+(FX.v==='fx3'?'.'+FX.lcd.hi.slice(i*64,i*64+64).join(''):'')).join('')",
     );
   };
   const tinta = (s: string) => (s.includes('.') ? s.length : s.replace(/0/g, '').length);
@@ -79,7 +79,9 @@ const [parte, partes] = (process.env.PARTE ?? '0/1').split('/').map(Number);
     for (const cierra of [false, true]) {
       await ev('localStorage.clear()');
       // Sin guardar: si no, al recargar queda lo del caso anterior
-      const { identifier } = await b.c('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.clear()' });
+      const { identifier } = await b.c('Page.addScriptToEvaluateOnNewDocument', {
+        source: "if(location.protocol==='file:')localStorage.clear()",
+      });
       await b.recargar();
       await b.c('Page.removeScriptToEvaluateOnNewDocument', { identifier });
       await ev(AZAR);
