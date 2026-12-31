@@ -1978,7 +1978,7 @@ function compilar(fuente) {
       case 'Green':
       case 'Blue': {
         if (P.t.k === 'sep' || P.t.k === 'fin') return false;
-        if (!BASIC.colores) return sentencia(); // colores de la CFX: la Algebra los acepta y no hacen nada; la 3.0 pinta
+        if (!BASIC.colores) return sentencia(); // colores de la CFX: la Algebra los acepta y no hacen nada; en HD pintan
         const pon = (c?: any) =>
           emite(EJ, {
             f: E => {

@@ -1,5 +1,4 @@
-// La FX 3.0 (color.ts) sale de estas mismas fuentes: cambia estas funciones de dibujo por las suyas
-import { FXV } from './version';
+// La pantalla HD (color.ts) sale de estas mismas fuentes: cambia estas funciones de dibujo por las suyas
 import { H, Pan, W } from './resolucion';
 
 export let tinte: (k?: number) => void = () => {},
@@ -10,9 +9,8 @@ export let tinte: (k?: number) => void = () => {},
   puntosEn = (f, x, y) => {
     for (let k = 0; k < f.P.length; k += 3) px(x + f.P[k], y + f.P[k + 1], f.P[k + 2]);
   };
-export const // En la 2.0 es un Uint8Array común, sin .hi, que solo usa color.ts
-  nuevaLCD = (): Pan => (FXV === 3 ? new Pan() : (new Uint8Array(W * H) as Pan)),
-  LCD: Pan = nuevaLCD();
+export const nuevaLCD = () => new Pan(),
+  LCD = nuevaLCD();
 export let enImagen = (buf, f) => {
   const s = LCD.slice();
   LCD.set(buf);
@@ -333,8 +331,28 @@ export const ponEncendida = v => (encendida = v);
 export const ponLienzo = v => (lienzo = v);
 export const ponCtx = v => (ctx = v);
 
-// La FX 3.0 reemplaza estas funciones por las suyas (color.ts)
+// El dibujo moderno (color.ts) reemplaza estas funciones por las suyas. Devuelve las que había
 export const cambiaLcd = d => {
+  const antes = {
+    tinte,
+    px,
+    cls,
+    rect,
+    marco,
+    cuadroS,
+    txt,
+    chico,
+    puntosEn,
+    linea,
+    cruz7,
+    ponG,
+    enImagen,
+    volcar,
+    paraCopiar,
+    celda,
+    fila,
+    colorProg,
+  };
   ({
     tinte = tinte,
     px = px,
@@ -355,4 +373,5 @@ export const cambiaLcd = d => {
     fila = fila,
     colorProg = colorProg,
   } = d);
+  return antes;
 };

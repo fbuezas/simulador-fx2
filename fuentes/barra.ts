@@ -34,7 +34,9 @@ export let barra = function (L) {
   });
 };
 
-// La FX 3.0 reemplaza estas funciones por las suyas (color.ts)
+// El dibujo moderno (color.ts) reemplaza estas funciones por las suyas. Devuelve las que había
 export const cambiaBarra = d => {
+  const antes = { barra };
   ({ barra = barra } = d);
+  return antes;
 };

@@ -14,7 +14,7 @@
     "revisar": "bun run tipos && bun run lint && bun run formato:revisar",
     "probar": "bun fuentes/probar_cas.ts && bun fuentes/probar_basic.ts && bun fuentes/probar_link.ts",
     "probar:pantalla": "bun fuentes/pruebas/todas.ts",
-    "probar:lento": "taskpolicy -b bun fuentes/pruebas/todas.ts"
+    "probar:lento": "caffeinate -i taskpolicy -b bun fuentes/pruebas/todas.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

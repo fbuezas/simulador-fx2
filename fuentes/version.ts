@@ -1,2 +1,7 @@
-// 2 o 3: qué calculadora se arma, la FX 2.0 o la FX 3.0 (vite.config.ts)
+// Hay dos formas de dibujar: la clásica (FX 2.0, 128 × 64 puntos) y la HD (en color y 1024 × 512), que la calculadora real no tiene.
+// Se cambia con el botón HD, arriba de la pantalla (dibujo.ts), y la calculadora sigue donde estaba.
+
+/** Con cuál arranca la primera vez, 2 o 3 (vite.config.ts). También separa los datos de casio-fx2.html y casio-fx3.html. */
 export const FXV: 2 | 3 = __FXV__;
+export let moderna = FXV === 3;
+export const ponModerna = (v: boolean) => (moderna = v);

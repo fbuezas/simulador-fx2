@@ -634,7 +634,9 @@ export const COGRAF = Object.assign(Object.create(GRAF), {
   },
 });
 
-// La FX 3.0 reemplaza estas funciones por las suyas (color.ts)
+// El dibujo moderno (color.ts) reemplaza estas funciones por las suyas. Devuelve las que había
 export const cambiaConics = d => {
+  const antes = { coDibuja };
   ({ coDibuja = coDibuja } = d);
+  return antes;
 };

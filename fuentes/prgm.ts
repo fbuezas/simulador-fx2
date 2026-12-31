@@ -1,6 +1,6 @@
 // ---------- programas ----------
 import type { Modo } from './tipos';
-import { FXV } from './version';
+import { moderna } from './version';
 import { enlOrden, enlSuelta, hayEnlace, hostModos, ir, redibujar, stCuadro, trazosProg } from './acciones';
 import { W } from './resolucion';
 import { CAS } from './cas';
@@ -517,7 +517,7 @@ export const PRGM: Modo = {
     this.editar(n, l || 1);
   },
   // Corre a toda velocidad, sin esperas por Getkey; cada 25 ms suelta el control para dibujar y leer el teclado.
-  // Con un dibujo recién terminado lo suelta en el Getkey, así se ve entero y no a medio hacer; en la 3.0, que tarda más, lo espera hasta un cuarto de segundo
+  // Con un dibujo recién terminado lo suelta en el Getkey, así se ve entero y no a medio hacer; en HD, que tarda más, lo espera hasta un cuarto de segundo
   sig(v, falla) {
     const g = this.gen;
     if (!g) return;
@@ -534,7 +534,7 @@ export const PRGM: Modo = {
         performance.now() - t0 < (r.value.t === 'espera' && this.nuevo ? 10 : 25)
       );
       if (
-        FXV > 2 &&
+        moderna &&
         this.nuevo &&
         !r.done &&
         r.value.t === 'tick' &&

@@ -316,7 +316,9 @@ export const ponVReal = v => (vReal = v);
 
 export const deRenglones = (lin: string[]) => (lin.length === 1 ? tb(lin[0]) : vb(lin.map(tb)));
 
-// La FX 3.0 reemplaza estas funciones por las suyas (color.ts)
+// El dibujo moderno (color.ts) reemplaza estas funciones por las suyas. Devuelve las que había
 export const cambiaCajas = d => {
+  const antes = { fr, raiz, pr };
   ({ fr = fr, raiz = raiz, pr = pr } = d);
+  return antes;
 };

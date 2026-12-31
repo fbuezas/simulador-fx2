@@ -115,6 +115,7 @@ Object.keys(DEFS).forEach(function (id) {
   if (d[1] && !porTexto[d[1]]) porTexto[d[1]] = id;
 });
 
+var botonHd = null; // cambia de pantalla y queda apretado
 var raiz = null; // carcasa montada
 var botones: any = {}; // id → botón
 var avisos: any = {}; // {onKey, onText}
@@ -387,7 +388,18 @@ function montar(contenedor, op) {
   var titulo = crear('div', 'fx-titulo');
   titulo.appendChild(crear('span', 'fx-chapa', 'SIMULADOR'));
   crearAbc(titulo);
-  titulo.appendChild(crear('span', 'fx-nombre', 'ALGEBRA FX 2.0'));
+  var nombre = crear('span', 'fx-nombre', 'ALGEBRA FX 2.0');
+  if (op.onHd) {
+    botonHd = crear('button', 'fx-hd', 'HD');
+    botonHd.type = 'button';
+    botonHd.setAttribute('aria-label', 'Pantalla HD, en color');
+    botonHd.addEventListener('click', function () {
+      op.onHd();
+      botonHd.blur(); // si no, Enter lo volvería a apretar
+    });
+    nombre.appendChild(botonHd);
+  }
+  titulo.appendChild(nombre);
   izq.appendChild(titulo);
 
   var marco = crear('div', 'fx-marco');
@@ -415,6 +427,10 @@ function montar(contenedor, op) {
   return lcd;
 }
 
+function hd(v) {
+  if (botonHd) botonHd.setAttribute('aria-pressed', String(v));
+}
+
 function estado(m) {
   modificadores = { shift: !!(m && m.shift), alpha: !!(m && m.alpha), ctrl: !!(m && m.ctrl) };
   if (!raiz) return;
@@ -426,4 +442,4 @@ function estado(m) {
   botones.ALPHA.setAttribute('aria-pressed', String(modificadores.alpha));
 }
 
-export const Teclado = { montar: montar, estado: estado, TECLAS: TECLAS };
+export const Teclado = { montar: montar, estado: estado, hd: hd, TECLAS: TECLAS };

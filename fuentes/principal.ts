@@ -1,12 +1,13 @@
 import './modos';
 import './retoma';
-import { FXV } from './version';
+import { moderna } from './version';
+import { cambiarDibujo, ponDibujo } from './dibujo';
 import { Teclado } from './teclado';
 import { LCD, encendida, lienzo, paraCopiar, ponCtx, ponLienzo } from './lcd';
 import { D, escritorio } from './datos';
 import { conectarPantalla, deAfuera, porCopiar } from './pantalla';
 import { aviso, menu, modo, ponModo, preg } from './interfaz';
-import { abrirDonde, olvidarPantalla } from './sesion';
+import { E, abrirDonde, olvidarPantalla } from './sesion';
 import { PRGM } from './prgm';
 import { MENU } from './menu';
 import { pegar, redibujar, tecla, texto, textoCopia, turno } from './entrada';
@@ -17,6 +18,7 @@ import { alSalir } from './salida';
 
 ponLienzo(
   Teclado.montar(document.getElementById('calc'), {
+    onHd: cambiarDibujo,
     onKey: id => turno(() => tecla(id), id === 'EXE'),
     onText: s =>
       turno(() => {
@@ -27,6 +29,7 @@ ponLienzo(
   }),
 );
 ponCtx(lienzo.getContext('2d'));
+ponDibujo(E.moderna ?? moderna);
 conectarPantalla();
 document.addEventListener('paste', e => {
   const s = e.clipboardData.getData('text');
@@ -78,7 +81,10 @@ window.fxAtras = () => {
   return false;
 };
 window.FX = {
-  v: 'fx' + FXV,
+  get v() {
+    return moderna ? 'fx3' : 'fx2';
+  },
+  cambiarDibujo,
   lcd: LCD,
   fina: () => paraCopiar(),
   tecla,

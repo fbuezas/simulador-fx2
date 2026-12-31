@@ -63,6 +63,56 @@
   font-size: 15px;
   font-weight: 500;
 }
+/* HD: queda apretado, con la luz prendida, mientras está la pantalla en color */
+.fx-hd {
+  position: relative;
+  margin: 0 0 0 7px;
+  padding: 0 6px 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(#7b7f82, #5d6063);
+  box-shadow:
+    0 2px 0 #2b2d2f,
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+  color: #efedf4;
+  font: inherit;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 14px;
+  vertical-align: 2px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.fx-hd::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #2b2d2f;
+}
+.fx-hd[aria-pressed='true'] {
+  background: linear-gradient(#36383a, #46494b);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.6);
+  transform: translateY(2px);
+}
+.fx-hd[aria-pressed='true']::before {
+  background: #6dff8b;
+  box-shadow: 0 0 5px 1px #37e05c;
+}
+/* El dedo necesita más lugar que el dibujo */
+.fx-hd::after {
+  content: '';
+  position: absolute;
+  inset: -12px -10px;
+}
+.fx-hd:focus-visible {
+  outline: 2px solid #fff;
+}
 
 /* ---------- Pantalla ---------- */
 .fx-marco {

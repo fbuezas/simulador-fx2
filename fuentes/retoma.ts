@@ -28,7 +28,7 @@ estado(PRGM, 'PROGRAM', ['v', 'i', 'n', 'ed', 'top', 'pg'], () => {
   if (PRGM.v === 'run') PRGM.v = 'lista';
 });
 
-// El resultado se vuelve a armar con las fórmulas, no con su foto: así se ve bien también en la FX 3.0
+// El resultado se vuelve a armar con las fórmulas, no con su foto: así se ve bien también en HD
 for (const [m, nombre] of [
   [ALG, 'CAS'],
   [ALGB, 'ALGEBRA'],
