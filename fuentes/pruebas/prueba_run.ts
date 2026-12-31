@@ -151,7 +151,7 @@ import { abrir } from './arnes';
   eq('teclas al azar', mal, 0);
   eq('errores de consola', b.errs.slice(0, 3), []);
   console.log('pruebas:', n, 'fallas:', fallas);
-  await b.c('Browser.close');
+  await b.cierra();
   process.exit(fallas ? 1 : 0);
 })().catch(e => {
   console.log('FALLA', e);

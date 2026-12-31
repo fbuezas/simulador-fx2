@@ -107,7 +107,7 @@ import { abrir } from './arnes';
   eq('borra', await a.ev('[FX.D().prog.AREA===undefined,Object.keys(FX.D().clave).length]'), [true, 0]);
   eq('consola', a.errs, []);
   console.log('pruebas:', n, 'fallas:', mal);
-  await a.c('Browser.close');
+  await a.cierra();
   process.exit(0);
 })().catch(e => {
   console.log('falla', e);

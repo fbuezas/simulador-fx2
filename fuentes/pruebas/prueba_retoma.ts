@@ -77,13 +77,7 @@ const [parte, partes] = (process.env.PARTE ?? '0/1').split('/').map(Number);
   )) {
     const v: string[][] = [];
     for (const cierra of [false, true]) {
-      await ev('localStorage.clear()');
-      // Sin guardar: si no, al recargar queda lo del caso anterior
-      const { identifier } = await b.c('Page.addScriptToEvaluateOnNewDocument', {
-        source: "if(location.protocol==='file:')localStorage.clear()",
-      });
-      await b.recargar();
-      await b.c('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+      await b.recargar({});
       await ev(AZAR);
       await ev(DATOS);
       await T(llega);

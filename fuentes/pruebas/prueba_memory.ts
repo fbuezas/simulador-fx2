@@ -34,8 +34,7 @@ import * as A from './arnes';
   await foto('main inicial');
   const src = await ev('window.T.toString()+";0"'),
     recarga = async () => {
-      await b.c('Page.reload');
-      await esp(900);
+      await b.recargar();
       await ev('window.T=' + src);
     };
   const TT = [
@@ -252,15 +251,18 @@ import * as A from './arnes';
   ok('EXIT sube', (await est()).modo === 'MEMORY USAGE');
   await T('F1 QUIT');
   ok('QUIT', (await est()).modo === 'MEMORY');
+  const completo = async () => {
+    for (let i = 0; i < 300 && (await est()).aviso !== 'Complete!'; i++) await esp(100);
+  };
   await T('F3');
   await esp(600);
   await foto('OPT');
-  await esp(2500);
+  await completo();
   ok('opt', (await est()).aviso === 'Complete!' && (await est()).modo === 'MEMORY', await est());
   await T('EXIT F3 VWIN');
   await esp(300);
   await T('EXIT');
-  await esp(2600);
+  await completo();
   ok('opt retoma', (await est()).aviso === 'Complete!', await est());
   await T('EXIT EXIT');
   ok('sale', (await est()).modo === 'MENU');
