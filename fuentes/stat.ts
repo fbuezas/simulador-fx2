@@ -1559,13 +1559,14 @@ export const stInterv = (H, Q) => {
     if (!q.B.length || q.B.length > 1000) stNo();
   });
 };
-function stGraficar(I) {
+export function stGraficar(I, Q0?: any) {
   const { G, H, Q } = stArma(I);
-  if (!H.length) return STGR.abrir(G);
   const listo = () => {
-    stInterv(H, Q);
+    if (H.length) stInterv(H, Q0 || Q);
     STGR.abrir(G);
+    STGR.de = { I, Q: Q0 || Q }; // para rehacerlo al abrir
   };
+  if (!H.length || Q0) return listo();
   const f = stForm(
     'Set Interval',
     () => [
@@ -1628,6 +1629,7 @@ export const STGR = Object.assign(Object.create(GRAF), {
   },
   abrir(G) {
     this.G = G;
+    this.de = null;
     this.conDef = false;
     this.extra = [];
     this.defs = [];

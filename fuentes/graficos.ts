@@ -532,7 +532,7 @@ export function vwin() {
   );
 }
 
-export const GRAF = {
+export const GRAF: Modo = {
   nom: 'GRAFICO',
   buf: nuevaLCD(),
   limpio() {
@@ -540,6 +540,7 @@ export const GRAF = {
   },
   abrir(plano?: any) {
     this.plano = plano || null;
+    this.con = null; // si viene de TABLA: unidos (true) o sueltos (false)
     this.L = plano ? [] : activas();
     if (!plano && !this.L.length) throw CAS.MA('No Function');
     this.vuelve = GRPH;
@@ -1235,7 +1236,7 @@ export const GRAF = {
   },
 };
 
-export const TABLA = {
+export const TABLA: Modo = {
   nom: 'TABLA',
   pg: 0,
   abrir() {
@@ -1302,6 +1303,7 @@ export const TABLA = {
   // dibuja los valores de la tabla, unidos o sueltos
   grafica(con) {
     GRAF.abrir(() => this.traza(con));
+    GRAF.con = con;
   },
   traza(con) {
     const C = this.col,

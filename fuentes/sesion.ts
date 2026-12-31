@@ -3,15 +3,22 @@ import type { Modo } from './tipos';
 import { FXV } from './version';
 import { H, W } from './resolucion';
 import { LCD, puntosEn } from './lcd';
+import { deRenglones } from './cajas';
 import { Ed } from './editor';
-import { modo } from './interfaz';
+import { modo, ponCapa, ponModo } from './interfaz';
 import { PRGM } from './prgm';
 
 export const CLAVE_E = 'fx' + FXV + '-pantalla',
   MODOS: Record<string, Modo> = {};
 // Un editor se guarda como sus trozos y el cursor; una caja (un resultado ya armado) como sus puntos, así sirve cualquiera
 const esCaja = v => v && typeof v.d === 'function' && typeof v.w === 'number';
+const fotos = new WeakMap(); // una caja no cambia: se le saca la foto una sola vez
 function foto(b) {
+  let f = fotos.get(b);
+  if (!f) fotos.set(b, (f = saca(b)));
+  return f;
+}
+function saca(b) {
   const P = [],
     s = LCD.slice(),
     x0 = -2,
@@ -31,25 +38,58 @@ function foto(b) {
   LCD.set(s);
   return { w: b.w, h: b.h, a: b.a, P };
 }
-const revelar = f => ({ w: f.w, h: f.h, a: f.a, d: (x, y) => puntosEn(f, x, y) });
-const aTexto = o =>
-  JSON.stringify(o, (k, v) => (v instanceof Ed ? { $ed: [v.t, v.c, v.pisar] } : esCaja(v) ? { $caja: foto(v) } : v));
-const deTexto = s =>
-  JSON.parse(s, (k, v) =>
-    v && v.$ed
-      ? Object.assign(new Ed(v.$ed[0]), { c: v.$ed[1], pisar: v.$ed[2] })
-      : v && v.$caja
-        ? revelar(v.$caja)
-        : v,
-  );
+const revelar = f => {
+  const b = { w: f.w, h: f.h, a: f.a, d: (x, y) => puntosEn(f, x, y) };
+  fotos.set(b, f);
+  return b;
+};
+/** Un modo guardado por su nombre. Se busca al usarlo, porque al leer puede no estar registrado todavía. */
+class Ref {
+  nombre: string;
+  constructor(nombre) {
+    this.nombre = nombre;
+  }
+}
+const nombreDe = m => Object.keys(MODOS).find(n => MODOS[n] === m);
+// JSON no tiene editores, cajas, modos, conjuntos, enteros largos (los usa el CAS) ni infinitos
+const guarda = (_, v) => {
+  if (typeof v === 'bigint') return { $n: String(v) };
+  if (typeof v === 'number' && !Number.isFinite(v)) return { $x: String(v) };
+  if (!v || typeof v !== 'object') return v;
+  if (v instanceof Ed) return { $ed: [v.t, v.c, v.pisar] };
+  if (v instanceof Set) return { $set: [...v] };
+  if (v instanceof Ref) return { $modo: v.nombre };
+  if (esCaja(v)) return v.lin ? { $lin: v.lin } : { $caja: foto(v) };
+  const n = nombreDe(v);
+  return n ? { $modo: n } : v;
+};
+const lee = (_, v) => {
+  if (!v || typeof v !== 'object') return v;
+  if (v.$n) return BigInt(v.$n);
+  if (v.$x) return Number(v.$x);
+  if (v.$ed) return Object.assign(new Ed(v.$ed[0]), { c: v.$ed[1], pisar: v.$ed[2] });
+  if (v.$set) return new Set(v.$set);
+  if (v.$modo) return new Ref(v.$modo);
+  if (v.$lin) return deRenglones(v.$lin);
+  if (v.$caja) return revelar(v.$caja);
+  return v;
+};
+const aTexto = o => JSON.stringify(o, guarda),
+  deTexto = s => JSON.parse(s, lee);
 export let E: { modo: string; m: Record<string, any> } = { modo: 'MENU', m: {} };
-const E_DEF: Record<string, string> = {};
+const E_DEF: Record<string, string> = {},
+  REHACE: Record<string, () => void> = {};
 try {
   const g = localStorage.getItem(CLAVE_E);
   if (g) E = Object.assign(E, deTexto(g));
 } catch (e) {}
-export function estado(m, nombre, campos) {
-  E_DEF[nombre] = aTexto(Object.fromEntries(campos.map(c => [c, m[c]])));
+/**
+ * Pasa los campos de un modo a E, que se guarda al cerrar. El modo los sigue usando igual que antes (this.i).
+ * rehace arma lo que no se puede guardar (funciones, dibujos) cuando la calculadora se abre en ese modo.
+ */
+export function estado(m: Modo, nombre: string, campos: string[], rehace?: () => void) {
+  E_DEF[nombre] = aTexto(Object.fromEntries(campos.map(c => [c, m[c] ?? null])));
+  if (rehace) REHACE[nombre] = rehace;
   const s = (E.m[nombre] = Object.assign(deTexto(E_DEF[nombre]), E.m[nombre]));
   // Un objeto que hereda de m (Object.create(GRPH)) guarda lo suyo en sí mismo, no en el estado de m
   for (const c of campos)
@@ -57,7 +97,8 @@ export function estado(m, nombre, campos) {
       configurable: true,
       enumerable: true,
       get() {
-        return s[c];
+        const v = s[c];
+        return v instanceof Ref ? MODOS[v.nombre] : v;
       },
       set(v) {
         if (this === m) s[c] = v;
@@ -69,17 +110,56 @@ export function estado(m, nombre, campos) {
 }
 // Los modos armados al vuelo (una tabla de soluciones, un cuadro) no se guardan: queda el primero de la cadena de vuelve que sí
 // Un programa que corre desde RUN·MAT vuelve a RUN·MAT
-const pantallaActual = () => {
-  for (let m = modo === PRGM && PRGM.v === 'run' && PRGM.src ? PRGM.src : modo, k = 0; m && k < 30; m = m.vuelve, k++)
-    for (const n in MODOS) if (MODOS[n] === m) return n;
+const guardable = (m: Modo) => {
+  for (let k = 0; m && k < 30; m = m.vuelve, k++) {
+    const n = nombreDe(m);
+    if (n) return n;
+  }
   return 'MENU';
 };
 export const guardarPantalla = () => {
   try {
-    E.modo = pantallaActual();
-    localStorage.setItem(CLAVE_E, aTexto(E));
-  } catch (e) {}
+    E.modo = guardable(modo === PRGM && PRGM.v === 'run' && PRGM.src ? PRGM.src : modo);
+    const m: string[] = [];
+    for (const n in E.m) {
+      const s = { ...E.m[n] };
+      if (s.vuelve && !(s.vuelve instanceof Ref)) s.vuelve = new Ref(guardable(s.vuelve));
+      try {
+        m.push(JSON.stringify(n) + ':' + aTexto(s));
+      } catch (e) {
+        console.error('No se pudo guardar', n, e); // los demás modos se guardan igual
+      }
+    }
+    localStorage.setItem(CLAVE_E, `{"modo":${JSON.stringify(E.modo)},"m":{${m.join()}}}`);
+  } catch (e) {
+    console.error(e);
+  }
 };
+// Rehace el modo guardado y los que tiene debajo. Si uno no se puede (cambió la memoria), queda en el anterior
+export function abrirDonde() {
+  const pila: string[] = [];
+  for (let n = E.modo; n && MODOS[n] && !pila.includes(n); n = nombreDe(MODOS[n].vuelve)) pila.unshift(n);
+  let abierto = 'MENU';
+  for (const n of pila) {
+    const s = E.m[n],
+      antes = { ...s };
+    try {
+      if (REHACE[n]) {
+        REHACE[n]();
+        Object.assign(s, antes); // abrir un modo lo pone en cero
+      }
+      ponModo(MODOS[n]);
+      MODOS[n].draw();
+      abierto = n;
+    } catch (e) {
+      console.warn('No se pudo volver a', n, e);
+      Object.assign(s, deTexto(E_DEF[n]));
+      break;
+    }
+  }
+  ponModo(MODOS[abierto]);
+  ponCapa(null);
+}
 export const olvidarPantalla = () => {
   for (const n in E_DEF) Object.assign(E.m[n], deTexto(E_DEF[n]));
   E.modo = 'MENU';

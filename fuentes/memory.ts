@@ -260,7 +260,7 @@ export const MEMORY = {
   },
 };
 // ---------- programas: área actual ↔ almacenamiento ----------
-const memArch = {
+export const memArch = {
   nom: 'MEM PROG',
   vuelve: MEMORY,
   alm: false,
@@ -382,7 +382,7 @@ const memArch = {
   },
 };
 // ---------- respaldo de toda el área actual ----------
-const memBack = {
+export const memBack = {
   nom: 'BACKUP',
   vuelve: MEMORY,
   draw() {
@@ -415,7 +415,7 @@ const memBack = {
   },
 };
 // En el simulador no hay fragmentación: sólo muestra el avance. draw() arma el reloj, así sigue si se volvió de otra pantalla
-const memOpt = {
+export const memOpt = {
   nom: 'OPTIMIZATION',
   vuelve: MEMORY,
   n: 0,
@@ -465,7 +465,7 @@ export const memUso = {
     if (c === 'EXIT') ponModo(this.vuelve);
   },
 };
-const memMain = {
+export const memMain = {
   nom: 'MAIN MEMORIES',
   vuelve: memUso,
   i: 0,
@@ -508,7 +508,7 @@ const memMain = {
     );
   },
 };
-const memStrg = {
+export const memStrg = {
   nom: 'STORAGE MEMORIES',
   vuelve: memUso,
   i: 0,

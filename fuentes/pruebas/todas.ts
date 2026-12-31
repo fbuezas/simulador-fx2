@@ -8,18 +8,21 @@ const args = process.argv.slice(2);
 const versiones = args.filter(a => /^[23]$/.test(a));
 const filtro = args.find(a => !/^[23]$/.test(a)) ?? '';
 const pruebas = readdirSync(import.meta.dirname).filter(f => /^prueba_.*\.ts$/.test(f) && f.includes(filtro));
-const cola = (versiones.length ? versiones : ['2', '3']).flatMap(v => pruebas.map(p => ({ v, p })));
+const PARTES: Record<string, number> = { 'prueba_retoma.ts': 4 }; // las largas se reparten en varios procesos
+const cola = (versiones.length ? versiones : ['2', '3']).flatMap(v =>
+  pruebas.flatMap(p => Array.from({ length: PARTES[p] ?? 1 }, (_, i) => ({ v, p, parte: `${i}/${PARTES[p] ?? 1}` }))),
+);
 const fotos = process.env.FXV ?? mkdtempSync(join(tmpdir(), 'fxv-'));
 let fallas = 0;
 
 async function corre() {
   for (let t = cola.shift(); t; t = cola.shift()) {
-    const { v, p } = t;
-    const dir = join(fotos, v + p.replace(/\.ts$/, ''));
+    const { v, p, parte } = t;
+    const dir = join(fotos, v + p.replace(/\.ts$/, '') + parte[0]);
     mkdirSync(dir, { recursive: true });
     const t0 = performance.now();
     const h = Bun.spawn(['bun', join(import.meta.dirname, p)], {
-      env: { ...process.env, FXV: dir, FXHTML: resolve(import.meta.dirname, `../../casio-fx${v}.html`) },
+      env: { ...process.env, FXV: dir, PARTE: parte, FXHTML: resolve(import.meta.dirname, `../../casio-fx${v}.html`) },
       stdout: 'pipe',
       stderr: 'pipe',
       timeout: 300_000,

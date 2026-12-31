@@ -1,9 +1,11 @@
+import type { Caja } from './tipos';
 import { W } from './resolucion';
 import { CAS } from './cas';
 import { chico, linea, px, txt } from './lcd';
 import { fmt } from './datos';
 
-export const tb = s => ({ w: s.length * 6, h: 7, a: 3, d: (x, y) => txt(s, x, y) });
+// lin: los renglones de texto, si es solo eso. Alcanza para guardarla y volver a armarla (deRenglones)
+export const tb = (s: string): Caja => ({ w: s.length * 6, h: 7, a: 3, d: (x, y) => txt(s, x, y), lin: [s] });
 export const hb = (...L) => {
   L = L.filter(Boolean);
   const a = Math.max(...L.map(b => b.a)),
@@ -20,10 +22,11 @@ export const hb = (...L) => {
     },
   };
 };
-export const vb = L => {
+export const vb = (L): Caja => {
   const w = Math.max(...L.map(b => b.w));
   return {
     w,
+    lin: L.every(b => b.lin && b.lin.length === 1) ? L.map(b => b.lin[0]) : undefined,
     h: L.reduce((s, b) => s + b.h + 2, -2),
     a: 3,
     d: (x, y) => {
@@ -310,6 +313,8 @@ const NOM = { asin: 'sin⁻¹', acos: 'cos⁻¹', atan: 'tan⁻¹', asinh: 'sinh
 
 // Para cambiarlas desde otro módulo
 export const ponVReal = v => (vReal = v);
+
+export const deRenglones = (lin: string[]) => (lin.length === 1 ? tb(lin[0]) : vb(lin.map(tb)));
 
 // La FX 3.0 reemplaza estas funciones por las suyas (color.ts)
 export const cambiaCajas = d => {

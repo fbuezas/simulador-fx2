@@ -1,4 +1,4 @@
-// Al cerrar y volver a abrir sigue donde quedó, como la real: el modo y lo que había en la pantalla (estado de la pantalla, E en app.js)
+// Al cerrar y volver a abrir sigue donde quedó, como la real: el modo y lo que había en la pantalla (estado de la pantalla, E en sesion.ts)
 import { abrir } from './arnes';
 (async () => {
   const b = await abrir(),
@@ -12,14 +12,8 @@ import { abrir } from './arnes';
       console.log('FALLA', t, '\n  dio', JSON.stringify(a), '\n  esp', JSON.stringify(e));
     }
   };
-  const lcd = () => ev('Array.from(FX.lcd).join("")');
-  // La pantalla en las dos fases del cursor, que titila cada 500 ms (FX.texto no redibuja: lo hace el próximo titileo)
-  const vista = async () => {
-    await esp(550);
-    const a = await lcd();
-    await esp(550);
-    return [a, await lcd()].sort();
-  };
+  // Una tecla que no hace nada redibuja con el cursor prendido, así no depende del titileo
+  const vista = () => ev("FX.tecla('NADA');Array.from(FX.lcd).join('')");
   // Recargar como al cerrar la aplicación: pagehide guarda, y la página arranca de cero
   const recargar = async () => {
     await ev("dispatchEvent(new Event('pagehide'))");
@@ -87,12 +81,8 @@ import { abrir } from './arnes';
   eq('después de un programa corrido desde RUN·MAT, abre en RUN·MAT', (await est()).modo, 'RUN·MAT');
 
   // Un estado guardado que no sirve no deja la calculadora trabada: arranca en el menú
-  // (se pone antes de que corra la página, porque al recargar pagehide guarda el estado bueno encima)
-  await c('Page.addScriptToEvaluateOnNewDocument', {
-    source:
-      "if(!sessionStorage.roto){sessionStorage.roto=1;for(const v of [2,3])localStorage.setItem('fx'+v+'-pantalla',JSON.stringify({modo:'RUN·MAT',m:{'RUN·MAT':{it:5,ed:{$ed:[7,0,false]}}}}))}",
-  });
-  await recarga();
+  const roto = JSON.stringify({ modo: 'RUN·MAT', m: { RUN·MAT: { it: 5, ed: { $ed: [7, 0, false] } } } });
+  await recarga({ 'fx2-pantalla': roto, 'fx3-pantalla': roto });
   eq('con un estado roto arranca en el menú', (await est()).modo, 'MENU');
   await T('MENU 1');
   await escribe('1+1');
