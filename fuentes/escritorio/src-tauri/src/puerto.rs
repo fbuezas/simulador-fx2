@@ -1,4 +1,4 @@
-//! Puerto serie, para el cable a una calculadora real. Son las órdenes de fuentes/puerto.js; hay un solo puerto abierto por vez.
+//! Puerto serie, para el cable a una calculadora real. Son las órdenes de fuentes/puerto.ts; hay un solo puerto abierto por vez.
 
 use serialport::{SerialPort, SerialPortType, StopBits};
 use std::{

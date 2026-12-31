@@ -1,7 +1,7 @@
-"""Genera letras.js: las letras y los íconos de alta resolución de la FX 3.0.
-Uso: python3 hacer_letras.py   (necesita python3-fonttools, node y fonts-dejavu)
+"""Genera letras.ts: las letras y los íconos de alta resolución de la FX 3.0.
+Uso: python3 hacer_letras.py   (necesita python3-fonttools, bun y fonts-dejavu)
 Las letras son contornos de DejaVu (LICENCIA_DEJAVU.txt) llevados al casillero de la Casio; los íconos están dibujados acá.
-Todo queda en puntos de la pantalla de 1024 × 512. Lo que no está en letras.js, color.js lo sigue sacando del dibujo de puntos."""
+Todo queda en puntos de la pantalla de 1024 × 512. Lo que no está en letras.ts, color.ts lo sigue sacando del dibujo de puntos."""
 import json, math, pathlib, re, subprocess
 A=pathlib.Path(__file__).resolve().parent
 from fontTools.ttLib import TTFont
@@ -28,11 +28,7 @@ def camino(ops,T):
         elif op=='curveTo': o.append('C'+' '.join(map(P,a)))
         else: o.append('Z')
     return ''.join(o)
-SACA=r"""
-const s=require('fs').readFileSync(process.argv[1],'utf8').split('\n'),M=s.slice(54,57).filter(l=>l.includes('ROT[')).join('\n');
-const t=s.filter(l=>/^(const F57|\('00 00|Object\.assign\(F57|'₀|F57\[|const F35|F35\[|const ROT)/.test(l)||/^'[0-9A-F]{2} [0-9A-F]{2} /.test(l)).join('\n');
-process.stdout.write(JSON.stringify(new Function(t+'\n'+M+';return [F57,F35,F35m,ROT]')()));"""
-F57,F35,F35m,ROT=json.loads(subprocess.check_output(['node','-e',SACA,str(A/'app.js')]))
+F57,F35,F35m,ROT=json.loads(subprocess.check_output(['bun','--define','__FXV__=2',str(A/'saca_letras.ts')]))
 F57.update({'ʏ':[7,15,120,120,7],'ₙ':[0,56,8,48,0],'₊':[0,16,56,16,0]})
 F35.update({'\uE000':[2,0,2,2,2],'\uE001':[3,4,2,1,6],'\uE002':[2,7,2,2,1],'ₙ':[0,6,5,5,5],'ᵃ':[0,3,5,5,3],'ᵇ':[4,4,6,5,6],'ᶜ':[0,3,4,4,3],'\uE020':[0,5,6,4,4],'\uE021':[2,5,7,4,3],'←':[2,4,7,4,2],'→':[2,1,7,1,2]})
 H={}
@@ -113,5 +109,5 @@ I=[  # nombre, trazos finos, relleno
 ]
 N=[[t,f+texto(n,6,36,30,C,218)] for n,t,f in I]
 J=lambda v: json.dumps(v,ensure_ascii=False,separators=(',',':'))
-s='// Lo genera hacer_letras.py. Letras: contornos de DejaVu, ver LICENCIA_DEJAVU.txt\nconst CONTORNOS = '+J(H)+';\nconst ICONOS3 = '+J(N)+'; // trazo y relleno de cada ícono\n'
-(A/'letras.js').write_text(s,encoding='utf-8'); print(len(H),'letras y rótulos,',len(N),'íconos,',len(s.encode())//1024,'KB')
+s='// Lo genera hacer_letras.py. Letras: contornos de DejaVu, ver LICENCIA_DEJAVU.txt\nexport const CONTORNOS = '+J(H)+';\nexport const ICONOS3 = '+J(N)+'; // trazo y relleno de cada ícono\n'
+(A/'letras.ts').write_text(s,encoding='utf-8'); print(len(H),'letras y rótulos,',len(N),'íconos,',len(s.encode())//1024,'KB')

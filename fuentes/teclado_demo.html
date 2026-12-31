@@ -24,8 +24,8 @@
     <label>Campo de texto (acá no debe emitir): <input id="campo"></label>
   </aside>
 </main>
-<script src="teclado.js"></script>
-<script>
+<script type="module">
+  import { Teclado } from './teclado.ts';
   // Página de prueba: muestra en el LCD y en el panel todo lo emitido.
   // El manejo de SHIFT/ALPHA es mínimo, sólo para ver el resaltado.
   var emitido = [], shift = false, alpha = false;

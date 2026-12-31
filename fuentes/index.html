@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador Algebra FX 2.0</title>
+<meta name="claude:search" content="Simulador no oficial de una calculadora gráfica con álgebra simbólica, la Algebra FX 2.0. Tiene pantalla de 128 por 64 puntos y teclado completo: cálculo, gráficos y tablas, ecuaciones, programas en Basic y CAS. Anda en computadora y en celular.">
+<meta name="theme-color" content="#66696b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FX 2.0">
+<!--icono-->
+<style>
+/* El alto sale de la ventana (100%) y no de 100dvh: en la aplicación instalada en Android, al recargar,
+   Chrome calcula vh y dvh con el alto de una barra que no tiene, y la calculadora no entra */
+html,body,#calc{height:100%}
+#calc{--fx-alto:100%}
+body{margin:0;overscroll-behavior:none}
+@media (max-width:500px),(max-height:500px){body{background:#505356}}
+</style>
+<link rel="stylesheet" href="/teclado.css">
+</head>
+<body><div id="calc"></div>
+<script type="module" src="/principal.ts"></script>
+</body></html>

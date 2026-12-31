@@ -1,0 +1,16 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-unused-vars": ["warn", { "caughtErrors": "none" }],
+    "no-unused-expressions": ["error", { "allowTernary": true, "allowShortCircuit": true }],
+    "no-control-regex": "off",
+    "no-ex-assign": "off",
+    "no-loss-of-precision": "off",
+    "typescript/no-this-alias": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-useless-spread": "off",
+    "unicorn/prefer-string-starts-ends-with": "off"
+  },
+  "ignorePatterns": ["fuentes/letras.ts", "fuentes/escritorio/src-tauri/**", "casio-fx*.html", "sitio/**"]
+}
