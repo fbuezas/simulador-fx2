@@ -7,6 +7,7 @@ export const S = 8,
   NW = W * S,
   NH = H * S;
 export class Pan extends Uint8Array {
+  hi: Uint8Array;
   static get [Symbol.species]() {
     return Uint8Array;
   }

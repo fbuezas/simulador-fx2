@@ -177,7 +177,7 @@ const vCmp = (a, b) => {
   const p = vFact(a),
     q = vFact(b),
     im = L => L.length === 1 && L[0].t === 's' && L[0].s === 'i';
-  if (im(p) !== im(q)) return im(p) - im(q);
+  if (im(p) !== im(q)) return +im(p) - +im(q);
   if (!p.length || !q.length) return q.length - p.length;
   for (let i = 0; i < p.length && i < q.length; i++) {
     const x = p[i],

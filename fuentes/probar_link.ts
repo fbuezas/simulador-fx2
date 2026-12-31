@@ -45,7 +45,7 @@ for (const [s, e] of [
   t('no existe ' + s, m, e);
 }
 // Las palabras que entiende el Basic y tienen código vuelven iguales
-for (const w of new Set(Object.values(B.PALABRAS).flat())) {
+for (const w of new Set<string>(Object.values<string>(B.PALABRAS).flat())) {
   let b;
   try {
     b = F.aBytes(w);
@@ -70,7 +70,7 @@ t(
 );
 // Los ejemplos vuelven de un .cat haciendo exactamente lo mismo, y las líneas en blanco del final no importan
 const limpio = s => JSON.stringify(B.compilar(s).codigo.map(i => ({ ...i, f: i.f && String(i.f), a: 0, b: 0, h: 0 })));
-for (const [n, s] of Object.entries(B.EJEMPLOS)) {
+for (const [n, s] of Object.entries<string>(B.EJEMPLOS)) {
   const [[m, r]] = F.deCat(F.aCat([[n, s]]));
   t(n + ' nombre', m, n);
   t(n + ' .cat', r.replace(/ /g, ''), s.replace(/ /g, '').replace(/\n$/, '') + (r.endsWith('\n') ? '\n' : ''));
@@ -83,7 +83,7 @@ for (const f of F.FICHAS)
   }
 // ---------- cable: dos puertos cruzados, uno manda y el otro recibe ----------
 
-function par(cambia = b => b) {
+function par(cambia: (b: any, q?: string) => any = b => b) {
   const A = [],
     Z = [];
   const p = (yo, otro, quien) => ({
@@ -105,7 +105,7 @@ const falla = p =>
     e => e.message,
   );
 (async () => {
-  const P = Object.entries(B.EJEMPLOS);
+  const P = Object.entries<string>(B.EJEMPLOS);
   let [a, z] = par(),
     m;
   const [, R] = await Promise.all([
@@ -184,7 +184,7 @@ const falla = p =>
   t('0', h(S.aNumero(0)), '00 00 00 00 00 00 00 00 00 00');
   for (const v of [0, 1, -1, 1 / 3, -2.5e-99, 9.99999999999999e99, 1e-7, 1234567890.12345])
     t('número ' + v, S.deNumero(S.aNumero(v)), +v.toPrecision(15));
-  const V = { A: 5, B: [1, -2], θ: -1e-20 },
+  const V: any = { A: 5, B: [1, -2], θ: -1e-20 },
     o = [];
   [a, z] = par();
   let corta = false;

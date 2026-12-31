@@ -1,4 +1,5 @@
 // ---------- editor de matrices ----------
+import type { Modo } from './tipos';
 import { stCuadro } from './acciones';
 import { CAS } from './cas';
 import { invierte, txt } from './lcd';
@@ -7,7 +8,7 @@ import { D, guardar } from './datos';
 import { ponModo } from './interfaz';
 import { formulario, tablaEd } from './formularios';
 
-export const MATS = {
+export const MATS: Modo = {
   nom: 'MATRIZ',
   i: 0,
   draw() {

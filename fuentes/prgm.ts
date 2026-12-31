@@ -1,4 +1,5 @@
 // ---------- programas ----------
+import type { Modo } from './tipos';
 import { FXV } from './version';
 import { enlOrden, enlSuelta, hayEnlace, hostModos, ir, redibujar, stCuadro, trazosProg } from './acciones';
 import { W } from './resolucion';
@@ -81,7 +82,7 @@ export const COD = {
   NEG: 41,
   EXE: 31,
 };
-export const PRGM = {
+export const PRGM: Modo = {
   nom: 'PROGRAM',
   v: 'lista',
   i: 0,

@@ -21,7 +21,7 @@ const coFr = (a, b, s) => {
       hb(...(a === 'X' ? [f('X', 'H', 'A'), o, f('Y', 'K', 'B')] : [f('Y', 'K', 'A'), o, f('X', 'H', 'B')]), tb('=1'));
   },
   coTx = s => () => tb(s);
-const CO_EC = [
+const CO_EC: any[][] = [
   ['AHK', coTx('X=A(Y-K)²+H'), (a, h, k) => coGira(coPar(a, k, h))],
   ['ABC', coTx('X=AY²+BY+C'), (a, b, c) => coGira(coPol(a, b, c))],
   ['AHK', coTx('Y=A(X-H)²+K'), (a, h, k) => coPar(a, h, k)],
@@ -111,7 +111,7 @@ const coPol = (a, b, c) =>
       return [w / a, e / w].sort((m, n) => m - n);
     },
   );
-function coEli(h, k, a, b, cir) {
+function coEli(h, k, a, b, cir?: any) {
   a = Math.abs(a);
   b = cir ? a : Math.abs(b);
   coBien(h, k, a, b, 1 / a, 1 / b);
@@ -248,7 +248,7 @@ const coRama = (c, r) =>
     .map(q => q[1])
     .filter((p, i, L) => !i || p[2] !== L[i - 1][2] || p[3] !== L[i - 1][3]);
 // Recta por (x0, y0) con dirección (u, v)
-function coRecta(x0, y0, u, v) {
+function coRecta(x0?, y0?, u?, v?) {
   const w = D.vw,
     dx = (Math.abs(u) * 126) / (w.xmax - w.xmin),
     dy = (Math.abs(v) * 62) / (w.ymax - w.ymin);
@@ -432,7 +432,7 @@ const COGRAF = Object.assign(Object.create(GRAF), {
     const cruz = (i, j) => {
         cruz7(i, j);
       },
-      pie = (a, b) => {
+      pie = (a, b?: any) => {
         rect(0, 56, W, 8, 0);
         chico(a, 0, 58);
         if (b) chico(b, 64, 58);
@@ -582,7 +582,7 @@ const COGRAF = Object.assign(Object.create(GRAF), {
     // Tangnt, Normal e Invrse no son de una función de X: se marcan sobre la curva
     GRAF.mSketch.call(this);
     const c = this.c,
-      recta = (t, n) => () =>
+      recta = (t, n?: any) => () =>
         this.traza(t, ([x, y]) => {
           const [a, b] = c.gr(x, y);
           this.sobre(() => (n ? coRecta(x, y, a, b) : coRecta(x, y, -b, a)));

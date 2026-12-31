@@ -1,5 +1,5 @@
 // Service worker de la página: guarda todo la primera vez y después abre sin internet.
-// construir.py pone la versión. Una versión nueva se baja de fondo y se ve la próxima vez que se abre.
+// construir.ts pone la versión. Una versión nueva se baja de fondo y se ve la próxima vez que se abre.
 const CACHE = 'fx2-@VERSION@',
   ARCHIVOS = ['./', 'manifest.webmanifest', 'icono.png', 'icono_180.png', 'icono_cuadrado.svg'];
 self.addEventListener('install', e =>

@@ -73,17 +73,38 @@ Conviene empezar recibiendo: la documentación del protocolo está incompleta y 
 
 ## FX 3.0
 
-`casio-fx3.html` es una calculadora imaginaria: la misma, con las mismas teclas, menús y programas, pero con pantalla en color de 1024 × 512 puntos. Sale de las mismas fuentes; `color_base.js` y `color.js` cambian sólo el dibujo. Cada función va de un color, las desigualdades y las integrales se rellenan, y en los programas `Orange`, `Green` y `Blue` pintan, como en la CFX-9850. Guarda sus datos aparte; la primera vez copia los de la 2.0. Las pruebas de `fuentes/pruebas/` corren también con ella poniendo su ruta en `FXHTML`.
+`casio-fx3.html` es una calculadora imaginaria: la misma, con las mismas teclas, menús y programas, pero con pantalla en color de 1024 × 512 puntos. Sale de las mismas fuentes; `color.ts` cambia sólo el dibujo. Cada función va de un color, las desigualdades y las integrales se rellenan, y en los programas `Orange`, `Green` y `Blue` pintan, como en la CFX-9850. Guarda sus datos aparte; la primera vez copia los de la 2.0. Las pruebas de `fuentes/pruebas/` corren también con ella poniendo su ruta en `FXHTML`.
 
 ## Armar
 
+Hace falta [bun](https://bun.sh).
+
 ```bash
-python3 fuentes/construir.py
+bun install
+bun run build
 ```
 
-Junta las fuentes en `casio-fx2.html`, que se abre con cualquier navegador. Con `--sitio` arma también la página instalable, en `sitio/`. El armado del APK está en `fuentes/android/armar_apk.sh` y el de escritorio, en `fuentes/escritorio/`. Los pasos completos están en `.github/workflows/compilar.yml`.
+Junta las fuentes, en TypeScript, en `casio-fx2.html` y `casio-fx3.html`, que se abren con cualquier navegador. Con `--sitio` arma también la página instalable, en `sitio/`. El armado del APK está en `fuentes/android/armar_apk.sh` y el de escritorio, en `fuentes/escritorio/`. Los pasos completos están en `.github/workflows/compilar.yml`.
 
-Pruebas del motor: `node fuentes/probar_cas.js`, `node fuentes/probar_basic.js` y `node fuentes/probar_link.js`. Las de `fuentes/pruebas/` usan Google Chrome.
+| | |
+|---|---|
+| `bun run dev` | Abre la FX 2.0 y la recarga al guardar un archivo (`bun run dev:3`, la FX 3.0) |
+| `bun run revisar` | Tipos, lint y formato (`bun run formato` lo corrige) |
+| `bun run probar` | Pruebas del motor: CAS, Basic y LINK |
+| `bun run probar:pantalla` | Pruebas de pantalla en Google Chrome, con el html que arma `build`. Se puede elegir la versión y filtrar: `bun run probar:pantalla 2 stat` |
+
+### Cómo está organizado
+
+De abajo hacia arriba; cada capa usa las anteriores.
+
+- **Motores**, sin pantalla: `cas.ts` (álgebra), `basic.ts` (Casio Basic), `fichas.ts`, `serie.ts` y `puerto.ts` (archivos y cable).
+- **Memoria**: `datos.ts` tiene `D`, lo que la calculadora guarda.
+- **Dibujo**: `resolucion.ts`, `lcd.ts`, `cajas.ts` (fórmulas) y `barra.ts` (F1 a F6). `color.ts` y `letras.ts` son lo propio de la FX 3.0.
+- **Interfaz**: `interfaz.ts` (menús, avisos y el modo actual), `editor.ts`, `consola.ts`, `formularios.ts`, `pantalla.ts` (tocar) y `sesion.ts` (`E`, lo que se retoma al abrir).
+- **Modos**: `run.ts`, `stat.ts`, `graficos.ts`, `dyna.ts`, `recur.ts`, `conics.ts`, `equa.ts`, `prgm.ts`, `algebra.ts`, `enlace.ts`, `memory.ts`, `sistema.ts` y `difeq.ts`.
+- **Arranque**: `modos.ts` registra los modos y conecta `acciones.ts`, lo que los modos le piden a la aplicación; `entrada.ts` atiende las teclas y `principal.ts` arranca.
+
+Una variable de otro módulo se cambia con su función, por ejemplo `ponModo(STAT)`.
 
 Los drivers de los adaptadores USB en el APK son los de [usb-serial-for-android](https://github.com/mik3y/usb-serial-for-android), con licencia MIT (ver `fuentes/android/src/com/hoho/android/usbserial/`).
 

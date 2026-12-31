@@ -2,16 +2,17 @@
 import { FXV } from './version';
 import { H, Pan, W } from './resolucion';
 
-export let tinte = () => {},
+export let tinte: (k?: number) => void = () => {},
   paraCopiar = () => lienzo,
   celda = c => c,
   fila = (l, y) => txt(l.join(''), 1, y),
-  colorProg = () => {},
+  colorProg: (c?: string) => void = () => {},
   puntosEn = (f, x, y) => {
     for (let k = 0; k < f.P.length; k += 3) px(x + f.P[k], y + f.P[k + 1], f.P[k + 2]);
   };
-export const nuevaLCD = () => (FXV === 3 ? new Pan() : new Uint8Array(W * H)),
-  LCD = nuevaLCD();
+export const // En la 2.0 es un Uint8Array común, sin .hi, que solo usa color.ts
+  nuevaLCD = (): Pan => (FXV === 3 ? new Pan() : (new Uint8Array(W * H) as Pan)),
+  LCD: Pan = nuevaLCD();
 export let enImagen = (buf, f) => {
   const s = LCD.slice();
   LCD.set(buf);
@@ -23,7 +24,7 @@ export let enImagen = (buf, f) => {
   }
 };
 // ---------- tipografía 5×7 (columnas, bit 0 arriba) ----------
-export const F57 = {};
+export const F57: any = {};
 (
   '00 00 00 00 00|00 00 5F 00 00|00 07 00 07 00|14 7F 14 7F 14|24 2A 7F 2A 12|23 13 08 64 62|36 49 56 20 50|00 08 07 03 00|00 1C 22 41 00|00 41 22 1C 00|2A 1C 7F 1C 2A|08 08 3E 08 08|00 80 70 30 00|08 08 08 08 08|00 00 60 60 00|20 10 08 04 02|' +
   '3E 51 49 45 3E|00 42 7F 40 00|72 49 49 49 46|21 41 49 4D 33|18 14 12 7F 10|27 45 45 45 39|3C 4A 49 49 31|41 21 11 09 07|36 49 49 49 36|46 49 49 29 1E|00 00 14 00 00|00 40 34 00 00|00 08 14 22 41|14 14 14 14 14|00 41 22 14 08|02 01 59 09 06|' +
@@ -214,7 +215,21 @@ export let cruz7 = (i, j) => {
   rect(i - 2, j, 5, 1, 0);
 };
 // Tabla con corchetes: columnas de 24 puntos cada 28, cuatro renglones. cab(c) y val(f, c) dan los textos; nom(f), el rótulo del renglón
-export function tablaC({ nf, nc, f, c, cab, val, nom, y0 = 0, x0 = 13, cols = 4, an = 24, dx = 0, hx = 0 }) {
+export function tablaC({
+  nf,
+  nc,
+  f,
+  c,
+  cab,
+  val,
+  nom = undefined,
+  y0 = 0,
+  x0 = 13,
+  cols = 4,
+  an = 24,
+  dx = 0,
+  hx = 0,
+}) {
   const m = Math.min(cols, nc),
     c0 = Math.max(0, Math.min(c - m + 1, nc - m)),
     r0 = Math.max(0, Math.min(f - 3, nf - 4)),

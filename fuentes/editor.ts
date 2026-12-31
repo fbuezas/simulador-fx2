@@ -16,6 +16,9 @@ const visto = (t, a = '', b = '') =>
         ? 'ⅈ'
         : t;
 export class Ed {
+  c: any;
+  t: any;
+  pisar: any;
   constructor(s = '') {
     this.set(s);
     this.pisar = false;
@@ -76,7 +79,7 @@ export class Ed {
       mejor = Infinity;
     for (let i = 0; ; i++) {
       const c = x >= n,
-        d = Math.abs(y + c - f) * 1000 + Math.abs((c ? 0 : x) - q);
+        d = Math.abs(y + +c - f) * 1000 + Math.abs((c ? 0 : x) - q);
       if (d < mejor) {
         mejor = d;
         m = i;

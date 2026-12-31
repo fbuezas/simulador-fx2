@@ -26,7 +26,7 @@ import { MENU } from './menu';
 const MEM_MAX = 147456,
   MEM_ALM = 786432,
   MEM_CLAVE = 'fx' + FXV + '-almacen';
-export let memAlm = { prog: {}, back: null };
+export let memAlm: { prog: Record<string, string>; back: any } = { prog: {}, back: null };
 try {
   const a = JSON.parse(localStorage.getItem(MEM_CLAVE) || '{}');
   memAlm = { prog: a.prog || {}, back: a.back || null };
@@ -48,7 +48,7 @@ const memBase = () => {
 };
 
 // Tipos de datos con los rótulos y el orden del manual: [rótulo, claves de D, nombre si se borra por número, tope]
-const MEM_T = [
+const MEM_T: any[][] = [
   ['Program', ['prog']],
   ['Matrix', ['matrices']],
   ['Statistics', ['stat']],
@@ -85,7 +85,8 @@ const memVal = v =>
         : v === true || v === false
           ? 1
           : 0;
-export const memProgs = o => Object.values(o).reduce((s, p) => s + FICHA.enMemoria(p), 0),
+export const memProgs = (o: Record<string, string>): number =>
+    Object.values(o).reduce((s, p) => s + FICHA.enMemoria(p), 0),
   memFn = Y => Y.filter(y => y.s || y.s2).reduce((s, y) => s + memVal(y), 0);
 const memPeso = (k, v) =>
   k === 'prog'
@@ -93,9 +94,9 @@ const memPeso = (k, v) =>
     : k === 'Y'
       ? memFn(v)
       : k === 'pict'
-        ? Object.values(v).reduce((s, h) => s + (h.length >> 1), 0)
+        ? Object.values<any>(v).reduce((s, h) => s + (h.length >> 1), 0)
         : k === 'gmem'
-          ? Object.values(v).reduce((s, g) => {
+          ? Object.values<any>(v).reduce((s, g) => {
               const m = JSON.parse(g);
               return s + memFn(m.Y) + memVal(m.vw) + memVal(m.vt);
             }, 0)
@@ -140,7 +141,7 @@ export function memVivo(K) {
     ['recur', RECUR],
     ['conics', CONICS],
     ['difeq', DIFEQ],
-  ].forEach(([k, m]) => {
+  ].forEach(([k, m]: any[]) => {
     if (h(k) && m.limpiar) m.limpiar();
   });
 }
@@ -165,7 +166,7 @@ export function memRestaura(s) {
 
 // Confirmación: sólo EXE es Yes; cualquier otra tecla vuelve sin tocar nada. No tiene `vuelve` a propósito: así SET UP y QUIT pasan por
 // setup() y salir(), que son No, y el nombre anula V-Window: si quedara abierta debajo, el EXE que cierra ese formulario podría repetirse acá.
-export function memPregunta(L, si, sino) {
+export function memPregunta(L, si, sino?: any) {
   const p = modo,
     no = () => {
       ponModo(p);

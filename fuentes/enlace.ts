@@ -333,7 +333,7 @@ async function enlPuerto(bps = 38400, S = null) {
           ' ' +
           q +
           ' ' +
-          Array.from(b, x => x.toString(16).padStart(2, '0')).join(' '),
+          Array.from(b, (x: number) => x.toString(16).padStart(2, '0')).join(' '),
       );
   };
   enlTraza = [];
@@ -353,7 +353,7 @@ async function enlPuerto(bps = 38400, S = null) {
   return {
     async lee(ms) {
       if (!Q.length && !roto)
-        await new Promise(ok => {
+        await new Promise<void>(ok => {
           const t = setTimeout(ok, ms);
           avisa = () => {
             clearTimeout(t);
@@ -396,7 +396,7 @@ const enlPasa = {
     if (c === 'AC' || c === 'EXIT') this.corta = true;
   },
 };
-function enlCable(tit, f, bps) {
+function enlCable(tit, f, bps?: any) {
   if (enlSin()) return;
   conToque(async () => {
     let p;

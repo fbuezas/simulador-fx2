@@ -1,4 +1,5 @@
 // Modo STAT: editor de listas, gráficos estadísticos, 1 y 2 variables, regresiones, tests, intervalos y distribuciones.
+import type { Modo } from './tipos';
 import {
   F35,
   F57,
@@ -93,7 +94,7 @@ export const stD = () => {
   return s;
 };
 const stLista = k => D.listas[k] || (D.listas[k] = []),
-  stNo = m => {
+  stNo = (m?: any) => {
     throw CAS.MA(m);
   };
 // Valor recortado a n caracteres sin redondear, como en las pantallas de resultados
@@ -354,7 +355,7 @@ function stSeno(X, Y, F) {
           ? y.c - (yc * yc) / cc
           : y.c;
   };
-  let m = { e: Infinity };
+  let m: any = { e: Infinity };
   const w1 = (Math.PI * (n - 1)) / 2,
     p = 0.1,
     V = [];
@@ -469,7 +470,7 @@ function stMedMed({ X, Y, F }) {
   const P = X.map((x, i) => [x, Y[i], F[i]]).sort((a, b) => a[0] - b[0]),
     n = F.reduce((a, b) => a + b, 0),
     k = Math.floor(n / 3),
-    t = [k + (n % 3 === 2), k + (n % 3 === 1), k + (n % 3 === 2)];
+    t = [k + +(n % 3 === 2), k + +(n % 3 === 1), k + +(n % 3 === 2)];
   if (n < 3) stNo();
   const G = [[], [], []];
   let g = 0,
@@ -630,7 +631,7 @@ export const stCalc1 = d => {
 // ---------- pantallas comunes ----------
 // Resultado: líneas [rótulo, valor] o texto. teclas: {F5: ['COPY', fn]}
 export const stDer = L => L.map(l => (typeof l === 'string' ? l : ['    ' + l[0].padEnd(2), l[1]]));
-function stRes(...a) {
+function stRes(...a: Parameters<typeof stPant>) {
   ponModo(stPant(...a));
 }
 export function stPant(tit, lin, teclas = {}, vuelve = modo) {
@@ -666,7 +667,7 @@ export function stPant(tit, lin, teclas = {}, vuelve = modo) {
 }
 // Formulario con renglones elegibles. Campo: {n, v(), ops?: [páginas de [rótulo, fn]], num?: fn(valor)}
 function stForm(tit, campos, an, extra = {}) {
-  const f = {
+  const f: Modo = {
     nom: tit || 'STAT SET',
     i: 0,
     pg: 0,
@@ -787,7 +788,7 @@ const stPideL = cb =>
     cb(k);
     guardar();
   });
-const stCL = (o, k, n, cero) => ({
+const stCL = (o, k, n, cero?: any) => ({
   n,
   v: () => (o[k] ? 'List' + o[k] : cero || '1'),
   ops: [
@@ -1532,7 +1533,7 @@ export function stArma(I) {
       const g = S.g[i],
         una = stUna(g.t),
         d = stDatos(g.x, una ? 0 : g.y, g.t === 'NPP' ? 0 : g.f),
-        q = { i, g, d, una, t: g.t, k: stKR(g.t) };
+        q: any = { i, g, d, una, t: g.t, k: stKR(g.t) };
       if (q.k) {
         q.R = stReg(q.k, d);
         if (q.k === 'Sin') D.ang = 'Rad';
@@ -1675,20 +1676,20 @@ export const STGR = Object.assign(Object.create(GRAF), {
         tinte(q.i);
         const { d, u, g, t } = q,
           tit = 'StatGraph' + (q.i + 1),
-          seg = P => P.forEach((p, i) => i && linea(...P[i - 1], ...p)),
+          seg = P => P.forEach((p, i) => i && linea(P[i - 1][0], P[i - 1][1], p[0], p[1])),
           P = L => L.map(([x, y]) => [lim(pxX(x)), lim(pxY(y))]);
         let pts, ley;
         if (t === 'Scat' || t === 'xy') {
           pts = d.X.map((x, i) => [x, d.Y[i]]);
           const Z = P(pts);
           if (t === 'xy') seg(Z);
-          Z.forEach(z => stMarca(...z, g.m));
+          Z.forEach(([x, y]) => stMarca(x, y, g.m));
         } else if (t === 'NPP') {
           const z = stZnpp(d.X.length);
           pts = d.X.slice()
             .sort((a, b) => a - b)
             .map((x, i) => [x, z[i]]);
-          P(pts).forEach(z => stMarca(...z, g.m));
+          P(pts).forEach(([x, y]) => stMarca(x, y, g.m));
         } else if (t === 'Hist') {
           const y0 = lim(pxY(0));
           q.B.forEach((n, k) => {
@@ -1728,7 +1729,7 @@ export const STGR = Object.assign(Object.create(GRAF), {
             linea(v, y - h, v, y + h);
           linea(Q1, y - 6, Q3, y - 6);
           linea(Q1, y + 6, Q3, y + 6);
-          const fu = t === 'Box' ? [] : [...new Set(d.X.filter(x => x < a || x > b))].sort((p, q) => p - q);
+          const fu = t === 'Box' ? [] : [...new Set<number>(d.X.filter(x => x < a || x > b))].sort((p, q) => p - q);
           fu.forEach(x => stMarca(f(x), y, 0));
           pts = [
             ...fu.filter(x => x < a).map(x => [x, 'minX']),
@@ -2282,7 +2283,7 @@ const stSx = (p, L) => (p.data ? [] : L),
     ['Left', d - z * e],
     ['Right', d + z * e],
   ];
-const stWel = (a, b) => {
+const stWel = (a, b): { e: number; df: number; sp?: number } => {
     const u = a.sn1 ** 2 / a.n,
       v = b.sn1 ** 2 / b.n,
       C = u / (u + v);
@@ -2314,7 +2315,7 @@ const stT2 = p => {
     ],
   };
 };
-const stDisc = (p, f, mal) => {
+const stDisc = (p, f, mal?: any) => {
   const g = x => {
     if (!Number.isInteger(x) || x < 0 || (mal && mal(x))) stNo();
     return f(x);
@@ -3108,7 +3109,7 @@ function stAnova(p) {
     B = p.many === 2 ? stDatos(p.fb, 0, 0).X : null,
     N = y.length;
   if (A.length !== N || (B && B.length !== N)) stNo('Dim ERROR');
-  const U = L => [...new Set(L)].sort((a, b) => a - b),
+  const U = L => [...new Set<number>(L)].sort((a, b) => a - b),
     a = U(A),
     b = B ? U(B) : [],
     m = y.reduce((s, v) => s + v, 0) / N;
@@ -3231,7 +3232,7 @@ F35['←'] = [2, 4, 7, 4, 2];
 F35['→'] = [2, 1, 7, 1, 2];
 F35['^'] = [2, 5, 0, 0, 0];
 // Gráfico de un test, una densidad o la interacción de ANOVA
-const STDI = {
+const STDI: Modo = {
   nom: 'STAT DIST',
   buf: nuevaLCD(),
   firma: () => JSON.stringify([D.vw, D.cfg, stD().wind]),
@@ -3432,7 +3433,7 @@ RUN.calc = function (s) {
     w.nl = new Ed(s).lineas().L.length;
   }
 };
-const STNO = {
+const STNO: Modo = {
   nom: 'NORMAL',
   get vuelve() {
     return RUN;

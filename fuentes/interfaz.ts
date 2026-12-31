@@ -1,3 +1,4 @@
+import type { Menu, Modo } from './tipos';
 import { ir, orden } from './acciones';
 import { W } from './resolucion';
 import { CAS } from './cas';
@@ -18,15 +19,15 @@ export const prefijos = s =>
     a ? '(' + a + '×(1ᴇ' + PREFN[p] + '))' : '×(1ᴇ' + PREFN[p] + ')',
   );
 // ---------- menús, avisos y preguntas ----------
-export let menu = null,
-  capa = null,
-  aviso = null,
-  preg = null,
+export let menu: Menu | null = null,
+  capa: any = null,
+  aviso: any = null,
+  preg: any = null,
   shift = false,
   alpha = false,
   traba = false,
   ctrl = false,
-  modo = null;
+  modo: Modo | null = null;
 const acc = x =>
   typeof x === 'string' ? [x, () => insertar(x)] : typeof x[1] === 'string' ? [x[0], () => insertar(x[1])] : x;
 // Cuadro con título (catálogo, confirmaciones): se lee de arriba hacia abajo
@@ -111,7 +112,7 @@ function elegir(i) {
   menu = null;
   it[1]();
 }
-export function teclaMenu(c, t) {
+export function teclaMenu(c, t?: any) {
   if (t) {
     if (menu.cat && /^[A-ZΔ∫√Σθπ]$/i.test(t)) {
       const k = menu.items.findIndex(i => i[0][0].toUpperCase() === t.toUpperCase());

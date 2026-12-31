@@ -1,4 +1,5 @@
 // SET UP a pantalla completa: ▲▼ elige el renglón y F1–F6 el valor
+import type { Modo } from './tipos';
 import { W } from './resolucion';
 import { rect, txt } from './lcd';
 import { barra } from './barra';
@@ -127,7 +128,7 @@ export const F_GRAF = [
     cfg('label', 'Label', ONOFF),
   ];
 // La lista se corre sólo cuando la marca llega al borde; con más de seis valores, ▷ muestra los demás
-export const SETUP = {
+export const SETUP: Modo = {
   nom: 'SET UP',
   i: 0,
   p: 0,

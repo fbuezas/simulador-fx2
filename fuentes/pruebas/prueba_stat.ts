@@ -171,7 +171,7 @@ abrir()
       },
       ini = () => T('MENU 2'),
       tx = async s => {
-        for (const k of String(s)) (await X(`k=>0`), await b.ev(`FX.texto(${JSON.stringify(k === '-' ? '-' : k)})`));
+        for (const k of String(s)) await b.ev(`FX.texto(${JSON.stringify(k === '-' ? '-' : k)})`);
       };
     // --- funciones especiales
     await ini();

@@ -8,7 +8,7 @@ import { corto, fmt, guardar } from './datos';
 import { Ed, pintaEd } from './editor';
 import { evalNum, intento, modo, ponModo } from './interfaz';
 
-export function formulario(tit, campos, listo, extra = {}) {
+export function formulario(tit, campos, listo, extra: any = {}) {
   // campos: [nombre, valor]
   const f = {
     nom: tit,
@@ -178,7 +178,7 @@ export function tablaEd(o) {
   return ponModo(g);
 }
 // Soluciones: una columna, con la marcada en grande. R: valores; nom(i): rótulo; h: encabezado
-export function tablaSol(tit, R, nom, h, vez = []) {
+export function tablaSol(tit, R, nom, h?: any, vez = []) {
   const an = R.some(v => Array.isArray(v)) ? 56 : 24;
   ponModo({
     nom: 'SOLUCION',

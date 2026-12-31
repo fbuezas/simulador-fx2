@@ -2,9 +2,9 @@
 import { BASIC as B } from './basic';
 let bien = 0,
   mal = 0;
-function host(o = {}) {
+function host(o: any = {}) {
   const s = [],
-    h = {
+    h: any = {
       s,
       vars: {},
       ans: 0,
@@ -23,7 +23,7 @@ function host(o = {}) {
       formatoModo: (m, n) => s.push(m + n),
       formato: v => String(+v.toPrecision(10)),
     };
-  const g = {};
+  const g: any = {};
   h.puntos = 0;
   for (const k of ['cls', 'linea', 'circulo', 'texto', 'vertical', 'horizontal', 'mostrar'])
     g[k] = (...a) => s.push(k + '(' + a.map(x => (typeof x === 'number' ? +x.toPrecision(8) : x)) + ')');
@@ -35,7 +35,7 @@ function host(o = {}) {
   h.grafico = g;
   return Object.assign(h, o);
 }
-function corre(src, o = {}, ent = []) {
+function corre(src, o: any = {}, ent = []) {
   // devuelve la salida como texto, con el error al final si lo hay
   const h = host(o),
     ev = [];
@@ -72,7 +72,7 @@ const di = (ok, n, g, w) => {
     console.log('MAL', JSON.stringify(n), '\n   dio     ', g, '\n   esperado', w);
   }
 };
-const t = (src, w, o, ent) => {
+const t = (src, w, o?: any, ent?: any) => {
   let g;
   try {
     g = corre(src, o, ent).s;
@@ -81,7 +81,7 @@ const t = (src, w, o, ent) => {
   }
   di(g === w, src, g, w);
 };
-const v = (ex, w, o) => {
+const v = (ex, w, o?: any) => {
   let g;
   try {
     const c = corre(ex, o);
@@ -323,7 +323,7 @@ t('AxesOff:1→Xmin:Xmin◢', '>1|◢');
     F = { Y1: 'X²', Y2: 'Y₁+1', Y3: 'Y₃', r1: '2θ', Xt1: 'cos T' };
   const M = () => {
     const s = [],
-      h = {
+      h: any = {
         orden: (n, a) => {
           h.s.push(n + '(' + a.map(x => (x.lista ? 'L' + x.lista : x)) + ')');
           return n === 'DrawDyna' ? [250, null][Symbol.iterator]() : undefined;
@@ -339,11 +339,11 @@ t('AxesOff:1→Xmin:Xmin◢', '>1|◢');
       };
     return h;
   };
-  const T = (src, w, ent) => {
+  const T = (src, w, ent?: any) => {
     const m = M(),
       c = (() => {
         const o = { ...m };
-        const r = {};
+        const r: any = {};
         Object.assign(r, o);
         return r;
       })();
@@ -446,7 +446,7 @@ t(B.EJEMPLOS.QUAD, 'CLS|AX²+BX+C=0|?A/A|?B/B|?C/C|RAIZ DOBLE X=|>1|◢|FIN', {}
     w = a * Math.cos(8 * Math.PI * (1 - (a * a) / 16));
   di(!c.err && c.h.puntos === 127 && Math.abs(y - w) < 1e-4 * a, 'PENDULO', y + ' ' + c.err, w);
 }
-for (const [n, s] of Object.entries(B.EJEMPLOS))
+for (const [n, s] of Object.entries<string>(B.EJEMPLOS))
   for (const m of s.matchAll(/"([^"]*)"/g))
     di(m[1].length <= 21 && !/[ÁÉÍÓÚÑ]/.test(m[1]), n, m[1], 'hasta 21 caracteres sin acentos');
 // rendimiento

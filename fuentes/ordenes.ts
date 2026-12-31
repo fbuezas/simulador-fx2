@@ -75,7 +75,7 @@ const orCols = C =>
     }),
   );
 const orLista = (a, k = 1) => (a === undefined || a === 1 ? 0 : a && a.lista ? a.lista : orNum(NaN, k, k)),
-  orStat = (a, y) => {
+  orStat = (a, y?: any) => {
     if (!a[0] || !a[0].lista || (y && (!a[1] || !a[1].lista))) throw CAS.MA('Arg ERROR');
     return stDatos(a[0].lista, y ? a[1].lista : 0, orLista(a[y ? 2 : 1]));
   };
@@ -380,7 +380,7 @@ const OR_OPC = {
     ]),
   ),
 };
-for (const [n, o, k] of [
+for (const [n, o, k] of <[string, () => any, string][]>[
   ['Axes', () => D.cfg, 'axes'],
   ['Coord', () => D.cfg, 'coord'],
   ['Grid', () => D.cfg, 'grid'],

@@ -355,7 +355,7 @@ for (const [a, b, m] of M) {
 }
 // memoria de ecuaciones, asignaciones y modo ALGEBRA (sin simplificar)
 const E = { $eqn: ['4×X=8', '4×X÷4=8÷4', '6×X-15=X-7'], S: C.parse('2X+1').e, Q: C.parse('[[1,2][X,Y]]').e };
-const u = (s, w, m = 'alg') => {
+const u = (s, w, m: boolean | 'alg' = 'alg') => {
   let g;
   try {
     g = C.str(C.parse(s, m, E).e);

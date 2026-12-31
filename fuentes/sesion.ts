@@ -1,4 +1,5 @@
 // El modo actual no se copia: al guardar se deriva de modo (ver pantallaActual)
+import type { Modo } from './tipos';
 import { FXV } from './version';
 import { H, W } from './resolucion';
 import { LCD, puntosEn } from './lcd';
@@ -7,7 +8,7 @@ import { modo } from './interfaz';
 import { PRGM } from './prgm';
 
 export const CLAVE_E = 'fx' + FXV + '-pantalla',
-  MODOS = {};
+  MODOS: Record<string, Modo> = {};
 // Un editor se guarda como sus trozos y el cursor; una caja (un resultado ya armado) como sus puntos, así sirve cualquiera
 const esCaja = v => v && typeof v.d === 'function' && typeof v.w === 'number';
 function foto(b) {
@@ -41,8 +42,8 @@ const deTexto = s =>
         ? revelar(v.$caja)
         : v,
   );
-export let E = { modo: 'MENU', m: {} };
-const E_DEF = {};
+export let E: { modo: string; m: Record<string, any> } = { modo: 'MENU', m: {} };
+const E_DEF: Record<string, string> = {};
 try {
   const g = localStorage.getItem(CLAVE_E);
   if (g) E = Object.assign(E, deTexto(g));

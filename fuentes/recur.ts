@@ -1,5 +1,6 @@
 // Modo RECUR: sucesiones por término general o por recurrencia de dos y tres términos; tabla, gráficos y telaraña.
 // En las fórmulas los símbolos se escriben n, aₙ, bₙ, cₙ, aₙ₊₁…; acá se agregan sus dibujos a las dos tipografías (en la chica ᵃᵇᶜₙ son minúsculas).
+import type { Modo } from './tipos';
 import { F35, F57, LCD, cls, invierte, linea, nuevaLCD, px, rect, tablaC, tinte, txt } from './lcd';
 import { GRAF, curva, ejes, lim, pxX, pxY } from './graficos';
 import { avisar, ir } from './acciones';
@@ -312,7 +313,7 @@ export const RECUR = {
   },
 };
 
-export const RCTAB = {
+export const RCTAB: Modo = {
   nom: 'RECUR TABLE',
   r: 0,
   c: 0,

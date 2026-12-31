@@ -1,4 +1,5 @@
 // ---------- ecuaciones ----------
+import type { Modo } from './tipos';
 import { ir, stCuadro } from './acciones';
 import { CAS } from './cas';
 import { txt } from './lcd';
@@ -13,7 +14,7 @@ const eqNum = e => {
   const v = CAS.ev(e, entorno(), K());
   return Math.abs(v[1]) > 1e-13 * Math.max(1, Math.abs(v[0])) ? [Math.abs(v[0]) < 1e-14 ? 0 : v[0], v[1]] : v[0];
 };
-export const EQUA = {
+export const EQUA: Modo = {
   nom: 'EQUATION',
   draw() {
     ['Equation', '', '', 'Select Type', 'F1:Simultaneous', 'F2:Polynomial', 'F3:Solver'].forEach((s, i) =>
@@ -73,7 +74,7 @@ export const EQUA = {
                 .map(e => [e, eqNum(e)])
                 .sort(([, a], [, b]) => {
                   const [p, q] = [a, b].map(v => (Array.isArray(v) ? v : [v, 0]));
-                  return !!p[1] - !!q[1] || q[0] - p[0] || q[1] - p[1];
+                  return +!!p[1] - +!!q[1] || q[0] - p[0] || q[1] - p[1];
                 })
                 .map(v => v[0]);
             eqGuarda('Ply', [L], S);

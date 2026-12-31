@@ -2,11 +2,12 @@
 // BASIC.compilar(fuente) → programa;  BASIC.ejecutar(prog, host) → generador de eventos.
 // El programa se traduce a una lista plana de instrucciones con saltos ya resueltos (por eso Goto puede
 // entrar y salir de los bucles) y cada expresión se traduce una sola vez a una función (E) => valor.
+import type { ErrorCasio } from './tipos';
 import { CAS } from './cas';
 
 const cas = () => CAS;
-const ERR = (m, l) => {
-  const e = new Error(m);
+const ERR = (m, l?: any) => {
+  const e: ErrorCasio = new Error(m);
   e.casio = true;
   if (l !== undefined) e.linea = l;
   return e;
@@ -24,11 +25,13 @@ const MAXPROG = 10,
 
 // ---------- valores: número, complejo [re,im], Lista o Matriz ----------
 class Lista {
+  a: any;
   constructor(a) {
     this.a = a;
   }
 }
 class Matriz {
+  m: any;
   constructor(m) {
     this.m = m;
   }
@@ -160,7 +163,7 @@ OP['='].c = (a, b) => [igual(a[0], b[0]) && igual(a[1], b[1]) ? 1 : 0, 0];
 OP['≠'].c = (a, b) => [1 - OP['='].c(a, b)[0], 0];
 for (const k in OP) OP[k].k = k;
 
-function operar(o, a, b, E) {
+function operar(o, a, b, E?: any) {
   // camino general (el rápido, con dos reales, está en bin)
   if (typeof a === 'number' && typeof b === 'number') {
     const r = o.r(a, b);
@@ -179,7 +182,8 @@ function operar(o, a, b, E) {
 }
 
 // ---------- matrices ----------
-const nueva = (f, c, g = () => 0) => Array.from({ length: f }, (_, i) => Array.from({ length: c }, (_, j) => g(i, j)));
+const nueva = (f, c, g: (i: number, j: number) => any = () => 0) =>
+  Array.from({ length: f }, (_, i) => Array.from({ length: c }, (_, j) => g(i, j)));
 const cuadrada = m => {
   if (m.length !== m[0].length) throw DIM();
   return m.length;
@@ -929,6 +933,10 @@ const verMat = (E, n) => {
 
 const CIERRE = new Set(['→', '⇒', ',', '?']); // delante de esto (o de un separador) se puede omitir el paréntesis final
 class Analizador {
+  prof: any;
+  gk: any;
+  p: any;
+  T: any;
   constructor(T) {
     this.T = T;
     this.p = 0;
@@ -945,14 +953,14 @@ class Analizador {
     const t = this.T[this.p];
     return t.k === k && t.v === v;
   }
-  come(v, k) {
+  come(v, k?: any) {
     if (this.es(v, k)) {
       this.p++;
       return true;
     }
     return false;
   }
-  pide(v, k) {
+  pide(v, k?: any) {
     if (!this.come(v, k)) throw this.syn();
   }
   cierra(v) {
@@ -1971,7 +1979,7 @@ function compilar(fuente) {
       case 'Blue': {
         if (P.t.k === 'sep' || P.t.k === 'fin') return false;
         if (!BASIC.colores) return sentencia(); // colores de la CFX: la Algebra los acepta y no hacen nada; la 3.0 pinta
-        const pon = c =>
+        const pon = (c?: any) =>
           emite(EJ, {
             f: E => {
               if (E.h.color) E.h.color(c);
@@ -2672,4 +2680,4 @@ const esOrden = s => {
     return false;
   }
 };
-export const BASIC = { compilar, ejecutar, esOrden, EJEMPLOS, DATOS, PALABRAS: [...TIPO.keys()] };
+export const BASIC: any = { compilar, ejecutar, esOrden, EJEMPLOS, DATOS, PALABRAS: [...TIPO.keys()] };

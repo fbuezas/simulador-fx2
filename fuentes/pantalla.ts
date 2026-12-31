@@ -9,7 +9,7 @@ import { PRGMed, aviso, menu, modo, preg } from './interfaz';
 import { RUN } from './run';
 
 export let zonas = [];
-export const zona = (x, y, w, h, toca, ed) => zonas.push({ x, y, w, h, toca, ed });
+export const zona = (x, y, w, h, toca?: any, ed?: any) => zonas.push({ x, y, w, h, toca, ed });
 const zonaEn = (x, y) => zonas.findLast(z => x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h);
 // Zona de un editor: `corrido` son las letras que quedaron a la izquierda cuando se ve un solo renglón
 export function zonaEd(ed, x0, y0, filas, primera, corrido) {
@@ -139,7 +139,7 @@ function abrePapel(px0, py0, z) {
 // ---------- dedo y mouse ----------
 export function conectarPantalla() {
   let ap = null,
-    espera = 0;
+    espera: any = 0;
   const punto = e => {
     const r = lienzo.getBoundingClientRect(),
       b = lienzo.clientLeft;

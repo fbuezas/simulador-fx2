@@ -1,4 +1,5 @@
 // Modo GRPH·TBL: lista de funciones, ventana, gráfico y tabla.
+import type { Fn, Modo } from './tipos';
 import { LCD, chico, cls, coN, cruz7, enImagen, invierte, linea, nuevaLCD, ponG, px, rect, tablaC, txt } from './lcd';
 import { avisar } from './acciones';
 import { H, W } from './resolucion';
@@ -99,7 +100,7 @@ const enVar = (s, v) => {
 };
 const compila = s => CAS.comp(CAS.parse(expan(s), true).e, entorno(), K());
 // Cada función activa: {i, ty, f} para Y; {fx, fy} para polares y paramétricas; {c} para X=c
-export function activas() {
+export function activas(): Fn[] {
   return D.Y.map((y, i) => ({ ...y, ty: y.ty || 'Y=', i }))
     .filter(y => y.s && y.on)
     .map(y => {
@@ -232,7 +233,7 @@ const TIPOS = [
   ],
 ];
 const menuTipos = f => TIPOS.map(([r, t]) => [r, Array.isArray(t) ? t.map(([a, b]) => [a, () => f(b)]) : () => f(t)]);
-export const GRPH = {
+export const GRPH: Modo = {
   nom: 'GRPH·TBL',
   tit: 'Graph Func  ',
   i: 0,
@@ -537,7 +538,7 @@ export const GRAF = {
   limpio() {
     this.tr = this.pts = this.msg = this.mar = this.pun = null;
   },
-  abrir(plano) {
+  abrir(plano?: any) {
     this.plano = plano || null;
     this.L = plano ? [] : activas();
     if (!plano && !this.L.length) throw CAS.MA('No Function');
@@ -612,7 +613,7 @@ export const GRAF = {
         chico(a, 0, 58);
         chico(b, 64, 58);
       };
-    const pie = (x, y, y0, t, P) => {
+    const pie = (x, y, y0, t?: any, P?: any) => {
       if (co) {
         const o = y0 && 'YX'.includes(y0.ty[0]) && /^[YX][<>≤≥]$/.test(y0.ty) ? y0.ty[1] : '=';
         if (P && P.r !== undefined) abajo('R=' + coN(P.r, 11), 'θ=' + coN(P.t, 11));
@@ -937,7 +938,7 @@ export const GRAF = {
     ]);
   },
   mSketch() {
-    const recta = (y, norm) =>
+    const recta = (y, norm?: any) =>
         this.marcar(y, norm ? 'NORMAL' : 'TANGENT', x => {
           this.sobre(() => trazaRecta(y.f, x, norm));
           this.limpio();
@@ -1010,7 +1011,7 @@ export const GRAF = {
             for (let k = 0; k < 360; k++)
               px(Math.round(i + r * Math.cos((k * Math.PI) / 180)), Math.round(j + r * Math.sin((k * Math.PI) / 180)));
           };
-          this.dos(c, (...q) => {
+          this.dos(c, (...q: [any, any, any, any]) => {
             this.sobre(() => c(...q));
             this.limpio();
           });

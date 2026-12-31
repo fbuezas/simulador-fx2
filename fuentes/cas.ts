@@ -1,7 +1,8 @@
 // Motor de álgebra simbólica del simulador. Aritmética racional exacta con BigInt.
 // Nodos: n (racional), f (decimal), s (símbolo), + , * , ^ , fn, =, list
-const MA = m => {
-  const e = new Error(m || 'Ma ERROR');
+import type { ErrorCasio, Nodo } from './tipos';
+const MA = (m?: any) => {
+  const e: ErrorCasio = new Error(m || 'Ma ERROR');
   e.casio = true;
   return e;
 };
@@ -11,7 +12,7 @@ const gcd = (a, b) => {
   while (b) [a, b] = [b, a % b];
   return a;
 };
-const N = (n, d = 1n) => {
+const N = (n, d: any = 1n): Nodo => {
   n = BigInt(n);
   d = BigInt(d);
   if (d === 0n) throw MA();
@@ -22,11 +23,11 @@ const N = (n, d = 1n) => {
   const g = gcd(n, d) || 1n;
   return { t: 'n', n: n / g, d: d / g };
 };
-const F = v => {
+const F = (v): Nodo => {
   if (Number.isNaN(v)) throw MA();
   return { t: 'f', v };
 };
-const S = s => ({ t: 's', s });
+const S = (s): Nodo => ({ t: 's', s });
 const ZERO = N(0),
   ONE = N(1),
   TWO = N(2),
@@ -162,7 +163,7 @@ const cmpF = (a, b) => rank(a) - rank(b) || (str(splitPow(a)[0]) < str(splitPow(
 const cmpT = (a, b) => {
   const na = isNum(a),
     nb = isNum(b);
-  if (na || nb) return na - nb;
+  if (na || nb) return +na - +nb;
   const d = deg(b) - deg(a);
   if (d) return d;
   const ka = str(rest(a)),
@@ -198,7 +199,7 @@ const each = (f, ...xs) => {
   return rel(f(...xs.map(x => (x.t === '=' ? x.l : x))), f(...xs.map(x => (x.t === '=' ? x.r : x))), o);
 };
 const GIRO = { '>': '<', '<': '>', '≥': '≤', '≤': '≥', '≠': '≠' };
-const rel = (l, r, o) => (o && o !== '=' ? { t: '=', l, r, o } : { t: '=', l, r }); // ecuación o desigualdad
+const rel = (l, r, o?: any) => (o && o !== '=' ? { t: '=', l, r, o } : { t: '=', l, r }); // ecuación o desigualdad
 const LST = a => ({ t: 'list', a }),
   VEC = a => ({ t: 'mat', v: true, f: a.length, c: 1, a }),
   MAT = m => ({ t: 'mat', f: m.length, c: m[0].length, a: m.flat() });
@@ -228,7 +229,7 @@ function add(...xs) {
     if (xs.some(x => x.t === 'mat') && !xs.every(esC)) throw DIMe();
     return porElem(add, xs);
   }
-  let c = ZERO;
+  let c: Nodo = ZERO;
   const m = new Map();
   const push = e => {
     if (e.t === '+') return e.a.forEach(push);
@@ -293,7 +294,7 @@ function mul(...xs) {
   if (eq) return eq;
   if (xs.some(esC)) return xs.reduce((a, b) => (esC(a) || esC(b) ? mulMat(a, b) : mul(a, b)));
   if (!(++ops & 255) && Date.now() > fin) throw MA('Time ERROR');
-  let c = ONE;
+  let c: Nodo = ONE;
   const m = new Map(),
     rad = new Map();
   const push = e => {
@@ -360,7 +361,7 @@ function pow(b, e) {
   }
   if (isNum(b) && isNum(e)) {
     if (isInt(e) && isN(b)) {
-      const k = e.n < 0n ? -e.n : e.n;
+      const k: bigint = e.n < 0n ? -e.n : e.n;
       if (k * BigInt(Math.max(b.n.toString().length, b.d.toString().length)) > 6000n)
         return F(Math.pow(num(b), num(e)));
       return e.n > 0n ? N(b.n ** k, b.d ** k) : N(b.d ** k, b.n ** k);
@@ -372,8 +373,8 @@ function pow(b, e) {
         if (q % 2n) return mul(e.n % 2n ? M1 : ONE, pow(neg(b), e));
         return { t: '^', b, e };
       }
-      const k = e.n < 0n ? -e.n : e.n;
-      let n = b.n ** k,
+      const k: bigint = e.n < 0n ? -e.n : e.n;
+      let n: bigint = b.n ** k,
         d = b.d ** k;
       if (e.n < 0n) [n, d] = [d, n];
       const [o, R] = rootSplit(n * d ** (q - 1n), q),
@@ -501,7 +502,7 @@ function angTable() {
     [5, 6],
     [1, 1],
   ]) {
-    const r = N(...q),
+    const r = N(q[0], q[1]),
       a = mul(r, PI),
       s = fn('sin', a),
       c = fn('cos', a);
@@ -667,7 +668,7 @@ function replace(e, g, v) {
   const r = x => (str(x) === k ? v : rebuild(x, r));
   return r(e);
 }
-function syms(e, out = new Set()) {
+function syms(e, out = new Set<string>()) {
   if (e.t === 's' && !'πei∞@'.includes(e.s)) out.add(e.s);
   kids(e).forEach(k => syms(k, out));
   return out;
@@ -891,12 +892,12 @@ function ev(e, env = {}, K = 1) {
   }
   throw MA('Syn ERROR');
 }
-const evr = (e, env, K) => {
+const evr = (e, env, K?: any) => {
   const v = ev(e, env, K);
   if (Math.abs(v[1]) > 1e-9 * (1 + Math.abs(v[0])) || Number.isNaN(v[0])) return NaN;
   return v[0];
 };
-const tryN = (e, env, K) => {
+const tryN = (e, env?: any, K?: any) => {
   try {
     return evr(e, env, K);
   } catch (x) {
@@ -1149,7 +1150,7 @@ const GCD = (a, b) => {
 };
 
 // ---------- fracciones: numerador/denominador ----------
-function nd(e) {
+function nd(e): [Nodo, Nodo] {
   switch (e.t) {
     case 'n':
       return [N(e.n), N(e.d)];
@@ -1334,8 +1335,8 @@ function factorInt(c) {
     for (const a of D[0])
       for (const b0 of D[1])
         for (const d0 of D[2])
-          for (const b of [b0, -b0])
-            for (const d of [d0, -d0]) {
+          for (const b of [b0, -b0] as bigint[])
+            for (const d of [d0, -d0] as bigint[]) {
               const s = b + d - 2n * a;
               if (s % 2n || (b - d) % 2n) continue;
               const q = s / 2n;
@@ -1369,7 +1370,7 @@ function flist(p) {
   p = expand(p);
   const c = numContent(p),
     m = new Map();
-  let c2 = ONE;
+  let c2: Nodo = ONE;
   const put = (f, k) => {
     const s = str(f),
       o = m.get(s);
@@ -1500,7 +1501,7 @@ function rFactor(e) {
     }),
   );
 }
-const quadr = ([c, b, a]) => {
+const quadr = ([c, b, a]: Nodo[]) => {
   const D = simplify(expand(sub(mul(b, b), mul(N(4), a, c))));
   let s = sqrtSafe(D);
   return [neg(s), s].map(q => simplify(div(add(neg(b), q), mul(TWO, a))));
@@ -1908,8 +1909,10 @@ function integ(e, x, dp = 0) {
 function replPow(e, g, v) {
   if (g.t !== '^' || !isInt(g.e)) return replace(e, g, v);
   const k = str(g.b);
-  const r = y =>
-    y.t === '^' && str(y.b) === k && isInt(y.e) && y.e.n % g.e.n === 0n ? pow(v, N(y.e.n / g.e.n)) : rebuild(y, r);
+  const r = (y: Nodo) =>
+    y.t === '^' && str(y.b) === k && isInt(y.e) && (y.e.n as bigint) % g.e.n === 0n
+      ? pow(v, N(y.e.n / g.e.n))
+      : rebuild(y, r);
   return r(e);
 }
 function checkInt(r, e, x) {
@@ -2093,7 +2096,7 @@ function nlim(f) {
   if (Math.abs(a - b) < 1e-4 * (1 + Math.abs(a))) return a;
   return NaN;
 }
-function limit(e, x, a, dir) {
+function limit(e, x, a, dir?: any) {
   const inf = str(a) === '∞' ? 1 : str(a) === '-∞' ? -1 : 0,
     d = dir ? (typeof dir === 'number' ? dir : Math.sign(num(dir))) : 0;
   if (!inf && !has(e, 'Abs') && !has(e, 'Int')) {
@@ -2209,9 +2212,9 @@ function numRoots(c) {
     const y = [Math.abs(z[0]) < tol * s ? 0 : z[0], Math.abs(z[1]) < tol * s ? 0 : z[1]];
     return y;
   });
-  return r.sort((p, q) => (p[1] !== 0) - (q[1] !== 0) || p[0] - q[0] || q[1] - p[1]);
+  return r.sort((p, q) => +(p[1] !== 0) - +(q[1] !== 0) || p[0] - q[0] || q[1] - p[1]);
 }
-const uniq = L => [...new Map(L.map(e => [str(e), e])).values()];
+const uniq = (L): Nodo[] => [...new Map<string, Nodo>(L.map(e => [str(e), e])).values()];
 function rootsPoly(P) {
   // ceros de un factor irreducible
   const n = P.length - 1;
@@ -2261,7 +2264,7 @@ function solve1(f, x, dp = 0) {
         ks = bs.map(c => {
           let k = 0,
             v = c.n;
-          while (v % m.n === 0n) {
+          while ((v as bigint) % m.n === 0n) {
             v /= m.n;
             k++;
           }
@@ -2336,7 +2339,7 @@ function solve1(f, x, dp = 0) {
     if (any) return uniq(o);
   }
   // potencia con x en base conocida o ln: aislar núcleos
-  const ker = uniq(
+  const ker: Nodo[] = uniq(
     [...subexprs(n, x).values()].filter(g => g.t === 'fn' || (g.t === '^' && !(isInt(g.e) && g.e.n > 0n))),
   ).sort((a, b) => str(b).length - str(a).length);
   const inv = (g, v) => {
@@ -2457,7 +2460,7 @@ function solveEq(eq, x) {
         }
       })(),
     ])
-    .sort((a, b) => (Math.abs(a[1][1]) > 1e-9) - (Math.abs(b[1][1]) > 1e-9) || a[1][0] - b[1][0])
+    .sort((a, b) => +(Math.abs(a[1][1]) > 1e-9) - +(Math.abs(b[1][1]) > 1e-9) || a[1][0] - b[1][0])
     .map(p => ({ t: '=', l: x, r: p[0] }));
   return o.length === 1 ? o[0] : { t: 'list', a: o };
 }
@@ -3045,7 +3048,7 @@ const need =
     if (a.length < n) throw MA('Arg ERROR');
     return f(...a);
   };
-const CMD = {
+const CMD: any = {
   simplify: need(1, simplify),
   expand: need(1, e => {
     const y = expand(e);
@@ -3255,7 +3258,7 @@ const CMD = {
         const q = (L[i][c] = simplify(div(U[i][c], U[c][c])));
         U[i] = U[i].map((x, j) => simplify(sub(x, mul(q, U[c][j]))));
       }
-    const u = MAT(U);
+    const u: Nodo = MAT(U);
     u.asig = { [a.s]: MAT(L), [b.s]: MAT(U) };
     return u;
   }),
@@ -3267,7 +3270,7 @@ const CMD = {
     n = nat(n, 99);
     return MAT(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? ONE : ZERO))));
   }),
-  SubMat: need(1, (m, a = ONE, b = ONE, c, d) => {
+  SubMat: need(1, (m, a: any = ONE, b: any = ONE, c, d) => {
     const M = filas(mat(m));
     a = nat(a);
     b = nat(b);
@@ -3588,7 +3591,7 @@ const CMDR = {
         y = rest(b[0]),
         nx = isNum(a[0]),
         ny = isNum(b[0]);
-      if (nx || ny) return nx && ny ? num(a[0]) - num(b[0]) : nx - ny;
+      if (nx || ny) return nx && ny ? num(a[0]) - num(b[0]) : +nx - +ny;
       return str(x) === str(y) ? num(coefOf(a[0])) - num(coefOf(b[0])) : cmpT(x, y);
     });
     return { t: '+', a: T.map(t => t[1]) };
@@ -3622,7 +3625,7 @@ const CMDR = {
   }),
 };
 let AMB = {}; // variables del CAS para replace(
-const setIdx = (M, idx, v) => {
+const setIdx = (M, idx, v?: any) => {
   if (!M || !esC(M)) throw MA('Arg ERROR');
   const k = idx.map(x => nat(x));
   let p;
@@ -3640,7 +3643,8 @@ const setIdx = (M, idx, v) => {
   return o;
 };
 // Devuelve {e, to}: expresión y variable de destino de la flecha →
-function parse(src, raw = false, env = {}) {
+// raw: true para RUN, 'alg' para ALGEBRA
+function parse(src: string, raw: boolean | 'alg' = false, env: Record<string, any> = {}) {
   fin = Date.now() + 10000;
   const alg = raw === 'alg',
     T = lex(src),
@@ -3703,7 +3707,7 @@ function parse(src, raw = false, env = {}) {
     }
   };
   const unary = () => (eat('-') ? O.mul(m1, unary()) : eat('+') ? unary() : impl());
-  const impl = nofn => {
+  const impl = (nofn?: any) => {
     let l = frac();
     while (prim0() && !(nofn && (T[p].k === 'fn' || pk('(')))) l = O.mul(l, frac());
     return l;

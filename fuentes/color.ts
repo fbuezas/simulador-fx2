@@ -19,7 +19,8 @@ import {
   rect,
   txt,
 } from './lcd';
-import { ROT, barra, cambiaBarra } from './barra';
+import { barra, cambiaBarra } from './barra';
+import { ROT } from './rotulos';
 import { cambiaCajas, pr, raiz } from './cajas';
 import {
   cambiaGraficos,
@@ -276,7 +277,7 @@ const LETRAS = new Map(),
     return g;
   };
 // Letra de contorno: se pinta una vez y queda en puntos finos; m es el margen para lo que sobresale del casillero
-const contorno = (d, w, h, t) => {
+const contorno = (d, w, h, t?: any) => {
   const l = document.createElement('canvas');
   l.width = w += 16;
   l.height = h += 16;

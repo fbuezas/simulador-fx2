@@ -1,4 +1,5 @@
 // Modo DYNA (gráfico dinámico): una función de la lista de GRPH y un coeficiente que recorre un rango.
+import type { Modo } from './tipos';
 import { GRPH, activas, dibujaFn, ejes, nT, sombra } from './graficos';
 import { avisar, ir, redibujar } from './acciones';
 import { W } from './resolucion';
@@ -84,7 +85,7 @@ export const dyRotulo = (y, x) => {
   txt(s, 7, 56);
 };
 
-export const DYNA = {
+export const DYNA: Modo = {
   __proto__: GRPH,
   nom: 'DYNA',
   tit: 'Dynamic Func',
@@ -249,7 +250,7 @@ export const DYNA = {
   },
 };
 // Funciones incorporadas: SEL la copia a la lista y la deja como única elegida
-const DYBIN = {
+const DYBIN: Modo = {
   nom: 'DYNA B-IN',
   i: 0,
   draw() {
@@ -358,7 +359,7 @@ const dyForm = {
     return false;
   },
 };
-const DYVAR = {
+const DYVAR: Modo = {
   __proto__: dyForm,
   nom: 'DYNA VAR',
   i: 0,
@@ -423,7 +424,7 @@ const DYVAR = {
     if (this.fija()) intento(() => this.lanza());
   },
 };
-const DYRAN = {
+const DYRAN: Modo = {
   __proto__: dyForm,
   nom: 'DYNA RANG',
   i: 0,
@@ -447,7 +448,7 @@ const DYRAN = {
   GT() {},
 };
 // Velocidad: se llega con SPEED o con AC desde la animación (ahí también guarda en la memoria)
-const DYVEL = {
+const DYVEL: Modo = {
   nom: 'DYNA SPEED',
   draw() {
     const S = dySt(),

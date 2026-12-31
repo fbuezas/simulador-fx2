@@ -45,12 +45,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: python3 fuentes/construir.py --sitio
-      - run: node fuentes/probar_cas.js
-      - run: node fuentes/probar_basic.js
-      - run: node fuentes/probar_link.js
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: package.json }
+      - run: bun install --frozen-lockfile
+      - run: bun run revisar
+      - run: bun run build --sitio
+      - run: bun run probar
+      - run: bun run probar:pantalla
       - uses: actions/upload-artifact@v4
         with: { name: web, path: casio-fx2.html }
 
@@ -100,17 +101,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: web, path: fuentes/escritorio/web }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: fuentes/escritorio/package-lock.json }
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: package.json }
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev xvfb socat
       - if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: |
           mv web/casio-fx2.html web/index.html
-          npm ci
-          npx tauri icon ../icono.png
-          npx tauri build ${{ matrix.args }} --config "{\"version\":\"$V\"}"
+          bun install --frozen-lockfile
+          bun run tauri icon ../icono.png
+          bun run tauri build ${{ matrix.args }} --config "{\"version\":\"$V\"}"
       - name: Nombres con la versión
         run: |
           mkdir salida

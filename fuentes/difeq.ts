@@ -111,9 +111,9 @@ const deSt = () => {
   if (!(d.gm >= 1 && d.gm <= 20)) d.gm = 20;
   return d;
 };
-function deNueva(t, n, F, I, out) {
+function deNueva(t, n, F?: any, I?: any, out?: any) {
   const d = deSt(),
-    q = { t, n };
+    q: any = { t, n };
   if (deLleno(d.act)) d.ult = d.act;
   q.F = F || deF(q).map(() => '');
   q.I = I || Array(n + 1).fill('');
@@ -492,7 +492,7 @@ export const DIFEQ = {
             ],
           ],
         ].map(L =>
-          L.map(([r, f]) => [
+          L.map(([r, f]: any[]) => [
             r,
             () => {
               ponCapa(null);
@@ -939,7 +939,7 @@ const DEGRAF = {
   // Las listas salen de los pasos múltiplos de Step; si alguna curva se cortó, van sólo los x que tienen todas las que se guardan
   listas() {
     const { q, p, C } = this,
-      A = Object.entries(q.out.L)
+      A: any[][] = Object.entries(q.out.L)
         .map(([k, n]) => [...k.split(',').map(Number), n])
         .filter(([r, c]) => r <= q.n && c < C.length);
     if (!A.length) return;

@@ -2,6 +2,7 @@
 // Códigos con los que la calculadora guarda y transmite cada comando de un programa: código hexadecimal, texto del simulador y,
 // si es distinto de \texto, sus nombres en los archivos .cat. Los códigos 20–7E son ASCII. ↵ es el fin de renglón.
 // Los números salen de la documentación de Cahute (https://cahuteproject.org), tabla de las calculadoras anteriores a la fx-9860G.
+import type { ErrorCasio } from './tipos';
 const FICHAS =
   `1|f|\\femto|\\fempto¦2|p|\\pico¦3|n|\\nano¦4|μ|\\micro¦5|m|\\milli¦6|k|\\kilo¦7|M|\\Mega¦8|G|\\Giga¦9|T|\\Tera¦a|P|\\Peta¦b|E|\\Exa¦c|◢|\\Disp¦d|↵|
 ¦e|→|\\->¦f|ᴇ|\\EE¦10|≤|\\<=¦11|≠|\\<>¦
@@ -47,7 +48,7 @@ f7d7|ΣdispOff|\\SumDispOff¦f7d8|G SelOff ¦f7d9|T SelOff ¦f7da|D SelOff ¦f7d
     });
 
 const ERR = m => {
-  const e = new Error(m);
+  const e: ErrorCasio = new Error(m);
   e.casio = true;
   return e;
 };

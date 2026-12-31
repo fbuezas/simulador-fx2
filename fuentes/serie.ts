@@ -3,11 +3,12 @@
 // Abajo está el otro protocolo, el de Send( y Receive( de los programas: 9600 bps.
 // Hecho con la documentación de Cahute (https://cahuteproject.org). Lo que no está documentado se aprende de la calculadora: al recibir
 // un programa se guarda una muestra de sus encabezados (op.muestra) y enviar() arma los suyos iguales.
+import type { ErrorCasio } from './tipos';
 import { FICHA } from './fichas';
 
 const FI = FICHA;
 const ERR = m => {
-  const e = new Error(m);
+  const e: ErrorCasio = new Error(m);
   e.casio = true;
   return e;
 };
@@ -88,7 +89,7 @@ const espera = async (p, op, x) => {
 };
 
 // Espera a que la calculadora transmita → [[nombre, programa], …]. op: corta(), avisa(nombre), aprende(muestra), falla(nombre, error)
-async function recibir(p, op = {}) {
+async function recibir(p, op: any = {}) {
   const P = [];
   let modelo = null,
     hubo = false;
@@ -151,7 +152,7 @@ async function recibir(p, op = {}) {
   }
 }
 // Transmite; la calculadora tiene que estar esperando. op: además, muestra y pisar(nombre) → true para reemplazar uno que ya existe
-async function enviar(p, P, op = {}) {
+async function enviar(p, P, op: any = {}) {
   const M = op.muestra || {},
     D = P.map(([n, s]) => [n, [...(M.cabeza || Array(10).fill(0)), ...FI.aBytes(s), ...(M.fin || [255])]]);
   if (D.some(([, d]) => d.length > 0xffff)) throw ERR('Memory ERROR');
@@ -230,8 +231,8 @@ const cab50 = (t, d) => relleno([...letras(t), ...d], 48),
   };
 // Número ↔ 10 bytes: 15 cifras en BCD (la primera sola), un byte de signos y el exponente; los negativos van como 100 - e
 function aNumero(v, im = 0) {
-  let [m, e] = Math.abs(v).toExponential(14).split('e');
-  e = +e;
+  const [m, x0] = Math.abs(v).toExponential(14).split('e'),
+    e = +x0;
   if (e > 99) throw ERR('Ma ERROR');
   const cero = !v || e < -99,
     c = cero ? '0'.repeat(16) : '0' + m.replace('.', ''),
@@ -284,11 +285,11 @@ async function saluda(p, op) {
   await p.escribe([PIDE]);
   if ((await byte(p, op, 1000)) !== HAY) throw ERR('Com ERROR');
 }
-async function mandaVar(p, n, v, op = {}) {
+async function mandaVar(p, n, v, op: any = {}) {
   await saluda(p, op);
   await mandaValor(p, op, n, v);
 }
-async function pideVar(p, n, op = {}) {
+async function pideVar(p, n, op: any = {}) {
   await saluda(p, op);
   await p.escribe(paquete(CAB.REQ(n)));
   if ((await byte(p, op, Infinity)) !== ACK) throw ERR('Com ERROR');

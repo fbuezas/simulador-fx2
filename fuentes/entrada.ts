@@ -204,7 +204,7 @@ export const quit = () => {
   if (modo === GRPH) GRPH.ed = null;
   if (modo.salir) modo.salir();
 };
-export function orden(c, id) {
+export function orden(c, id?: any) {
   if (aviso) {
     ponAviso(null);
     return;
@@ -317,7 +317,7 @@ export function tecla(id) {
 }
 // La cuenta ocupa todo el hilo: hay que mostrar el cuadradito antes de empezarla. Lo que se teclee mientras tanto espera su turno
 const CUENTAN = new Set(['CAS', 'ALGEBRA', 'TUTOR', 'RUN·MAT']);
-export function turno(f, exe) {
+export function turno(f, exe?: any) {
   if (cola) {
     cola.push([f, exe]);
     return;
@@ -336,7 +336,7 @@ export function turno(f, exe) {
     try {
       f();
     } finally {
-      q.forEach(x => turno(...x));
+      q.forEach(([f, exe]) => turno(f, exe));
     }
   };
   requestAnimationFrame(() => setTimeout(sigue));

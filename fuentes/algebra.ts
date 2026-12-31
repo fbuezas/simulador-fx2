@@ -1,4 +1,5 @@
 // Modos CAS, ALGEBRA y TUTOR.
+import type { Modo } from './tipos';
 import { avisar, ir } from './acciones';
 import { W } from './resolucion';
 import { CAS } from './cas';
@@ -252,7 +253,7 @@ const memoG = s =>
 // Arma el resultado: cada ecuación o desigualdad lleva su número de fórmula, recuadrado a la derecha
 const esEc = e => e.t === '=' || e.t === 'chain';
 const ecsDe = e => (esEc(e) ? [e] : e.t === 'list' && e.a.length && e.a.every(esEc) ? e.a : []);
-function cuadro(e, nums, real) {
+function cuadro(e, nums, real?: any) {
   ponVReal(!!real);
   try {
     return cuadro0(e, nums);
@@ -286,7 +287,7 @@ function cuadro0(e, nums) {
   };
 }
 // Pasa un resultado a funciones del modo gráfico: [{ s, ty }]
-function aGrafico(e, vuelta) {
+function aGrafico(e, vuelta?: any) {
   const X = CAS.S('X'),
     Y = CAS.S('Y'),
     es = (q, v) => CAS.str(q) === v,
@@ -334,6 +335,18 @@ function aGrafico(e, vuelta) {
     : no(); // los dos lados: se cortan en la solución
 }
 export class Algebra {
+  foco: any;
+  sy: any;
+  sx: any;
+  nav: any;
+  hecho: any;
+  res: any;
+  ed: any;
+  pg: any;
+  hist: any;
+  crudo: any;
+  clave: any;
+  nom: any;
   constructor(nom, clave, crudo) {
     this.nom = nom;
     this.clave = clave;
@@ -747,6 +760,9 @@ const FORMAS = [
 const coefs = t => [...t.replace(/Abs/g, '')].filter(c => /[a-l]/.test(c)).sort();
 const vista = t => t.replace('Abs(aX+b)', '|aX+b|').replace(/[a-l]/g, c => c.toUpperCase());
 class Manual extends Algebra {
+  ed: any;
+  res: any;
+  foco: any;
   // modo manual del TUTOR: como ALGEBRA, con JUDG
   get barras() {
     return [['TRNS', 'EQUA', '!SW', '!eqn', 'JUDG', '!AUTO']];
@@ -779,7 +795,7 @@ class Manual extends Algebra {
 }
 export const MANU = new Manual('TUTOR', 'tut', true);
 const SIGNOS = ['>', '<', '≥', '≤'];
-export const TUTOR = {
+export const TUTOR: Modo = {
   nom: 'TUTOR',
   v: 'tipo',
   t: 0,
@@ -1015,7 +1031,7 @@ export const TUTOR = {
     MANU.ed.set(this.ecs.length > 1 ? 'rclAllEqn' : 'rclEqn(1)');
     MANU.calc(MANU.ed.s);
   },
-  auto(met) {
+  auto(met?: any) {
     if (this.t === 3 && !met) {
       ponModo(this);
       this.v = 'met';

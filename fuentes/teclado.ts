@@ -116,11 +116,11 @@ Object.keys(DEFS).forEach(function (id) {
 });
 
 var raiz = null; // carcasa montada
-var botones = {}; // id → botón
-var avisos = {}; // {onKey, onText}
+var botones: any = {}; // id → botón
+var avisos: any = {}; // {onKey, onText}
 var modificadores = { shift: false, alpha: false, ctrl: false };
 
-function crear(etiqueta, clase, texto) {
+function crear(etiqueta, clase?: any, texto?: any) {
   var e = document.createElement(etiqueta);
   if (clase) e.className = clase;
   if (texto != null) e.textContent = texto;
@@ -182,8 +182,8 @@ function crearBoton(id) {
 }
 
 /* Cursores y DEL se repiten mientras se mantienen apretados */
-var espera = 0,
-  repite = 0;
+var espera: any = 0,
+  repite: any = 0;
 function pararRepeticion() {
   clearTimeout(espera);
   clearInterval(repite);
@@ -202,7 +202,7 @@ function conectar(b, id) {
   b.addEventListener('pointerdown', function (e) {
     if (e.button !== 0) return;
     conPuntero = true;
-    var act = document.activeElement;
+    var act = document.activeElement as HTMLElement;
     if (act && act !== document.body && raiz.contains(act)) act.blur();
     b.classList.add('fx-apretada');
     if (e.pointerType === 'touch' && navigator.vibrate) navigator.vibrate(8);

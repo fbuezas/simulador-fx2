@@ -1,4 +1,5 @@
 // Aplicación de escritorio (Tauri): escritorio(comando, datos) llama a main.rs. En el navegador y en Android es undefined
+import type { Datos } from './tipos';
 import { FXV } from './version';
 import { BASIC } from './basic';
 import { CAS } from './cas';
@@ -14,7 +15,7 @@ if (FXV === 3)
         localStorage.setItem('fx3-' + n, localStorage.getItem('fx2-' + n));
   } catch (e) {}
 const CLAVE = 'fx' + FXV + '-simulador';
-export const DEF = () => ({
+export const DEF = (): Datos => ({
   vars: {},
   ans: 0,
   cas: {},
@@ -68,7 +69,7 @@ export const entorno = () => {
   return Object.assign(e, D.vars, { Ans: D.ans });
 };
 export const casEnv = () => {
-  const e = {};
+  const e: any = {};
   for (const k in D.cas)
     try {
       e[k] = CAS.parse(D.cas[k]).e;
@@ -81,7 +82,7 @@ export const casEnv = () => {
 };
 export const enEng = () => /Eng|\/E/.test(D.disp),
   conEng = s => s + (enEng() ? '/E' : ''); // Norm2/E: notación de ingeniería sobre Norm2
-export function fmt(v) {
+export function fmt(v): string {
   if (Array.isArray(v) && v[1] && D.cfg.cplx === 'r·e^θi')
     return fmt(Math.hypot(...v)) + 'e^(' + fmt(Math.atan2(v[1], v[0]) / K()) + 'i)';
   if (Array.isArray(v)) {
@@ -100,7 +101,7 @@ export function fmt(v) {
       );
     },
     a = Math.abs(v),
-    [, m, n] = /^(\D+)(\d*)$/.exec(D.disp.split('/')[0]);
+    [, m, n]: any[] = /^(\D+)(\d*)$/.exec(D.disp.split('/')[0]);
   if (enEng() && a) {
     const k = Math.floor(Math.log10(a) / 3 + 1e-12),
       p = 'fpnµm kMGTPE'[k + 5];
@@ -116,8 +117,7 @@ export function fmt(v) {
   if (a >= 1e10) return ex(v.toExponential(9));
   if (m === 'Fix') return v.toFixed(n);
   if (a && a < (n === '1' ? 1e-2 : 1e-9)) return ex(v.toExponential(9));
-  let s = +v.toPrecision(10);
-  s = s.toFixed(Math.min(20, Math.max(0, 9 - Math.floor(Math.log10(a || 1)))));
+  const s = (+v.toPrecision(10)).toFixed(Math.min(20, Math.max(0, 9 - Math.floor(Math.log10(a || 1)))));
   return s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s;
 }
 export const corto = (v, n) => {

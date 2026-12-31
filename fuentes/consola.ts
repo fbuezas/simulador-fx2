@@ -5,6 +5,21 @@ import { Ed, pintaEd } from './editor';
 import { zona, zonas } from './pantalla';
 
 export class Consola {
+  draw: any;
+  key: any;
+  eng: any;
+  decimal: any;
+  gms: any;
+  frac: any;
+  dms: any;
+  calc: any;
+  max: any;
+  hist: any;
+  sx: any;
+  sy: any;
+  ed: any;
+  it: any;
+  nav: any;
   constructor() {
     this.nav = null;
     this.it = [];

@@ -60,8 +60,8 @@ export const L_SYBL = ["'", '"', '~', '=', '≠', '<', '>', '≤', '≥', '[', '
   L_VWIN = ['Xmin', 'Xmax', 'Xscl', 'Ymin', 'Ymax', 'Yscl'],
   L_Y = () =>
     D.Y.map((y, i) => [y, i])
-      .filter(([y]) => y.s && y.ty !== 'P' && (!y.ty || y.ty[0] === 'Y'))
-      .map(([, i]) => 'Y' + [...String(i + 1)].map(d => SUB[d]).join(''));
+      .filter(([y]: any[]) => y.s && y.ty !== 'P' && (!y.ty || y.ty[0] === 'Y'))
+      .map(([, i]: any[]) => 'Y' + [...String(i + 1)].map(d => SUB[d]).join(''));
 export const oOPTN = (mas = []) =>
   opciones([
     [
