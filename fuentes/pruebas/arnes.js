@@ -1,5 +1,8 @@
 const V=process.env.FXV||'v';const {spawn}=require('child_process'),fs=require('fs'),os=require('os');
-exports.abrir=async()=>{const perfil=fs.mkdtempSync(os.tmpdir()+'/fx-');const ch=spawn('google-chrome',['--headless=new','--disable-gpu','--user-data-dir='+perfil,'--remote-debugging-port=0','--window-size=1280,900','about:blank'],{stdio:'ignore'});
+// Al terminar, por donde sea (fin, falla, process.exit o el corte de timeout), cierra cada Chrome y borra su perfil
+const abiertos=[];process.on('exit',()=>{for(const[ch,perfil]of abiertos){ch.kill('SIGKILL');try{fs.rmSync(perfil,{recursive:true,force:true,maxRetries:20,retryDelay:100})}catch(e){console.error('no se pudo borrar',perfil,e.code)}}});
+for(const[s,n]of[['SIGHUP',1],['SIGINT',2],['SIGTERM',15]])process.on(s,()=>process.exit(128+n));
+exports.abrir=async()=>{const perfil=fs.mkdtempSync(os.tmpdir()+'/fx-');const ch=spawn('google-chrome',['--headless=new','--disable-gpu','--user-data-dir='+perfil,'--remote-debugging-port=0','--window-size=1280,900','about:blank'],{stdio:'ignore'});abiertos.push([ch,perfil]);
  const esp=ms=>new Promise(r=>setTimeout(r,ms));let p;for(let i=0;i<60;i++){await esp(200);try{p=fs.readFileSync(perfil+'/DevToolsActivePort','utf8').split('\n')[0];break}catch{}}
  const l=await (await fetch(`http://127.0.0.1:${p}/json`)).json();const ws=new WebSocket(l.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
  let n=0;const pend={},errs=[];ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id)pend[d.id](d.result||d);else if(d.method==='Runtime.exceptionThrown')errs.push((d.params.exceptionDetails.exception||{}).description||d.params.exceptionDetails.text);else if(d.method==='Runtime.consoleAPICalled'&&d.params.type==='error')errs.push(d.params.args.map(a=>a.description||a.value).join(' '))};
