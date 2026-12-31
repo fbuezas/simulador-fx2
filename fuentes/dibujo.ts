@@ -27,7 +27,7 @@ function repinta() {
 export function ponDibujo(v: boolean) {
   ponModerna(v);
   instala(v);
-  Teclado.version(v ? 3 : 2);
+  Teclado.hd(v);
 }
 export function cambiarDibujo() {
   ponDibujo(!moderna);

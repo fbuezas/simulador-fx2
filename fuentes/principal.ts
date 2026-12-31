@@ -1,6 +1,6 @@
 import './modos';
 import './retoma';
-import { moderna, version } from './version';
+import { moderna } from './version';
 import { cambiarDibujo, ponDibujo } from './dibujo';
 import { Teclado } from './teclado';
 import { LCD, encendida, lienzo, paraCopiar, ponCtx, ponLienzo } from './lcd';
@@ -18,7 +18,7 @@ import { alSalir } from './salida';
 
 ponLienzo(
   Teclado.montar(document.getElementById('calc'), {
-    onVersion: cambiarDibujo,
+    onHd: cambiarDibujo,
     onKey: id => turno(() => tecla(id), id === 'EXE'),
     onText: s =>
       turno(() => {
@@ -82,7 +82,7 @@ window.fxAtras = () => {
 };
 window.FX = {
   get v() {
-    return 'fx' + version();
+    return moderna ? 'fx3' : 'fx2';
   },
   cambiarDibujo,
   lcd: LCD,

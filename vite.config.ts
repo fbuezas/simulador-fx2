@@ -1,4 +1,4 @@
-// `bun run dev` abre la FX 2.0 con recarga al guardar; `bun run dev:3`, la FX 3.0. El armado está en construir.ts.
+// `bun run dev` abre la FX 2.0 con recarga al guardar; `bun run dev:3` arranca en HD. El armado está en construir.ts.
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
@@ -8,7 +8,7 @@ const reemplaza = (s: string, a: string, b: string) => {
   return s.replace(a, () => b);
 };
 
-/** Pone el ícono adentro de la página y, para la FX 3.0, su nombre y su entrada. */
+/** Pone el ícono adentro de la página y, para casio-fx3.html, su nombre. */
 const pagina = (v: 2 | 3): Plugin => ({
   name: 'pagina',
   transformIndexHtml: {
@@ -21,13 +21,13 @@ const pagina = (v: 2 | 3): Plugin => ({
         `<link rel="icon" type="image/png" href="data:image/png;base64,${ico}">\n<link rel="apple-touch-icon" href="data:image/png;base64,${ico}">`,
       );
       if (v === 3) {
-        html = reemplaza(html, '<title>Simulador Algebra FX 2.0', '<title>Simulador FX 3.0');
+        html = reemplaza(html, '<title>Simulador Algebra FX 2.0', '<title>Simulador Algebra FX 2.0 HD');
         html = reemplaza(
           html,
           'con álgebra simbólica, la Algebra FX 2.0. Tiene pantalla de 128 por 64 puntos',
           'con álgebra simbólica, con pantalla en color de 1024 por 512 puntos',
         );
-        html = reemplaza(html, 'content="FX 2.0"', 'content="FX 3.0"');
+        html = reemplaza(html, 'content="FX 2.0"', 'content="FX 2.0 HD"');
       }
       return html;
     },

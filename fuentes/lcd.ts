@@ -1,4 +1,4 @@
-// La FX 3.0 (color.ts) sale de estas mismas fuentes: cambia estas funciones de dibujo por las suyas
+// La pantalla HD (color.ts) sale de estas mismas fuentes: cambia estas funciones de dibujo por las suyas
 import { H, Pan, W } from './resolucion';
 
 export let tinte: (k?: number) => void = () => {},

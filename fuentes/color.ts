@@ -1,4 +1,4 @@
-// Dibujo de la FX 3.0: letras lisas, curvas finas y color. Reemplaza las funciones de dibujo de lcd.ts, cajas.ts y los modos; la geometría es la de la 2.0.
+// Dibujo de la pantalla HD: letras lisas, curvas finas y color. Reemplaza las funciones de dibujo de lcd.ts, cajas.ts y los modos; la geometría es la de la 2.0.
 import { BASIC } from './basic';
 import {
   F35,

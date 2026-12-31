@@ -1,4 +1,4 @@
-// El botón 2.0 | 3.0 cambia de pantalla sin moverse de donde está, y se ve igual que si se hubiera llegado con esa pantalla.
+// El botón HD cambia de pantalla sin moverse de donde está, y se ve igual que si se hubiera llegado con esa pantalla.
 import { abrir } from './arnes';
 
 const DATOS = `Object.assign(FX.D(),{Y:Array.from({length:20},(_,i)=>i===0?{s:'X²-2',on:true}:i===1?{s:'2÷X',on:true}:{s:'',on:true}),
@@ -29,7 +29,7 @@ const rutas: [string, string][] = [
     console.log('FALLA', t, x);
   };
   const pon = async (v: number) => {
-    if ((await ev('FX.v')) !== 'fx' + v) await ev("document.querySelector('.fx-version').click()");
+    if ((await ev('FX.v')) !== 'fx' + v) await ev("document.querySelector('.fx-hd').click()");
   };
   const puntos = () => ev("FX.tecla('NADA');Array.from(FX.lcd).join('')");
   const fina = () => ev("FX.tecla('NADA');Array.from(FX.lcd.hi).join('')");
@@ -81,7 +81,10 @@ const rutas: [string, string][] = [
   await pon(2);
   await b.recargar();
   ok('se acuerda de la clásica', (await ev('FX.v')) === 'fx2');
-  ok('el botón dice cuál está', (await ev("document.querySelector('.fx-puesta').textContent")) === '2.0');
+  const apretado = () => ev("document.querySelector('.fx-hd').getAttribute('aria-pressed')");
+  ok('en la clásica el botón está suelto', (await apretado()) === 'false');
+  await pon(3);
+  ok('en HD queda apretado', (await apretado()) === 'true');
   ok('errores de consola', !b.errs.length, b.errs.slice(0, 3));
   console.log('pruebas:', n, 'fallas:', fallas);
   await b.fin('dibujo');

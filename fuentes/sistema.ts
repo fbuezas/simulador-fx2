@@ -1,4 +1,4 @@
-import { version } from './version';
+import { moderna } from './version';
 import { ir } from './acciones';
 import { BASIC } from './basic';
 import { txt } from './lcd';
@@ -17,7 +17,7 @@ export const SYS = {
     [
       'System Manager',
       '',
-      'Simulador FX ' + version() + '.0',
+      'Simulador FX 2.0' + (moderna ? ' HD' : ''),
       'no oficial',
       'Angle   :' + D.ang,
       'Display :' + D.disp,

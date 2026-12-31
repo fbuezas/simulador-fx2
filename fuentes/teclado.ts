@@ -115,7 +115,7 @@ Object.keys(DEFS).forEach(function (id) {
   if (d[1] && !porTexto[d[1]]) porTexto[d[1]] = id;
 });
 
-var llave = null; // el botón 2.0 | 3.0
+var botonHd = null; // cambia de pantalla y queda apretado
 var raiz = null; // carcasa montada
 var botones: any = {}; // id → botón
 var avisos: any = {}; // {onKey, onText}
@@ -388,20 +388,17 @@ function montar(contenedor, op) {
   var titulo = crear('div', 'fx-titulo');
   titulo.appendChild(crear('span', 'fx-chapa', 'SIMULADOR'));
   crearAbc(titulo);
-  var nombre = crear('span', 'fx-nombre', 'ALGEBRA FX ');
-  if (op.onVersion) {
-    // La versión es el botón que cambia de pantalla
-    llave = crear('button', 'fx-version');
-    llave.type = 'button';
-    llave.setAttribute('aria-label', 'Pantalla en color (FX 3.0)');
-    llave.appendChild(crear('span', null, '2.0'));
-    llave.appendChild(crear('span', null, '3.0'));
-    llave.addEventListener('click', function () {
-      op.onVersion();
-      llave.blur(); // si no, Enter la volvería a apretar
+  var nombre = crear('span', 'fx-nombre', 'ALGEBRA FX 2.0');
+  if (op.onHd) {
+    botonHd = crear('button', 'fx-hd', 'HD');
+    botonHd.type = 'button';
+    botonHd.setAttribute('aria-label', 'Pantalla HD, en color');
+    botonHd.addEventListener('click', function () {
+      op.onHd();
+      botonHd.blur(); // si no, Enter lo volvería a apretar
     });
-    nombre.appendChild(llave);
-  } else nombre.textContent += '2.0';
+    nombre.appendChild(botonHd);
+  }
   titulo.appendChild(nombre);
   izq.appendChild(titulo);
 
@@ -430,11 +427,8 @@ function montar(contenedor, op) {
   return lcd;
 }
 
-function version(v) {
-  if (!llave) return;
-  llave.setAttribute('aria-pressed', String(v === 3));
-  llave.children[0].className = v === 2 ? 'fx-puesta' : '';
-  llave.children[1].className = v === 3 ? 'fx-puesta' : '';
+function hd(v) {
+  if (botonHd) botonHd.setAttribute('aria-pressed', String(v));
 }
 
 function estado(m) {
@@ -448,4 +442,4 @@ function estado(m) {
   botones.ALPHA.setAttribute('aria-pressed', String(modificadores.alpha));
 }
 
-export const Teclado = { montar: montar, estado: estado, version: version, TECLAS: TECLAS };
+export const Teclado = { montar: montar, estado: estado, hd: hd, TECLAS: TECLAS };

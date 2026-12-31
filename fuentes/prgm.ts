@@ -517,7 +517,7 @@ export const PRGM: Modo = {
     this.editar(n, l || 1);
   },
   // Corre a toda velocidad, sin esperas por Getkey; cada 25 ms suelta el control para dibujar y leer el teclado.
-  // Con un dibujo recién terminado lo suelta en el Getkey, así se ve entero y no a medio hacer; en la 3.0, que tarda más, lo espera hasta un cuarto de segundo
+  // Con un dibujo recién terminado lo suelta en el Getkey, así se ve entero y no a medio hacer; en HD, que tarda más, lo espera hasta un cuarto de segundo
   sig(v, falla) {
     const g = this.gen;
     if (!g) return;

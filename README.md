@@ -71,13 +71,13 @@ Conviene empezar recibiendo: la documentación del protocolo está incompleta y 
 - *F3 REM* en la pantalla Cable: la calculadora real ejecuta `Send(A)` o `Receive(A)` y el simulador guarda o contesta su variable.
 - En un programa del simulador: primero se elige el puerto con *F5 PORT*, y del otro lado tiene que haber un aparato que conteste, por ejemplo un Arduino con [esta librería](https://github.com/nsg21/Arduino-Casio-Serial-library).
 
-## Pantalla 2.0 o 3.0
+## Pantalla HD
 
-Arriba a la derecha, tocando *2.0 | 3.0*, se cambia entre la pantalla de la calculadora real y una imaginaria, en color y de 1024 × 512 puntos. Son la misma calculadora, con los mismos datos, teclas, menús y programas, y se puede cambiar en cualquier momento sin perder dónde se estaba. Al abrir queda la última elegida; la primera vez es la 2.0.
+El botón *HD*, arriba a la derecha, cambia entre la pantalla de la calculadora real y una inventada, en color y de 1024 × 512 puntos. Queda apretado mientras está en HD. Es la misma calculadora, con los mismos datos, teclas, menús y programas, y se puede cambiar en cualquier momento sin perder dónde se estaba. Al abrir queda la última elegida; la primera vez es la original.
 
-En la 3.0 cada función va de un color, las desigualdades y las integrales se rellenan, y en los programas `Orange`, `Green` y `Blue` pintan, como en la CFX-9850. Lo dibujado a mano sobre un gráfico (SKTCH) o por un programa se conserva, pero con los puntos de la pantalla en que se hizo.
+En HD cada función va de un color, las desigualdades y las integrales se rellenan, y en los programas `Orange`, `Green` y `Blue` pintan, como en la CFX-9850. Lo dibujado a mano sobre un gráfico (SKTCH) o por un programa se conserva, pero con los puntos de la pantalla en que se hizo.
 
-`casio-fx3.html` es lo mismo, pero arranca en la 3.0 y guarda sus datos aparte; la primera vez copia los de la 2.0.
+`casio-fx3.html` es lo mismo, pero arranca en HD y guarda sus datos aparte; la primera vez copia los de la otra.
 
 ## Armar
 
@@ -92,7 +92,7 @@ Junta las fuentes, en TypeScript, en `casio-fx2.html` y `casio-fx3.html`, que se
 
 | | |
 |---|---|
-| `bun run dev` | Abre la FX 2.0 y la recarga al guardar un archivo (`bun run dev:3`, la FX 3.0) |
+| `bun run dev` | Abre la FX 2.0 y la recarga al guardar un archivo (`bun run dev:3` arranca en HD) |
 | `bun run revisar` | Tipos, lint y formato (`bun run formato` lo corrige) |
 | `bun run probar` | Pruebas del motor: CAS, Basic y LINK |
 | `bun run probar:pantalla` | Pruebas de pantalla en Google Chrome, con el html que arma `build`. Se puede elegir la versión y filtrar: `bun run probar:pantalla 2 stat` |
@@ -103,7 +103,7 @@ De abajo hacia arriba; cada capa usa las anteriores.
 
 - **Motores**, sin pantalla: `cas.ts` (álgebra), `basic.ts` (Casio Basic), `fichas.ts`, `serie.ts` y `puerto.ts` (archivos y cable).
 - **Memoria**: `datos.ts` tiene `D`, lo que la calculadora guarda.
-- **Dibujo**: `resolucion.ts`, `lcd.ts`, `cajas.ts` (fórmulas) y `barra.ts` (F1 a F6). `color.ts` y `letras.ts` son lo propio de la pantalla 3.0, y `dibujo.ts` cambia de una a la otra.
+- **Dibujo**: `resolucion.ts`, `lcd.ts`, `cajas.ts` (fórmulas) y `barra.ts` (F1 a F6). `color.ts` y `letras.ts` son lo propio de la pantalla HD, y `dibujo.ts` cambia de una a la otra.
 - **Interfaz**: `interfaz.ts` (menús, avisos y el modo actual), `editor.ts`, `consola.ts`, `formularios.ts`, `pantalla.ts` (tocar) y `sesion.ts` (`E`, lo que se retoma al abrir). La lista de qué se guarda de cada modo está en `retoma.ts`.
 - **Modos**: `run.ts`, `stat.ts`, `graficos.ts`, `dyna.ts`, `recur.ts`, `conics.ts`, `equa.ts`, `prgm.ts`, `algebra.ts`, `enlace.ts`, `memory.ts`, `sistema.ts` y `difeq.ts`.
 - **Arranque**: `modos.ts` registra los modos y conecta `acciones.ts`, lo que los modos le piden a la aplicación; `entrada.ts` atiende las teclas y `principal.ts` arranca.
