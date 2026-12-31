@@ -1,6 +1,6 @@
 // Cuadradito de «calculando», arriba a la derecha: parpadea mientras corre un programa y queda fijo durante una cuenta con EXE
 import { CATAL, ponParpadeo, trozos } from './editor';
-import { FXV } from './version';
+import { moderna, version } from './version';
 import { apagar, ir } from './acciones';
 import { H, W } from './resolucion';
 import { Teclado } from './teclado';
@@ -147,6 +147,7 @@ const GLOBAL = {
       cl = [];
     const vis = new Set();
     for (const t of CATALOGO) {
+      if (!moderna && /^(Orange|Green|Blue)\b/.test(t)) continue; // en la 2.0 no hacen nada
       if (vis.has(t.trim()) || /[₀-₉ₙ]/.test(t)) continue;
       vis.add(t.trim());
       if (/^Clr./.test(t)) {
@@ -178,13 +179,13 @@ const GLOBAL = {
         let r = 'H-COPY';
         if (escritorio)
           r = await escritorio('guardar', {
-            nombre: 'pantalla-fx' + FXV + '.png',
+            nombre: 'pantalla-fx' + version() + '.png',
             datos: [...new Uint8Array(await b.arrayBuffer())],
           }).then(
             () => r,
             () => 'ERROR',
           );
-        else bajaBlob('pantalla-fx' + FXV + '.png', b);
+        else bajaBlob('pantalla-fx' + version() + '.png', b);
         avisar(r);
         redibujar();
       });

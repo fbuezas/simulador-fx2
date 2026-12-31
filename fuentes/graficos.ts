@@ -1372,8 +1372,9 @@ export const TABLA: Modo = {
   },
 };
 
-// La FX 3.0 reemplaza estas funciones por las suyas (color.ts)
+// El dibujo moderno (color.ts) reemplaza estas funciones por las suyas. Devuelve las que había
 export const cambiaGraficos = d => {
+  const antes = { curva, ejes, dibujaFn, sombra, trazaRecta, trazaInversa, trazaArea, pictSto, pictPone };
   ({
     curva = curva,
     ejes = ejes,
@@ -1385,4 +1386,5 @@ export const cambiaGraficos = d => {
     pictSto = pictSto,
     pictPone = pictPone,
   } = d);
+  return antes;
 };

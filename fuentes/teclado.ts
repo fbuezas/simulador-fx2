@@ -115,6 +115,7 @@ Object.keys(DEFS).forEach(function (id) {
   if (d[1] && !porTexto[d[1]]) porTexto[d[1]] = id;
 });
 
+var llave = null; // el botón 2.0 | 3.0
 var raiz = null; // carcasa montada
 var botones: any = {}; // id → botón
 var avisos: any = {}; // {onKey, onText}
@@ -387,7 +388,21 @@ function montar(contenedor, op) {
   var titulo = crear('div', 'fx-titulo');
   titulo.appendChild(crear('span', 'fx-chapa', 'SIMULADOR'));
   crearAbc(titulo);
-  titulo.appendChild(crear('span', 'fx-nombre', 'ALGEBRA FX 2.0'));
+  var nombre = crear('span', 'fx-nombre', 'ALGEBRA FX ');
+  if (op.onVersion) {
+    // La versión es el botón que cambia de pantalla
+    llave = crear('button', 'fx-version');
+    llave.type = 'button';
+    llave.setAttribute('aria-label', 'Pantalla en color (FX 3.0)');
+    llave.appendChild(crear('span', null, '2.0'));
+    llave.appendChild(crear('span', null, '3.0'));
+    llave.addEventListener('click', function () {
+      op.onVersion();
+      llave.blur(); // si no, Enter la volvería a apretar
+    });
+    nombre.appendChild(llave);
+  } else nombre.textContent += '2.0';
+  titulo.appendChild(nombre);
   izq.appendChild(titulo);
 
   var marco = crear('div', 'fx-marco');
@@ -415,6 +430,13 @@ function montar(contenedor, op) {
   return lcd;
 }
 
+function version(v) {
+  if (!llave) return;
+  llave.setAttribute('aria-pressed', String(v === 3));
+  llave.children[0].className = v === 2 ? 'fx-puesta' : '';
+  llave.children[1].className = v === 3 ? 'fx-puesta' : '';
+}
+
 function estado(m) {
   modificadores = { shift: !!(m && m.shift), alpha: !!(m && m.alpha), ctrl: !!(m && m.ctrl) };
   if (!raiz) return;
@@ -426,4 +448,4 @@ function estado(m) {
   botones.ALPHA.setAttribute('aria-pressed', String(modificadores.alpha));
 }
 
-export const Teclado = { montar: montar, estado: estado, TECLAS: TECLAS };
+export const Teclado = { montar: montar, estado: estado, version: version, TECLAS: TECLAS };

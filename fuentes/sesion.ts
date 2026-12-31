@@ -1,6 +1,6 @@
 // El modo actual no se copia: al guardar se deriva de modo (ver pantallaActual)
 import type { Modo } from './tipos';
-import { FXV } from './version';
+import { FXV, moderna } from './version';
 import { H, W } from './resolucion';
 import { LCD, puntosEn } from './lcd';
 import { deRenglones } from './cajas';
@@ -76,7 +76,7 @@ const lee = (_, v) => {
 };
 const aTexto = o => JSON.stringify(o, guarda),
   deTexto = s => JSON.parse(s, lee);
-export let E: { modo: string; m: Record<string, any> } = { modo: 'MENU', m: {} };
+export let E: { modo: string; moderna?: boolean; m: Record<string, any> } = { modo: 'MENU', m: {} };
 const E_DEF: Record<string, string> = {},
   REHACE: Record<string, () => void> = {};
 try {
@@ -130,30 +130,32 @@ export const guardarPantalla = () => {
         console.error('No se pudo guardar', n, e); // los demás modos se guardan igual
       }
     }
-    localStorage.setItem(CLAVE_E, `{"modo":${JSON.stringify(E.modo)},"m":{${m.join()}}}`);
+    localStorage.setItem(CLAVE_E, `{"modo":${JSON.stringify(E.modo)},"moderna":${moderna},"m":{${m.join()}}}`);
   } catch (e) {
     console.error(e);
   }
 };
+// Vuelve a armar lo que un modo no guarda, sin perder lo guardado
+export function rehace(n: string) {
+  if (!REHACE[n]) return;
+  const antes = { ...E.m[n] };
+  REHACE[n]();
+  Object.assign(E.m[n], antes); // abrir un modo lo pone en cero
+}
 // Rehace el modo guardado y los que tiene debajo. Si uno no se puede (cambió la memoria), queda en el anterior
 export function abrirDonde() {
   const pila: string[] = [];
   for (let n = E.modo; n && MODOS[n] && !pila.includes(n); n = nombreDe(MODOS[n].vuelve)) pila.unshift(n);
   let abierto = 'MENU';
   for (const n of pila) {
-    const s = E.m[n],
-      antes = { ...s };
     try {
-      if (REHACE[n]) {
-        REHACE[n]();
-        Object.assign(s, antes); // abrir un modo lo pone en cero
-      }
+      rehace(n);
       ponModo(MODOS[n]);
       MODOS[n].draw();
       abierto = n;
     } catch (e) {
       console.warn('No se pudo volver a', n, e);
-      Object.assign(s, deTexto(E_DEF[n]));
+      Object.assign(E.m[n], deTexto(E_DEF[n]));
       break;
     }
   }

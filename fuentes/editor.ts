@@ -1,7 +1,6 @@
 // ---------- editor de línea ----------
 // Cómo se ve cada pieza: la exponencial es una e sin ^, y la unidad imaginaria, una i gruesa
 import { BASIC } from './basic';
-import { FXV } from './version';
 import { W } from './resolucion';
 import { chico, px, rect, txt } from './lcd';
 import { zonaEd } from './pantalla';
@@ -320,9 +319,7 @@ export const GRAPHS = [
   ],
   FORMS = ['r', 'Xt', 'Yt', 'X'].flatMap(c => SUBS.map(n => c + n));
 export const CATAL = TROZOS.concat(
-  PROGR.filter(
-    w => (FXV > 2 || !/^(Orange|Green|Blue)\b/.test(w)) && !TROZOS.some(t => t.replace(/[ (]$/, '') === w.trim()),
-  ),
+  PROGR.filter(w => !TROZOS.some(t => t.replace(/[ (]$/, '') === w.trim())),
   GRAPHS,
 ); // lo que muestra CATALOG
 TROZOS.splice(

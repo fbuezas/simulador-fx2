@@ -46,6 +46,29 @@ import { capa, menu } from './interfaz';
 import { PRGM } from './prgm';
 import { CONTORNOS, ICONOS3 } from './letras';
 
+// Se cargan todas al arrancar, una encima de otra, y al final quedan puestas las clásicas. instala() cambia un juego por el otro
+const JUEGOS: { cambia: (d) => any; clasico: any; moderno: any }[] = [];
+const juego = cambia => {
+  const j = { cambia, clasico: {}, moderno: {} };
+  JUEGOS.push(j);
+  return d => {
+    const antes = cambia(d);
+    for (const k in d) if (!(k in j.clasico)) j.clasico[k] = antes[k];
+    Object.assign(j.moderno, d);
+  };
+};
+const conLcd = juego(cambiaLcd),
+  conCajas = juego(cambiaCajas),
+  conGraficos = juego(cambiaGraficos),
+  conConics = juego(cambiaConics),
+  conBarra = juego(cambiaBarra),
+  conMenu = juego(cambiaMenu),
+  conMENU = juego(d => {
+    const antes = { draw: MENU.draw };
+    Object.assign(MENU, d);
+    return antes;
+  });
+
 const PAL = [
   '#ffffff',
   '#1b2430',
@@ -103,7 +126,7 @@ const enBajo = f => {
       tinta = a;
     }
   };
-cambiaLcd({
+conLcd({
   tinte: k => {
     tinta = k === undefined ? C_INK : SERIE[k % SERIE.length];
   },
@@ -122,7 +145,7 @@ function bloque(x, y, w, h, c) {
     else b.fill(c, j * NW + x, j * NW + x1);
 }
 const px0 = px;
-cambiaLcd({
+conLcd({
   px: (x, y, m = 1) => {
     x |= 0;
     y |= 0;
@@ -132,9 +155,9 @@ cambiaLcd({
     bloque(x * S, y * S, S, S, colorM(m));
   },
 });
-cambiaLcd({ cls: () => LCD.fill(0) });
+conLcd({ cls: () => LCD.fill(0) });
 const recta0 = rect;
-cambiaLcd({
+conLcd({
   rect: (x, y, w, h, m) => {
     enBajo(() => recta0(x, y, w, h, m));
     const a = Math.trunc(x),
@@ -155,7 +178,7 @@ const borde = (x, y, w, h, g, c) => {
   bloque(x + w - g, y, g, h, c);
 };
 const marco0 = marco;
-cambiaLcd({
+conLcd({
   marco: (x, y, w, h) => {
     enBajo(() => marco0(x, y, w, h));
     bloque(x * S, y * S, w * S, h * S, 0);
@@ -163,7 +186,7 @@ cambiaLcd({
   },
 });
 const cuadroS0 = cuadroS;
-cambiaLcd({
+conLcd({
   cuadroS: (x, y, w, h) => {
     enBajo(() => cuadroS0(x, y, w, h));
     bloque(x * S + 6, y * S + 6, w * S, h * S, C_GRIS);
@@ -295,7 +318,7 @@ const contorno = (d, w, h, t?: any) => {
   return { o, w, h, m: 8 };
 };
 const txt0 = txt;
-cambiaLcd({
+conLcd({
   txt: (s, x, y, m = 1, clip = H) => {
     const fin = enBajo(() => txt0(s, x, y, m, clip));
     if (!sinHi)
@@ -320,7 +343,7 @@ cambiaLcd({
   },
 });
 const chico0 = chico;
-cambiaLcd({
+conLcd({
   chico: (s, x, y, m = 1) => {
     const fin = enBajo(() => chico0(s, x, y, m)),
       min = /^([XY]t?|r)n$/.test(s);
@@ -340,7 +363,7 @@ cambiaLcd({
     return fin;
   },
 });
-cambiaMenu({
+conMenu({
   mapa: (s, w, x, y, t = C_INK) => {
     const c = Math.ceil(w / 4),
       d = c * 4 - w,
@@ -359,7 +382,7 @@ cambiaMenu({
   },
 });
 // Un resultado de la sesión anterior se guardó como puntos: se vuelve a alisar
-cambiaLcd({
+conLcd({
   puntosEn: (f, x, y) => {
     enBajo(() => {
       for (let k = 0; k < f.P.length; k += 3) px(x + f.P[k], y + f.P[k + 1], f.P[k + 2]);
@@ -425,7 +448,7 @@ function pluma(x0, y0, x1, y1, g, c) {
 const cen = v => (v + 0.5) * S,
   GROSOR = 5;
 const linea0 = linea;
-cambiaLcd({
+conLcd({
   linea: (x0, y0, x1, y1, m = 1) => {
     if (m < 0) return linea0(x0, y0, x1, y1, m);
     enBajo(() => linea0(x0, y0, x1, y1, m));
@@ -434,7 +457,7 @@ cambiaLcd({
 });
 // Curva con ocho valores por punto de los de antes
 const curva0 = curva;
-cambiaGraficos({
+conGraficos({
   curva: f => {
     enBajo(() => curva0(f));
     if (sinHi) return;
@@ -464,7 +487,7 @@ const pintaVacio = (i, j, c) => {
   if (i >= 0 && i < NW && j >= 0 && j < NH && (!LCD.hi[k] || LCD.hi[k] === C_LINEA)) LCD.hi[k] = c;
 };
 const ejes0 = ejes;
-cambiaGraficos({
+conGraficos({
   ejes: () => {
     const c = tinta;
     tinta = C_EJE;
@@ -508,7 +531,7 @@ cambiaGraficos({
   },
 });
 const dibujaFn0 = dibujaFn;
-cambiaGraficos({
+conGraficos({
   dibujaFn: y =>
     conTinta(SERIE[(y.i || 0) % SERIE.length], () => {
       if (y.c === undefined) return dibujaFn0(y);
@@ -518,7 +541,7 @@ cambiaGraficos({
     }),
 });
 const sombra0 = sombra;
-cambiaGraficos({
+conGraficos({
   sombra: L => {
     enBajo(() => sombra0(L));
     const Q = L.filter(y => /^Y[<>≤≥]/.test(y.ty));
@@ -541,7 +564,7 @@ cambiaGraficos({
     }
   },
 });
-cambiaGraficos({
+conGraficos({
   trazaRecta: (f, x, norm) =>
     conTinta(C_ROJO, () => {
       const h = 1e-5 * Math.max(1, Math.abs(x)),
@@ -553,7 +576,7 @@ cambiaGraficos({
     }),
 });
 const trazaInversa0 = trazaInversa;
-cambiaGraficos({ trazaInversa: f => conTinta(SERIE[4], () => trazaInversa0(f)) });
+conGraficos({ trazaInversa: f => conTinta(SERIE[4], () => trazaInversa0(f)) });
 const area = (f, x0, x1) => {
   const y0 = cen(lim(pxY(0)));
   for (let i = Math.max(0, Math.round(cen(x0))); i <= Math.min(NW - S - 1, cen(x1)); i++) {
@@ -565,14 +588,14 @@ const area = (f, x0, x1) => {
   }
 };
 const trazaArea0 = trazaArea;
-cambiaGraficos({
+conGraficos({
   trazaArea: (f, a, b) => {
     enBajo(() => trazaArea0(f, a, b));
     if (!sinHi) area(f, pxX(Math.min(a, b)), pxX(Math.max(a, b)));
   },
 });
 const cruz0 = cruz7;
-cambiaLcd({
+conLcd({
   cruz7: (i, j) => {
     enBajo(() => cruz0(i, j));
     const x = cen(i + 1),
@@ -590,7 +613,7 @@ cambiaLcd({
   },
 });
 const ponG0 = ponG;
-cambiaLcd({
+conLcd({
   ponG: b => {
     const h = LCD.hi;
     for (let y = 1; y < H; y++) Uint8Array.prototype.set.call(LCD, b.subarray((y - 1) * W, y * W - 1), y * W + 1);
@@ -604,7 +627,7 @@ cambiaLcd({
   },
 });
 // Dibujar sobre otra imagen: se cambia la parte fina de lugar en vez de copiarla
-cambiaLcd({
+conLcd({
   enImagen: (buf, f) => {
     const s = Uint8Array.prototype.slice.call(LCD),
       h = LCD.hi,
@@ -625,7 +648,7 @@ cambiaLcd({
 
 // Cónicas: por columnas donde la curva es tendida y por filas donde es empinada, como en la 2.0 pero con ocho pasos por punto
 const coDibuja0 = coDibuja;
-cambiaConics({
+conConics({
   coDibuja: c => {
     enBajo(() => coDibuja0(c));
     if (sinHi) return;
@@ -656,7 +679,7 @@ cambiaConics({
 });
 
 // ---------- fórmulas ----------
-cambiaCajas({
+conCajas({
   fr: (n, d) => {
     const w = Math.max(n.w, d.w) + 2;
     return {
@@ -675,7 +698,7 @@ cambiaCajas({
   },
 });
 const raiz0 = raiz;
-cambiaCajas({
+conCajas({
   raiz: (c, i) => {
     const b = raiz0({ ...c, d() {} }, i);
     return {
@@ -701,7 +724,7 @@ cambiaCajas({
   },
 });
 const pr0 = pr;
-cambiaCajas({
+conCajas({
   pr: (c, l = '(', r = ')') => {
     const b = pr0(c, l, r);
     if (c.h <= 8) return b;
@@ -747,7 +770,7 @@ cambiaCajas({
 
 // ---------- barra, menú principal e imágenes ----------
 const barra0 = barra;
-cambiaBarra({
+conBarra({
   barra: L => {
     enBajo(() => barra0(L));
     if (capa)
@@ -813,34 +836,36 @@ const icono = (k, x, y, c, f) => {
   chico('123456789ABCDEF'[k], x + 23.6, y + 11.6, f);
 };
 const menu0 = MENU.draw;
-MENU.draw = function () {
-  enBajo(() => menu0.call(this));
-  bloque(0, 0, NW, 7 * S, C_NOCHE);
-  {
-    const s = 'MAIN MENU';
-    chico(s, 64 - s.length * 2, 1, 0);
-  }
-  APPS.forEach(([n], k) => {
-    const f = (k >> 2) - this.f;
-    if (f < 0 || f > 2) return;
-    const x = (k % 4) * 30,
-      y = 7 + f * 19,
-      c = C_APP[n] || 1,
-      el = k === this.i,
-      a = x * S + 4,
-      b = y * S + 4,
-      w = 30 * S - 8,
-      h = 19 * S - 6;
-    bloque(a, b, w, h, el ? c : c > 1 && c < 9 ? c + 11 : C_LINEA);
-    icono(k, x + 1, y + 1, el ? 0 : c, el ? c : 0);
-    if (el) borde(a, b, w, h, 4, C_NOCHE);
-  });
-  if (this.f + 3 < Math.ceil(APPS.length / 4)) txt('↓', 121, 56);
-  if (this.f) txt('↑', 121, 8);
-};
+conMENU({
+  draw() {
+    enBajo(() => menu0.call(this));
+    bloque(0, 0, NW, 7 * S, C_NOCHE);
+    {
+      const s = 'MAIN MENU';
+      chico(s, 64 - s.length * 2, 1, 0);
+    }
+    APPS.forEach(([n], k) => {
+      const f = (k >> 2) - this.f;
+      if (f < 0 || f > 2) return;
+      const x = (k % 4) * 30,
+        y = 7 + f * 19,
+        c = C_APP[n] || 1,
+        el = k === this.i,
+        a = x * S + 4,
+        b = y * S + 4,
+        w = 30 * S - 8,
+        h = 19 * S - 6;
+      bloque(a, b, w, h, el ? c : c > 1 && c < 9 ? c + 11 : C_LINEA);
+      icono(k, x + 1, y + 1, el ? 0 : c, el ? c : 0);
+      if (el) borde(a, b, w, h, 4, C_NOCHE);
+    });
+    if (this.f + 3 < Math.ceil(APPS.length / 4)) txt('↓', 121, 56);
+    if (this.f) txt('↑', 121, 8);
+  },
+});
 // Las imágenes guardan también la versión fina, comprimida por tramos iguales: color y largo en base 36
 const pictSto0 = pictSto;
-cambiaGraficos({
+conGraficos({
   pictSto: (k, buf) => {
     const h = buf.hi,
       T = [];
@@ -855,7 +880,7 @@ cambiaGraficos({
   },
 });
 const pictPone0 = pictPone;
-cambiaGraficos({
+conGraficos({
   pictPone: k => {
     const t = D.pictHi && D.pictHi[k];
     if (!t) return pictPone0(k);
@@ -888,7 +913,7 @@ const mide = () => {
 window.addEventListener('resize', () => {
   ancho = 0;
 });
-cambiaLcd({
+conLcd({
   volcar: () => {
     if (!fina) {
       fina = document.createElement('canvas');
@@ -896,8 +921,6 @@ cambiaLcd({
       fina.height = NH;
       imagen = fina.getContext('2d').createImageData(NW, NH);
       imagen.p = new Uint32Array(imagen.data.buffer);
-      const t = document.querySelector('.fx-nombre');
-      if (t) t.textContent = 'ALGEBRA FX 3.0';
     }
     if (!ancho) mide();
     if (lienzo.width !== ancho) {
@@ -919,11 +942,11 @@ cambiaLcd({
     ctx.drawImage(fina, 0, 0, lienzo.width, lienzo.height);
   },
 });
-cambiaLcd({ paraCopiar: () => fina || lienzo });
+conLcd({ paraCopiar: () => fina || lienzo });
 // Los colores de Basic (Orange, Green y Blue), que en la 2.0 no hacen nada, acá pintan
-BASIC.colores = true; // En la pantalla de texto cada letra recuerda su color
-cambiaLcd({ celda: c => (cProg === C_INK || c === ' ' ? c : Object.assign(new String(c), { color: cProg })) });
-cambiaLcd({
+// En la pantalla de texto cada letra recuerda su color
+conLcd({ celda: c => (cProg === C_INK || c === ' ' ? c : Object.assign(new String(c), { color: cProg })) });
+conLcd({
   fila: (l, y) => {
     txt(l.map(c => (c.color ? ' ' : c)).join(''), 1, y);
     l.forEach((c, i) => {
@@ -932,8 +955,20 @@ cambiaLcd({
   },
 });
 const COL_B = { Orange: C_NAR, Green: 4, Blue: 2 };
-cambiaLcd({
+conLcd({
   colorProg: c => {
     cProg = COL_B[c] || C_INK;
   },
 });
+
+/** Pone el dibujo moderno o el clásico. Lo que ya estaba en la pantalla lo repinta dibujo.ts. */
+export function instala(v: boolean) {
+  for (const j of JUEGOS) j.cambia(v ? j.moderno : j.clasico);
+  sinHi = !v;
+  BASIC.colores = v;
+  ancho = 0;
+  if (v || !lienzo) return;
+  lienzo.width = 640;
+  lienzo.height = 320;
+  lienzo.style.background = lienzo.style.borderColor = '';
+}

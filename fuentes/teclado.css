@@ -63,6 +63,43 @@
   font-size: 15px;
   font-weight: 500;
 }
+/* 2.0 | 3.0: cambia entre la pantalla de puntos y la de color */
+.fx-version {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  padding: 1px;
+  border: 0;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 0.28);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 14px;
+  vertical-align: 1px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* El dedo necesita más lugar que el dibujo */
+.fx-version::after {
+  content: '';
+  position: absolute;
+  inset: -12px -10px;
+}
+.fx-version span {
+  padding: 0 5px;
+  border-radius: 4px;
+  opacity: 0.6;
+}
+.fx-version .fx-puesta {
+  background: #efedf4;
+  color: #3a3d40;
+  opacity: 1;
+}
+.fx-version:focus-visible {
+  outline: 2px solid #fff;
+}
 
 /* ---------- Pantalla ---------- */
 .fx-marco {

@@ -1,4 +1,4 @@
-import { FXV } from './version';
+import { version } from './version';
 import { ir } from './acciones';
 import { BASIC } from './basic';
 import { txt } from './lcd';
@@ -17,7 +17,7 @@ export const SYS = {
     [
       'System Manager',
       '',
-      'Simulador FX ' + FXV + '.0',
+      'Simulador FX ' + version() + '.0',
       'no oficial',
       'Angle   :' + D.ang,
       'Display :' + D.disp,

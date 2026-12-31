@@ -28,7 +28,6 @@ const pagina = (v: 2 | 3): Plugin => ({
           'con álgebra simbólica, con pantalla en color de 1024 por 512 puntos',
         );
         html = reemplaza(html, 'content="FX 2.0"', 'content="FX 3.0"');
-        html = reemplaza(html, '/principal.ts', '/principal3.ts');
       }
       return html;
     },

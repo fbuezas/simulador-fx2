@@ -1,6 +1,6 @@
 // ---------- programas ----------
 import type { Modo } from './tipos';
-import { FXV } from './version';
+import { moderna } from './version';
 import { enlOrden, enlSuelta, hayEnlace, hostModos, ir, redibujar, stCuadro, trazosProg } from './acciones';
 import { W } from './resolucion';
 import { CAS } from './cas';
@@ -534,7 +534,7 @@ export const PRGM: Modo = {
         performance.now() - t0 < (r.value.t === 'espera' && this.nuevo ? 10 : 25)
       );
       if (
-        FXV > 2 &&
+        moderna &&
         this.nuevo &&
         !r.done &&
         r.value.t === 'tick' &&

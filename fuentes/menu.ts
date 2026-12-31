@@ -59,7 +59,9 @@ export const MENU = {
   },
 };
 
-// La FX 3.0 reemplaza estas funciones por las suyas (color.ts)
+// El dibujo moderno (color.ts) reemplaza estas funciones por las suyas. Devuelve las que había
 export const cambiaMenu = d => {
+  const antes = { mapa };
   ({ mapa = mapa } = d);
+  return antes;
 };
