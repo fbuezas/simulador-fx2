@@ -1,0 +1,65 @@
+# Arma y prueba la aplicación de escritorio en un sistema. La llama compilar.yml.
+# Tauri: la aplicación usa el navegador del sistema en vez de traer uno adentro.
+name: Escritorio
+
+on:
+  workflow_call:
+    inputs:
+      os: { type: string, required: true }
+      args: { type: string, required: true }
+      version: { type: string, required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  armar:
+    runs-on: ${{ inputs.os }}
+    defaults:
+      run: { shell: bash, working-directory: fuentes/escritorio }
+    env:
+      V: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: fuentes/escritorio/web }
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: package.json }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev xvfb socat
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      # Lo que no cambia (Tauri y las demás dependencias) no se compila de nuevo. Lo guardado en main lo usan todos los PR
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            fuentes/escritorio/src-tauri/target
+          key: tauri-${{ inputs.os }}-${{ hashFiles('fuentes/escritorio/src-tauri/Cargo.lock') }}
+      - run: |
+          rm -rf src-tauri/target/release/bundle src-tauri/target/*/release/bundle # instaladores de otra versión, del cache
+          mv web/casio-fx2.html web/index.html
+          bun install --frozen-lockfile
+          bun run tauri icon ../icono.png
+          bun run tauri build ${{ inputs.args }} --config "{\"version\":\"$V\"}"
+      - name: Nombres con la versión
+        run: |
+          mkdir salida
+          case $RUNNER_OS in
+            Linux)
+              cp src-tauri/target/release/bundle/deb/*.deb "salida/simulador-fx2-$V-linux-amd64.deb"
+              cp src-tauri/target/release/bundle/rpm/*.rpm "salida/simulador-fx2-$V-linux-x86_64.rpm" ;;
+            Windows) cp src-tauri/target/release/bundle/nsis/*.exe "salida/simulador-fx2-$V-win-x64.exe" ;;
+            macOS) cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg "salida/simulador-fx2-$V-mac.dmg" ;;
+          esac
+          ls -l salida
+      - name: Abrir la aplicación y probarla
+        run: |
+          case $RUNNER_OS in
+            Linux) sudo apt-get install -y ./salida/*.deb && xvfb-run -a dbus-run-session bash probar.sh simulador-fx2 ;;
+            Windows) bash probar.sh src-tauri/target/release/simulador-fx2.exe ;;
+            macOS) bash probar.sh src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app/Contents/MacOS/simulador-fx2 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with: { name: 'escritorio-${{ runner.os }}', path: fuentes/escritorio/salida/* }
