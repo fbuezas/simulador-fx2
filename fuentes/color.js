@@ -20,6 +20,7 @@ const marco0 = marco; marco = (x, y, w, h) => { enBajo(() => marco0(x, y, w, h))
 const cuadroS0 = cuadroS; cuadroS = (x, y, w, h) => { enBajo(() => cuadroS0(x, y, w, h)); bloque(x * S + 6, y * S + 6, w * S, h * S, C_GRIS); bloque(x * S, y * S, w * S, h * S, 0); borde(x * S, y * S, w * S, h * S, 4, C_ACENTO); };
 
 // ---------- letras ----------
+//@incluir letras.js
 // Un dibujo de puntos pasa a trazo redondeado: cada punto se une con sus vecinos; donde hay cuatro juntos se rellena
 function suaviza(on, w, h, r) {
   const o = new Uint8Array(w * S * h * S), q = (i, j) => i >= 0 && j >= 0 && i < w && j < h && on(i, j), W2 = w * S, H2 = h * S;
@@ -31,11 +32,13 @@ function suaviza(on, w, h, r) {
   }
   return { o, w: W2, h: H2 };
 }
-function estampa(g, x, y, c, y1 = NH) { if (sinHi) return; const b = LCD.hi; for (let j = 0; j < g.h; j++) { const v = y + j; if (v < 0 || v >= y1) continue; for (let i = 0; i < g.w; i++) if (g.o[j * g.w + i]) { const u = x + i; if (u >= 0 && u < NW) { if (c < 0) b[v * NW + u] ^= 128; else b[v * NW + u] = c; } } } }
+function estampa(g, x, y, c, y1 = NH) { if (sinHi) return; if (g.m) { x -= g.m; y -= g.m; } const b = LCD.hi; for (let j = 0; j < g.h; j++) { const v = y + j; if (v < 0 || v >= y1) continue; for (let i = 0; i < g.w; i++) if (g.o[j * g.w + i]) { const u = x + i; if (u >= 0 && u < NW) { if (c < 0) b[v * NW + u] ^= 128; else b[v * NW + u] = c; } } } }
 const triangulo = (...P) => { const w = 5 * S, h = 8 * S, o = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (P.every(([a, b], k) => { const [c, d] = P[(k + 1) % 3]; return (c - a * 1) * ((y + .5) / S - b) - (d - b) * ((x + .5) / S - a) >= 0; })) o[y * w + x] = 1; return { o, w, h }; };
 const TRIANG = { '▶': [[1, .8], [4.4, 3.5], [1, 6.2]], '◀': [[4, .8], [4, 6.2], [.6, 3.5]], '◢': [[5, 2], [5, 7], [0, 7]] };
-const LETRAS = new Map(), dibujo = (k, f) => { let g = LETRAS.get(k); if (!g) LETRAS.set(k, g = f()); return g; };
-const txt0 = txt; txt = (s, x, y, m = 1, clip = H) => { const fin = enBajo(() => txt0(s, x, y, m, clip)); if (!sinHi) for (const c of s) { if (x > -6 && x < W && c !== ' ') { const g = F57[c] || F57['?']; estampa(dibujo('5' + c, () => TRIANG[c] ? triangulo(...TRIANG[c]) : suaviza((i, j) => g[i] >> j & 1, 5, 8, 3.2)), Math.round(x * S), Math.round(y * S), colorM(m), Math.min(NH, clip * S)); } x += 6; } return fin; };
+const LETRAS = new Map(), dibujo = (k, f) => { let g = LETRAS.get(k); if (!g) LETRAS.set(k, g = CONTORNOS[k] ? contorno(CONTORNOS[k], k[0] === 'R' ? 160 : k[0] === '5' ? 40 : 24, k[0] === '5' ? 64 : 40) : f()); return g; };
+// Letra de contorno: se pinta una vez y queda en puntos finos; m es el margen para lo que sobresale del casillero
+const contorno = (d, w, h, t) => { const l = document.createElement('canvas'); l.width = w += 16; l.height = h += 16; const c = l.getContext('2d'); c.translate(8, 8); if (d) c.fill(new Path2D(d)); if (t) { c.lineWidth = 6; c.lineCap = c.lineJoin = 'round'; c.stroke(new Path2D(t)); } const p = c.getImageData(0, 0, w, h).data, o = new Uint8Array(w * h); for (let i = 0; i < o.length; i++) o[i] = p[i * 4 + 3] > 127 ? 1 : 0; return { o, w, h, m: 8 }; };
+const txt0 = txt; txt = (s, x, y, m = 1, clip = H) => { const fin = enBajo(() => txt0(s, x, y, m, clip)); if (!sinHi) for (const c of s) { if (x > -6 && x < W && c !== ' ') { const g = F57[c] || F57['?']; estampa(dibujo('5' + (c > '\uFF00' && c < '\uFF5F' ? String.fromCharCode(c.charCodeAt(0) - 0xFEE0) : c === 'ᴱ' ? 'E' : c), () => TRIANG[c] ? triangulo(...TRIANG[c]) : suaviza((i, j) => g[i] >> j & 1, 5, 8, 3.2)), Math.round(x * S), Math.round(y * S), colorM(m), Math.min(NH, clip * S)); } x += 6; } return fin; };
 const chico0 = chico; chico = (s, x, y, m = 1) => { const fin = enBajo(() => chico0(s, x, y, m)), min = /^([XY]t?|r)n$/.test(s); if (!sinHi) for (const c of min ? s : s.toUpperCase()) { const n = min && F35m[c], g = n || F35[c]; if (g) estampa(dibujo((n ? 'm' : '3') + c, () => suaviza((i, j) => g[j] >> (2 - i) & 1, 3, 5, 2.6)), Math.round(x * S), Math.round(y * S), colorM(m)); x += 4; } return fin; };
 mapa = (s, w, x, y, t = C_INK) => { const c = Math.ceil(w / 4), d = c * 4 - w, h = Math.floor(s.length / c); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (parseInt(s[j * c + (i + d >> 2)], 16) >> (3 - ((i + d) & 3)) & 1) enBajo(() => px(x + i, y + j)); estampa(dibujo('M' + s, () => suaviza((i, j) => parseInt(s[j * c + (i + d >> 2)], 16) >> (3 - ((i + d) & 3)) & 1, w, h, 3)), x * S, y * S, t); };
 // Un resultado de la sesión anterior se guardó como puntos: se vuelve a alisar
@@ -99,8 +102,8 @@ const barra0 = barra; barra = L => {
     bloque(x + 2, y, w - 4, h, f); bloque(x, y + 2, w, h - 4, f); if (dir) { borde(x + 1, y, w - 2, h, 2, C_GRIS); } if (ROT[s]) estampa(dibujo('R' + s, () => suaviza((b, j) => ROT[s][j] >> (19 - b) & 1, 20, 5, 2.6)), x + 2, y + 2 * S, m); else chico(s, i * 21 + Math.max(1, (20 - s.length * 4 + 1) >> 1) - .25, 58.4, m); });
 };
 const C_APP = { 'RUN·MAT': 2, STAT: 4, 'GRPH·TBL': 3, DYNA: 5, RECUR: 6, CONICS: 7, EQUA: 2, PRGM: 4, CAS: 3, ALGEBRA: 5, TUTOR: 6, LINK: 7, MEMORY: 8, SYSTEM: 1, 'DIFF EQ': 2 };
-// El número de la esquina va aparte: en el dibujo de puntos está en negativo, dentro de un cuadrado de 7 × 7
-const icono = (k, x, y, c, f) => { const s = ICONOS[k]; estampa(dibujo('I' + k, () => suaviza((i, j) => !(i > 21 && j > 10) && parseInt(s[j * 8 + (i + 3 >> 2)], 16) >> (3 - ((i + 3) & 3)) & 1, 29, 18, 3)), x * S, y * S, c); bloque((x + 21.6) * S, (y + 10.6) * S, 7 * S, 7 * S, c); chico('123456789ABCDEF'[k], x + 23.6, y + 11.6, f); };
+// El número de la esquina va aparte, en un cuadrado de 7 × 7
+const icono = (k, x, y, c, f) => { estampa(dibujo('I' + k, () => contorno(ICONOS3[k][1], 29 * S, 18 * S, ICONOS3[k][0])), x * S, y * S, c); bloque((x + 21.6) * S, (y + 10.6) * S, 7 * S, 7 * S, c); chico('123456789ABCDEF'[k], x + 23.6, y + 11.6, f); };
 const menu0 = MENU.draw; MENU.draw = function () { enBajo(() => menu0.call(this)); bloque(0, 0, NW, 7 * S, C_NOCHE); { const s = 'MAIN MENU'; chico(s, 64 - s.length * 2, 1, 0); }
   APPS.forEach(([n], k) => { const f = (k >> 2) - this.f; if (f < 0 || f > 2) return; const x = (k % 4) * 30, y = 7 + f * 19, c = C_APP[n] || 1, el = k === this.i, a = x * S + 4, b = y * S + 4, w = 30 * S - 8, h = 19 * S - 6; bloque(a, b, w, h, el ? c : c > 1 && c < 9 ? c + 11 : C_LINEA); icono(k, x + 1, y + 1, el ? 0 : c, el ? c : 0); if (el) borde(a, b, w, h, 4, C_NOCHE); });
   if (this.f + 3 < Math.ceil(APPS.length / 4)) txt('↓', 121, 56); if (this.f) txt('↑', 121, 8); };
