@@ -31,6 +31,7 @@ export const abrir = async () => {
     [
       '--headless=new',
       '--disable-gpu',
+      '--disable-features=BackForwardCache',
       '--user-data-dir=' + perfil,
       '--remote-debugging-port=0',
       '--window-size=1280,900',
@@ -41,7 +42,7 @@ export const abrir = async () => {
   abiertos.push([ch, perfil]);
   const esp = ms => new Promise(r => setTimeout(r, ms));
   let p;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 300; i++) {
     await esp(200);
     try {
       p = fs.readFileSync(perfil + '/DevToolsActivePort', 'utf8').split('\n')[0];
@@ -72,20 +73,19 @@ export const abrir = async () => {
     if (r.exceptionDetails) throw Error(JSON.stringify(r.exceptionDetails));
     return r.result.value;
   };
-  // La página nueva ya cargó cuando está FX y no quedó la marca de la anterior
+  // La página ya cargó cuando está FX
   const lista = async () => {
     for (let i = 0; i < 500; i++) {
-      const r = await c('Runtime.evaluate', { expression: 'typeof FX==="object"&&!window.vieja', returnByValue: true });
+      const r = await c('Runtime.evaluate', { expression: 'typeof FX==="object"', returnByValue: true });
       if (r.result?.value === true) return;
       await esp(20);
     }
     throw Error('la página no terminó de cargar: ' + errs.join());
   };
+  const url = 'file://' + (process.env.FXHTML || path.resolve(import.meta.dirname, '../../casio-fx2.html'));
   await c('Page.enable');
   await c('Runtime.enable');
-  await c('Page.navigate', {
-    url: 'file://' + (process.env.FXHTML || path.resolve(import.meta.dirname, '../../casio-fx2.html')),
-  });
+  await c('Page.navigate', { url });
   await lista();
   const ayudas = `window.T=(s)=>{for(const k of s.trim().split(/\\s+/)){const o=k.startsWith("'")?FX.texto(k.slice(1)):k.startsWith('"')?k.slice(1).split('~').join(' ').split('').forEach(q=>FX.texto(q)):FX.tecla(/^\\d$/.test(k)?'N'+k:k)}};window.F=()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,128);x.fillStyle='#000';FX.lcd.forEach((v,i)=>v&&x.fillRect(i%128*2,(i>>7)*2,2,2));return c.toDataURL().split(',')[1]};0`;
   await ev(ayudas);
@@ -96,10 +96,10 @@ export const abrir = async () => {
     esp,
     errs,
     recargar: async () => {
-      // Primero cierra: si se recarga justo al guardar, a veces Chrome lee lo de antes
-      await ev("window.vieja=1;dispatchEvent(new Event('pagehide'))");
-      await esp(100);
-      await c('Page.reload');
+      // Cierra la página antes de abrirla de nuevo. Recargando se superponen, y a veces Chrome lee lo que había antes de guardar
+      await c('Page.navigate', { url: 'about:blank' });
+      await esp(50);
+      await c('Page.navigate', { url });
       await lista();
       await ev(ayudas);
     },
