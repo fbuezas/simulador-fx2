@@ -75,7 +75,7 @@ Conviene empezar recibiendo: la documentación del protocolo está incompleta y 
 
 Arriba a la derecha, tocando *2.0 | 3.0*, se cambia entre la pantalla de la calculadora real y una imaginaria, en color y de 1024 × 512 puntos. Son la misma calculadora, con los mismos datos, teclas, menús y programas, y se puede cambiar en cualquier momento sin perder dónde se estaba. Al abrir queda la última elegida; la primera vez es la 2.0.
 
-En la 3.0 cada función va de un color, las desigualdades y las integrales se rellenan, y en los programas `Orange`, `Green` y `Blue` pintan, como en la CFX-9850. Lo que se haya dibujado a mano sobre un gráfico (SKTCH) se conserva, pero con los puntos de la pantalla en que se hizo.
+En la 3.0 cada función va de un color, las desigualdades y las integrales se rellenan, y en los programas `Orange`, `Green` y `Blue` pintan, como en la CFX-9850. Lo dibujado a mano sobre un gráfico (SKTCH) o por un programa se conserva, pero con los puntos de la pantalla en que se hizo.
 
 `casio-fx3.html` es lo mismo, pero arranca en la 3.0 y guarda sus datos aparte; la primera vez copia los de la 2.0.
 
