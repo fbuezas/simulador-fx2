@@ -34,12 +34,7 @@ const rutas: [string, string][] = [
   const puntos = () => ev("FX.tecla('NADA');Array.from(FX.lcd).join('')");
   const fina = () => ev("FX.tecla('NADA');Array.from(FX.lcd.hi).join('')");
   const de0 = async (v: number, r: string) => {
-    await ev('localStorage.clear()');
-    const { identifier } = await b.c('Page.addScriptToEvaluateOnNewDocument', {
-      source: "if(location.protocol==='file:')localStorage.clear()",
-    });
-    await b.recargar();
-    await b.c('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+    await b.recargar({});
     await ev(DATOS);
     await pon(v);
     await T(r);
