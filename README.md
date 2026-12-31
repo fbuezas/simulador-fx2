@@ -96,6 +96,7 @@ Junta las fuentes, en TypeScript, en `casio-fx2.html` y `casio-fx3.html`, que se
 | `bun run revisar` | Tipos, lint y formato (`bun run formato` lo corrige) |
 | `bun run probar` | Pruebas del motor: CAS, Basic y LINK |
 | `bun run probar:pantalla` | Pruebas de pantalla en Google Chrome, con el html que arma `build`. Se puede elegir la versión y filtrar: `bun run probar:pantalla 2 stat` |
+| `bun run probar:lento` | Las mismas, en los cores lentos de la Mac: encuentra las que dependen de tiempos, que si no fallan recién en el CI |
 
 ### Cómo está organizado
 
