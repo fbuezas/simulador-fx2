@@ -11,6 +11,7 @@ manuales/
 *.pdf
 # Lo que se genera
 /casio-fx2.html
+/casio-fx3.html
 *.apk
 *.idsig
 node_modules/

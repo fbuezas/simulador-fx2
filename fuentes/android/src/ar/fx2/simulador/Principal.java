@@ -88,6 +88,8 @@ public class Principal extends Activity {
   @Override protected void onResume() { super.onResume(); web.onResume(); }
 
   class Puente {
+    /** La FX 3.0 es este mismo código con otro nombre de paquete; guarda lo suyo en otra carpeta. */
+    private final String CARPETA = getPackageName().contains("fx3") ? "FX3" : "FX2";
     /** OFF: cierra la aplicación. */
     @JavascriptInterface public void cerrar() {
       runOnUiThread(new Runnable() { @Override public void run() { finishAndRemoveTask(); } });
@@ -103,7 +105,7 @@ public class Principal extends Activity {
       } });
     }
 
-    @JavascriptInterface public void copiar(String s) { papelera.setPrimaryClip(ClipData.newPlainText("FX 2.0", s)); }
+    @JavascriptInterface public void copiar(String s) { papelera.setPrimaryClip(ClipData.newPlainText(CARPETA, s)); }
 
     @JavascriptInterface public String pegar() {
       try {
@@ -114,12 +116,12 @@ public class Principal extends Activity {
 
     /** Guarda la pantalla en Imágenes/FX2 (Android 10 o posterior, sin permisos). */
     @JavascriptInterface public boolean imagen(String png64) {
-      return escribir(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "fx2-" + System.currentTimeMillis() + ".png", "image/png", "Pictures/FX2", png64);
+      return escribir(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, CARPETA.toLowerCase() + "-" + System.currentTimeMillis() + ".png", "image/png", "Pictures/" + CARPETA, png64);
     }
 
     /** LINK: guarda un archivo en Descargas/FX2. */
     @JavascriptInterface public boolean guardar(String nombre, String datos64) {
-      return escribir(Uri.parse("content://media/external/downloads"), nombre, "application/octet-stream", "Download/FX2", datos64);
+      return escribir(Uri.parse("content://media/external/downloads"), nombre, "application/octet-stream", "Download/" + CARPETA, datos64);
     }
 
     private boolean escribir(Uri donde, String nombre, String tipo, String carpeta, String datos64) {

@@ -424,7 +424,8 @@ function compilar(fuente) {
       case 'Do': pila.push({ t: 'Do', ini: C.length, l: t.l, br: [] }); return true;
       case 'LpWhile': { const x = tope(t, 'Do'), f = P.expr(); pila.pop(); emite(SI, { f, d: x.ini }); aca(...x.br); return false; }
       case 'Break': { const x = pila.filter(x => x.br).pop(); if (!x) throw P.syn(t); x.br.push(emite(IR)); return false; }
-      case 'Orange': case 'Green': case 'Blue': return P.t.k === 'sep' || P.t.k === 'fin' ? false : sentencia(); // colores de la CFX: la Algebra los acepta y no hacen nada
+      case 'Orange': case 'Green': case 'Blue': { if (P.t.k === 'sep' || P.t.k === 'fin') return false; if (!BASIC.colores) return sentencia(); // colores de la CFX: la Algebra los acepta y no hacen nada; la 3.0 pinta
+        const pon = c => emite(EJ, { f: E => { if (E.h.color) E.h.color(c); } }); pon(t.v); const s = sentencia(); pon(); return s; }
       case 'Return': emite(RETURN); return false;
       case 'Stop': emite(STOP); return false;
       case 'Goto': { const r = rotulo(); gotos.push({ r, i: emite(IR), l: t.l }); return false; }

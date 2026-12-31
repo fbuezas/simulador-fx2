@@ -1,6 +1,6 @@
 // Modo MEMORY: archivos de programa, respaldo, optimización y uso de memoria. Se incluye dentro de app.js.
 // Hay dos áreas, como en la calculadora: la actual (D) y la de almacenamiento, que se guarda aparte y sobrevive al RESET.
-const MEM_MAX = 147456, MEM_ALM = 786432, MEM_CLAVE = 'fx2-almacen';
+const MEM_MAX = 147456, MEM_ALM = 786432, MEM_CLAVE = 'fx' + FXV + '-almacen';
 let memAlm = { prog: {}, back: null }; try { const a = JSON.parse(localStorage.getItem(MEM_CLAVE) || '{}'); memAlm = { prog: a.prog || {}, back: a.back || null }; } catch (e) {}
 // Si el navegador no tiene lugar es Memory ERROR y no cambia nada; si no deja guardar, queda sólo para esta sesión
 const memGraba = a => { try { localStorage.setItem(MEM_CLAVE, JSON.stringify(a)); } catch (e) { if (/quota/i.test(e.name)) throw CAS.MA('Memory ERROR'); } memAlm = a; };

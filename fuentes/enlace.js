@@ -64,7 +64,7 @@ const enlElige = L => new Promise((ok, no) => {
 });
 const enlPuertos = () => enlPide ? puertoNativo(enlPide, enlElige) : navigator.serial, enlSin = () => { if (enlPuertos()) return false; aviso = 'No Serial Port'; return true; };
 const enlFalla = e => { if (e.name !== 'NotFoundError') aviso = e.casio ? e.message : 'Com ERROR'; }; // NotFoundError: no eligió ninguno
-let enlTraza = [], enlMuestra = null; const ENL_CLAVE = 'fx2-cable'; try { enlMuestra = JSON.parse(localStorage.getItem(ENL_CLAVE)); } catch (e) {}
+let enlTraza = [], enlMuestra = null; const ENL_CLAVE = 'fx' + FXV + '-cable'; try { enlMuestra = JSON.parse(localStorage.getItem(ENL_CLAVE)); } catch (e) {}
 let enlS = null; // el puerto elegido con PORT, que es el que usan Send( y Receive( en los programas
 async function enlPuerto(bps = 38400, S = null) {
   S = S || await enlPuertos().requestPort(); enlS = S; await S.open({ baudRate: bps, dataBits: 8, stopBits: 2, parity: 'none', bufferSize: 8192 }); try { await S.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch (e) {} // los cables DB9 para Casio toman de DTR los 5 V y de RTS la tensión negativa

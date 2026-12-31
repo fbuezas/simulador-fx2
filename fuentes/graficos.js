@@ -35,8 +35,8 @@ function trazaRecta(f, x, norm) { const h = 1e-5 * Math.max(1, Math.abs(x)), m =
 function trazaInversa(f) { let a = null; for (let k = 0; k <= 500; k++) { const t = D.vw.ymin + (D.vw.ymax - D.vw.ymin) * k / 500, x = f(t); if (!Number.isFinite(x)) { a = null; continue; } const p = [lim(pxX(x)), pxY(t)]; if (a && Math.abs(a[0] - p[0]) < 200) linea(a[0], a[1], p[0], p[1]); a = p; } }
 function trazaArea(f, a, b) { const i0 = Math.ceil(Math.max(0, pxX(Math.min(a, b)))), i1 = Math.floor(Math.min(126, pxX(Math.max(a, b)))), y0 = lim(pxY(0)); for (let i = i0; i <= i1; i++) { const yy = f(gx(i)); if (Number.isFinite(yy)) for (let j = Math.round(Math.min(y0, lim(pxY(yy)))); j <= Math.max(y0, lim(pxY(yy))); j++) if ((i + j) % 2) px(i, j); } }
 // Memorias de imagen y de gráficos (también las usan los programas)
-const pictSto = (k, buf) => { let h = ''; for (let i = 0; i < W * H; i += 4) h += (buf[i] * 8 + buf[i + 1] * 4 + buf[i + 2] * 2 + buf[i + 3]).toString(16); D.pict[k] = h; guardar(); };
-const pictPone = k => { if (!D.pict[k]) throw CAS.MA('No Data'); [...D.pict[k]].forEach((q, i) => { const b = parseInt(q, 16); for (let z = 0; z < 4; z++) if (b >> (3 - z) & 1) LCD[i * 4 + z] = 1; }); };
+let pictSto = (k, buf) => { let h = ''; for (let i = 0; i < W * H; i += 4) h += (buf[i] * 8 + buf[i + 1] * 4 + buf[i + 2] * 2 + buf[i + 3]).toString(16); D.pict[k] = h; guardar(); };
+let pictPone = k => { if (!D.pict[k]) throw CAS.MA('No Data'); [...D.pict[k]].forEach((q, i) => { const b = parseInt(q, 16); for (let z = 0; z < 4; z++) if (b >> (3 - z) & 1) px((i * 4 + z) % W, (i * 4 + z) >> 7); }); };
 const gmemSto = i => { D.gmem[i] = JSON.stringify({ Y: D.Y, vw: D.vw, vt: D.vt }); guardar(); }, gmemRcl = i => { if (!D.gmem[i]) throw CAS.MA('No Data'); const m = JSON.parse(D.gmem[i]); D.Y = m.Y; Object.assign(D.vw, m.vw); D.vt = m.vt; guardar(); };
 const TIPOS = [['Y=', 'Y='], ['r=', 'r='], ['Param', 'P'], ['X=c', 'X='], ['INEQUA', [['Y>', 'Y>'], ['Y<', 'Y<'], ['Y≥', 'Y≥'], ['Y≤', 'Y≤']]]];
 const menuTipos = f => TIPOS.map(([r, t]) => [r, Array.isArray(t) ? t.map(([a, b]) => [a, () => f(b)]) : () => f(t)]);
@@ -80,14 +80,14 @@ function vwin() {
 }
 
 const GRAF = {
-  nom: 'GRAFICO', buf: new Uint8Array(W * H), limpio() { this.tr = this.pts = this.msg = this.mar = this.pun = null; },
+  nom: 'GRAFICO', buf: nuevaLCD(), limpio() { this.tr = this.pts = this.msg = this.mar = this.pun = null; },
   abrir(plano) { this.plano = plano || null; this.L = plano ? [] : activas(); if (!plano && !this.L.length) throw CAS.MA('No Function'); this.vuelve = GRPH; modo = this; capa = null; this.limpio(); this.pg = 0; this.orig = { ...D.vw }; this.prev = null; this.pinta(); },
   pinta() { const s = LCD.slice(); cls(); try { ejes(); if (this.plano) this.plano(); else { this.L = activas(); this.L.forEach(dibujaFn); sombra(this.L); } } finally { this.buf.set(LCD); LCD.set(s); } },
-  sobre(f) { const s = LCD.slice(); LCD.set(this.buf); f(); this.buf.set(LCD); LCD.set(s); }, // dibuja encima (SKTCH)
+  sobre(f) { enImagen(this.buf, f); }, // dibuja encima (SKTCH)
   ins(s) { if (this.pun && this.pun.texto) { this.sobre(() => { this.pun.i = chico(s, this.pun.i, this.pun.j); }); return; } if (this.mar && /^[\d.\-πe(√]/.test(s)) { const m = this.mar; pedir(m.t, v => { m.x = evalNum(v); m.fin(m.x); }, s); return; } if (this.tr && /^[\d.\-π(√]/.test(s) && this.L[this.tr.k].f) pedir('X', v => { const x = evalNum(v), y = this.L[this.tr.k]; this.puntos('', [[x, y.f(x)]], y); }, s); },
   draw() {
     ponG(this.buf); const co = D.cfg.coord === 'On', der = (f, x) => { const h = 1e-4 * Math.max(1, Math.abs(x)); return (f(x - 2 * h) - 8 * f(x - h) + 8 * f(x + h) - f(x + 2 * h)) / (12 * h); };
-    const cruz = (x, y) => cruz7(Math.round(lim(pxX(x))), Math.round(lim(pxY(y)))), abajo = (a, b) => { rect(0, 57, W, 7, 0); chico(a, 0, 58); chico(b, 64, 58); };
+    const cruz = (x, y) => cruz7(lim(pxX(x)), lim(pxY(y))), abajo = (a, b) => { rect(0, 57, W, 7, 0); chico(a, 0, 58); chico(b, 64, 58); };
     const pie = (x, y, y0, t, P) => { if (co) { const o = y0 && 'YX'.includes(y0.ty[0]) && /^[YX][<>≤≥]$/.test(y0.ty) ? y0.ty[1] : '='; if (P && P.r !== undefined) abajo('R=' + coN(P.r, 11), 'θ=' + coN(P.t, 11)); else { if (P) { rect(0, 49, W, 7, 0); chico('T=' + coN(P.t, 11), 0, 50); } abajo('X=' + coN(x, P ? 11 : 10), 'Y' + o + coN(y, P ? 11 : 10)); } if (D.cfg.deriv === 'On' && y0 && y0.f) { rect(64, 49, 64, 7, 0); chico('\uE030Y/\uE030X=' + coN(der(y0.f, x), 4), 64, 50); } } if (y0) { const s = (y0.n + (y0.ty === 'P' ? '=' : y0.ty[1]) + y0.s).slice(0, 21); rect(0, 0, s.length * 6 + 1, 8, 0); txt(s, 1, 0); } if (t) { rect(W - t.length * 4 - 2, 49, t.length * 4 + 2, 7, 0); chico(t, W - t.length * 4, 50); } };
     if (this.tr) { const y = this.L[this.tr.k]; if (y.f) { const x = gx(this.tr.i), v = y.f(x); if (Number.isFinite(v)) cruz(x, v); pie(x, v, y); } else { const t = D.vt.min + this.tr.p * D.vt.ptch, x = y.fx(t), v = y.fy(t); if (Number.isFinite(x + v)) cruz(x, v); pie(x, v, y, '', y.r ? { t, r: y.r(t) } : { t }); } }
     else if (this.mar) { const m = this.mar, v = m.y.f(m.x); if (Number.isFinite(v)) cruz(m.x, v); if (m.a !== undefined) { const i = Math.round(pxX(m.a)); for (let j = 0; j < 63; j += 2) px(i + 1, j + 1); } pie(m.x, v, m.y, m.t); }
