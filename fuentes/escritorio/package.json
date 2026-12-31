@@ -2,5 +2,7 @@
   "name": "simulador-fx2",
   "private": true,
   "description": "Simulador no oficial de la calculadora Algebra FX 2.0",
-  "devDependencies": { "@tauri-apps/cli": "2.13.1" }
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
 }

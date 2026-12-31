@@ -1,0 +1,6 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": { "correctness": "error" },
+  "rules": { "import/no-cycle": "off" },
+  "ignorePatterns": ["fuentes/letras.ts", "fuentes/escritorio/src-tauri/**", "casio-fx*.html", "sitio/**"]
+}

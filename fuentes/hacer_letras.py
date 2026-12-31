@@ -1,7 +1,7 @@
-"""Genera letras.js: las letras y los íconos de alta resolución de la FX 3.0.
+"""Genera letras.ts: las letras y los íconos de alta resolución de la FX 3.0.
 Uso: python3 hacer_letras.py   (necesita python3-fonttools, node y fonts-dejavu)
 Las letras son contornos de DejaVu (LICENCIA_DEJAVU.txt) llevados al casillero de la Casio; los íconos están dibujados acá.
-Todo queda en puntos de la pantalla de 1024 × 512. Lo que no está en letras.js, color.js lo sigue sacando del dibujo de puntos."""
+Todo queda en puntos de la pantalla de 1024 × 512. Lo que no está en letras.ts, color.js lo sigue sacando del dibujo de puntos."""
 import json, math, pathlib, re, subprocess
 A=pathlib.Path(__file__).resolve().parent
 from fontTools.ttLib import TTFont
@@ -113,5 +113,5 @@ I=[  # nombre, trazos finos, relleno
 ]
 N=[[t,f+texto(n,6,36,30,C,218)] for n,t,f in I]
 J=lambda v: json.dumps(v,ensure_ascii=False,separators=(',',':'))
-s='// Lo genera hacer_letras.py. Letras: contornos de DejaVu, ver LICENCIA_DEJAVU.txt\nconst CONTORNOS = '+J(H)+';\nconst ICONOS3 = '+J(N)+'; // trazo y relleno de cada ícono\n'
-(A/'letras.js').write_text(s,encoding='utf-8'); print(len(H),'letras y rótulos,',len(N),'íconos,',len(s.encode())//1024,'KB')
+s='// Lo genera hacer_letras.py. Letras: contornos de DejaVu, ver LICENCIA_DEJAVU.txt\nexport const CONTORNOS = '+J(H)+';\nexport const ICONOS3 = '+J(N)+'; // trazo y relleno de cada ícono\n'
+(A/'letras.ts').write_text(s,encoding='utf-8'); print(len(H),'letras y rótulos,',len(N),'íconos,',len(s.encode())//1024,'KB')

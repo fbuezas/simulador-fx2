@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # probar.sh <ejecutable>: abre dos veces la aplicación con FX2_PRUEBA (ver probar.js) y espera que se cierre sola con OFF.
-# Si está socat (Linux), prueba además el puerto serie contra un aparato simulado (aparato.js).
+# Si está socat (Linux), prueba además el puerto serie contra un aparato simulado (aparato.ts).
 set -eu
 cable=
 if command -v socat > /dev/null && [ "$(uname)" = Linux ]; then
   cable=$(mktemp -d); export FX2_PUERTO=$cable/puerto
-  socat "pty,raw,echo=0,link=$FX2_PUERTO" "EXEC:node $PWD/aparato.js $cable/llego" & socat=$!
+  socat "pty,raw,echo=0,link=$FX2_PUERTO" "EXEC:bun $PWD/aparato.ts $cable/llego" & socat=$!
   trap 'kill $socat 2>/dev/null || true' EXIT
 fi
 for vez in 1 2; do
