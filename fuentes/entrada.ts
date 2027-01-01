@@ -57,6 +57,8 @@ const calculando = () =>
     !PRGM.quieto &&
     (performance.now() - PRGM.t0) % 600 < 400);
 export function redibujar() {
+  // Una tecla en medio de un dibujo no lo muestra por la mitad: sale entero enseguida, desde PRGM.sig
+  if (modo === PRGM && PRGM.v === 'run' && PRGM.gen && PRGM.tn && !aviso) return;
   ponZonas([]);
   cls();
   if (encendida) {

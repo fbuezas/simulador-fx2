@@ -80,6 +80,27 @@ const rutas: [string, string][] = [
   ok('en la clásica el botón está suelto', (await apretado()) === 'false');
   await pon(3);
   ok('en HD queda apretado', (await apretado()) === 'true');
+  // Un programa animado muestra todos sus cuadros, y enteros, aunque se toquen teclas mientras dibuja. La raya naranja es lo último de cada uno.
+  // Los cuadros duran distinto: el error aparecía cuando uno terminaba apenas empezado un turno de 25 ms
+  await ev(
+    `FX.D().prog={P:'ViewWindow 1,127,0,1,63,0\\n0→T\\nLbl 1\\nCls\\nFor 1→I To 120+200Frac (.37T)\\nBlue F-Line 1,.15I,127,.15I+2\\nNext\\nOrange F-Line 1,60,127,60\\nT+1→T\\nGetkey→K\\nGoto 1'};0`,
+  );
+  await T('MENU 8 F1');
+  const v = await ev(`(async()=>{
+    const P=CanvasRenderingContext2D.prototype,o=P.putImageData,t0=performance.now();
+    let medios=0;const vistos=new Set();
+    P.putImageData=function(i,...a){vistos.add(FX.D().vars.T);const q=new Uint32Array(i.data.buffer);if(q[36*1024+512]===q[0])medios++;return o.call(this,i,...a)};
+    const a=FX.D().vars.T,t=setInterval(()=>FX.tecla('F5'),37);
+    await new Promise(r=>setTimeout(r,3000));
+    clearInterval(t);P.putImageData=o;
+    const c=FX.D().vars.T-a;
+    return {vistos:vistos.size,medios,c,ms:(performance.now()-t0)/c}})()`);
+  // Más de un cuarto de segundo por cuadro sí se muestra por partes
+  if (v.ms < 200) {
+    ok('los cuadros de un programa salen enteros', v.medios === 0, v);
+    ok('se ven todos los cuadros', v.vistos >= v.c * 0.95, v);
+  }
+  await T('AC');
   ok('errores de consola', !b.errs.length, b.errs.slice(0, 3));
   console.log('pruebas:', n, 'fallas:', fallas);
   await b.fin('dibujo');
