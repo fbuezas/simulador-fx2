@@ -483,8 +483,8 @@ export const PRGM: Modo = {
     this.gb = nuevaLCD();
     this.graf = this.pausa = this.acabo = false;
     this.inp = null;
-    this.gk = 0;
-    this.quieto = false;
+    this.gk = this.tn = 0;
+    this.nuevo = this.quieto = false;
     this.t0 = performance.now();
     const s = LCD.slice();
     cls();
@@ -517,7 +517,9 @@ export const PRGM: Modo = {
     this.editar(n, l || 1);
   },
   // Corre a toda velocidad, sin esperas por Getkey; cada 25 ms suelta el control para dibujar y leer el teclado.
-  // Con un dibujo recién terminado lo suelta en el Getkey, así se ve entero y no a medio hacer; en HD, que tarda más, lo espera hasta un cuarto de segundo
+  // Con un dibujo recién terminado lo suelta en el Getkey, así se ve entero y no a medio hacer; en HD, que tarda más, lo espera hasta un cuarto de segundo.
+  // tn es cuándo empezó el dibujo que se está esperando (0 si no hay): los 10 ms se cuentan desde ahí, o un dibujo que termina
+  // apenas empezado el turno se perdería
   sig(v, falla) {
     const g = this.gen;
     if (!g) return;
@@ -531,7 +533,7 @@ export const PRGM: Modo = {
       } while (
         !r.done &&
         (r.value.t === 'tick' || r.value.t === 'espera') &&
-        performance.now() - t0 < (r.value.t === 'espera' && this.nuevo ? 10 : 25)
+        (r.value.t === 'espera' && this.nuevo ? performance.now() - (this.tn || t0) < 10 : performance.now() - t0 < 25)
       );
       if (
         moderna &&
