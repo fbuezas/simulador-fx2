@@ -88,7 +88,7 @@ bun install
 bun run build
 ```
 
-Junta las fuentes, en TypeScript, en `casio-fx2.html` y `casio-fx3.html`, que se abren con cualquier navegador. Con `--sitio` arma también la página instalable, en `sitio/`. El armado del APK está en `fuentes/android/armar_apk.sh` y el de escritorio, en `fuentes/escritorio/`. Los pasos completos están en `.github/workflows/compilar.yml`.
+Junta las fuentes, en TypeScript, en `casio-fx2.html` y `casio-fx3.html`, que se abren con cualquier navegador. Salen minificados: las pruebas llegan a lo de adentro por `window.FX` (está en `fuentes/principal.ts`). Con `--sitio` arma también la página instalable, en `sitio/`. El armado del APK está en `fuentes/android/armar_apk.sh` y el de escritorio, en `fuentes/escritorio/`. Los pasos completos están en `.github/workflows/compilar.yml`.
 
 | | |
 |---|---|

@@ -98,7 +98,7 @@ const enVar = (s, v) => {
     }
   };
 };
-const compila = s => CAS.comp(CAS.parse(expan(s), true).e, entorno(), K());
+export const compila = s => CAS.comp(CAS.parse(expan(s), true).e, entorno(), K());
 // Cada función activa: {i, ty, f} para Y; {fx, fy} para polares y paramétricas; {c} para X=c
 export function activas(): Fn[] {
   return D.Y.map((y, i) => ({ ...y, ty: y.ty || 'Y=', i }))

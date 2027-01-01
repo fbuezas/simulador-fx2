@@ -15,6 +15,9 @@ import { CAS } from './cas';
 import { parpadeo, ponParpadeo } from './editor';
 import { TUTOR } from './algebra';
 import { alSalir } from './salida';
+import { ir } from './acciones';
+import { compila, pxX, pxY } from './graficos';
+import { paraPruebas } from './stat';
 
 ponLienzo(
   Teclado.montar(document.getElementById('calc'), {
@@ -97,4 +100,22 @@ window.FX = {
     tutor: TUTOR.sol && { ...TUTOR.sol, e: TUTOR.sol.e && CAS.str(TUTOR.sol.e) },
     pasos: TUTOR.P && TUTOR.P.map(p => [p.s, CAS.str(p.e)]),
   }),
+  // Las pruebas corren sobre el html minificado: lo que usen de adentro se agrega acá con su nombre
+  interno: {
+    ...paraPruebas,
+    CAS,
+    get D() {
+      return D;
+    },
+    compila,
+    ir,
+    pxX,
+    pxY,
+    get modo() {
+      return modo;
+    },
+    get aviso() {
+      return aviso;
+    },
+  },
 };

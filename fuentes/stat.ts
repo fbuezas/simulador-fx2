@@ -3449,3 +3449,26 @@ const STNO: Modo = {
     ponModo(RUN);
   },
 };
+
+// Para pruebas/prueba_stat.ts, que controla cada función contra valores de referencia (sale por FX.interno)
+export const paraPruebas = {
+  STAT,
+  STDI,
+  stBeta,
+  stBin,
+  stCD,
+  stFD,
+  stFi,
+  stFmt,
+  stFP2,
+  stFQ,
+  stGam,
+  stInv,
+  stL1,
+  stPAR,
+  stPoi,
+  stReg,
+  stTC,
+  stTD,
+  stTQ,
+};

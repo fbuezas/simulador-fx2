@@ -1,7 +1,5 @@
 // Prueba del modo STAT. Uso: FXV=$PWD/v bun prueba_stat.ts
 import * as A from './arnes';
-import fs from 'node:fs';
-import path from 'node:path';
 const REF = {
   r: [
     ['stGam(0.5,0.1)[0]', 0.34527915398142295],
@@ -110,17 +108,8 @@ const REF = {
 }; // referencia: mpmath, 50 cifras
 
 const abrir = async () => {
-  const o = process.env.FXHTML || import.meta.dirname + '/../../casio-fx2.html',
-    d = (process.env.FXV || 'v') + '/_prueba.html';
-  let h = fs.readFileSync(o, 'utf8');
-  const k = 'window.FX = {';
-  if (!h.includes(k)) throw Error('no encuentro el gancho');
-  fs.writeFileSync(
-    d,
-    h.replace(k, () => 'window.E = s => eval(s); ' + k),
-  );
-  process.env.FXHTML = path.resolve(d);
   const b = await A.abrir();
+  await b.ev('window.E=s=>{with(FX.interno)return eval(s)};0'); // las funciones internas, por su nombre
   b.fallas = 0;
   b.n = 0;
   b.X = s => b.ev(`E(${JSON.stringify(s)})`);

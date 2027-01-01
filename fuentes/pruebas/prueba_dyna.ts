@@ -102,8 +102,12 @@ import * as A from './arnes';
     const dur = (Date.now() - t0) / 1000;
     ok('duración ~10 s (' + dur.toFixed(1) + ')', dur > 8.5 && dur < 12.5, true);
     await T('EXE');
-    await esp(60);
-    ok('EXE recomienza', await huella(), h[0]);
+    let otra = await huella();
+    for (let i = 0; i < 40 && otra !== h[0]; i++) {
+      await esp(20);
+      otra = await huella();
+    }
+    ok('EXE recomienza', otra, h[0]);
     // memoria
     await T('AC F5');
     await foto('STO');
