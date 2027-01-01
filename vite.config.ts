@@ -40,7 +40,8 @@ export default defineConfig(({ mode }) => {
     root: 'fuentes',
     define: { __FXV__: String(v) },
     plugins: [pagina(v), viteSingleFile()],
-    // Sin minificar: el html que se baja se puede leer, y las pruebas llaman a las funciones por su nombre
-    build: { target: 'esnext', minify: false, cssMinify: false, modulePreload: false, emptyOutDir: true },
+    // Minificado, los nombres internos cambian: lo que necesitan las pruebas está en window.FX (principal.ts).
+    // es2020 y no esnext: si no, el minificador usa sintaxis más nueva que la de las fuentes y deja afuera navegadores viejos
+    build: { target: 'es2020', modulePreload: false, emptyOutDir: true },
   };
 });
