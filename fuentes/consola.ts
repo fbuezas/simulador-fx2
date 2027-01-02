@@ -20,8 +20,10 @@ export class Consola {
   ed: any;
   it: any;
   nav: any;
+  parcial: string; // lo que estaba a medio escribir cuando ▲ trajo un cálculo anterior: ▼ lo devuelve
   constructor() {
     this.nav = null;
+    this.parcial = '';
     this.it = [];
     this.ed = new Ed();
     this.sy = 0;
@@ -71,8 +73,14 @@ export class Consola {
       u = this.it[this.it.length - 1],
       ancho = u && u.caja && u.caja.w > W && !e.t.length;
     if (this.nav !== null && (c === 'UP' || c === 'DOWN')) {
-      this.nav = Math.max(0, Math.min(this.it.length, this.nav + (c === 'UP' ? -1 : 1)));
-      e.set(this.nav < this.it.length ? this.it[this.nav].s : '');
+      const fin = this.it.length,
+        va = Math.max(0, Math.min(fin, this.nav + (c === 'UP' ? -1 : 1)));
+      if (this.nav >= fin) {
+        if (va === fin) return true; // no hay a dónde ir: queda lo escrito
+        this.parcial = e.s;
+      }
+      this.nav = va;
+      e.set(va < fin ? this.it[va].s : this.parcial);
       return true;
     }
     if (c === 'LEFT') {
@@ -99,6 +107,10 @@ export class Consola {
       if (e.t.length) this.calc(e.s);
     } else return false;
     return true;
+  }
+  // ▲ y ▼ traen los cálculos anteriores después de AC, que también es la tecla que prende: recién prendida ya los traen
+  alPrender() {
+    if (this.nav === null && !this.ed.t.length) this.nav = this.it.length;
   }
   pone(s, caja) {
     this.it.push({ s, caja, nl: new Ed(s).lineas().L.length });

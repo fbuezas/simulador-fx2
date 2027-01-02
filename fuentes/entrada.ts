@@ -285,7 +285,10 @@ export function texto(s) {
 export function tecla(id) {
   ponParpadeo(true);
   if (!encendida) {
-    if (id === 'AC') ponEncendida(true);
+    if (id === 'AC') {
+      ponEncendida(true);
+      RUN.alPrender();
+    }
     redibujar();
     return;
   }

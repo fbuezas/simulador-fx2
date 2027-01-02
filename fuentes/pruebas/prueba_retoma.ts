@@ -99,6 +99,47 @@ const [parte, partes] = (process.env.PARTE ?? '0/1').split('/').map(Number);
       eq(nombre + ': sigue igual', [v[1][0], tinta(v[1][1])], [v[0][0], tinta(v[0][1]), 'distinta']);
     n++;
   }
+  // Recién abierta o recién prendida, ▲ trae los cálculos anteriores sin tocar AC
+  if (parte === 0) {
+    const arriba = async () => {
+      await T('UP');
+      const a = await ev('FX.interno.modo.ed.s');
+      await T('UP');
+      return [a, await ev('FX.interno.modo.ed.s')];
+    };
+    const cuentas = "MENU 1 '2 ADD '3 EXE '7 MUL '8 EXE";
+    await b.recargar({});
+    await T(cuentas);
+    await b.recargar();
+    eq('run, ▲ al abrir', await arriba(), ['7×8', '2+3']);
+    await b.recargar({});
+    await T(cuentas + ' MENU');
+    await b.recargar();
+    await T('1');
+    eq('run, ▲ al abrir en el menú', await arriba(), ['7×8', '2+3']);
+    await b.recargar({});
+    await T(cuentas);
+    await ev("FX.tecla('SHIFT');FX.tecla('AC')");
+    await T('AC');
+    eq('run, ▲ al prender', await arriba(), ['7×8', '2+3']);
+    // Una cuenta a medio escribir no se pierde: ni al reabrir, ni al apagar y prender, ni al ir con ▲ a las anteriores y volver con ▼
+    const escrito = () => ev('FX.interno.modo.ed.s');
+    await b.recargar({});
+    await T(cuentas + " AC '4 ADD");
+    await b.recargar();
+    eq('run, cuenta parcial al abrir', await escrito(), '4+');
+    await T('SHIFT AC');
+    await T('AC');
+    eq('run, cuenta parcial al prender', await escrito(), '4+');
+    await T('DOWN');
+    eq('run, ▼ sin nada más abajo', await escrito(), '4+');
+    eq('run, ▲ con una cuenta parcial', await arriba(), ['7×8', '2+3']);
+    await b.recargar();
+    await T('DOWN DOWN');
+    eq('run, ▼ devuelve la cuenta parcial', await escrito(), '4+');
+    await T("'5 EXE");
+    eq('run, la cuenta parcial se termina', await ev('FX.D().ans'), 9);
+  }
   eq('errores de consola', b.errs, []);
   console.log('pruebas:', n, 'fallas:', fallas);
   await b.fin('retoma');
