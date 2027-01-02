@@ -82,8 +82,9 @@ const rutas: [string, string][] = [
   ok('en HD queda apretado', (await apretado()) === 'true');
   // Un programa animado muestra todos sus cuadros, y enteros, aunque se toquen teclas mientras dibuja. La raya naranja es lo último de cada uno.
   // Los cuadros duran distinto: el error aparecía cuando uno terminaba apenas empezado un turno de 25 ms
+  // Todos tardan más de 10 ms, porque los que tardan menos se saltean a propósito (ver sig en prgm.ts)
   await ev(
-    `FX.D().prog={P:'ViewWindow 1,127,0,1,63,0\\n0→T\\nLbl 1\\nCls\\nFor 1→I To 120+200Frac (.37T)\\nBlue F-Line 1,.15I,127,.15I+2\\nNext\\nOrange F-Line 1,60,127,60\\nT+1→T\\nGetkey→K\\nGoto 1'};0`,
+    `FX.D().prog={P:'ViewWindow 1,127,0,1,63,0\\n0→T\\nLbl 1\\nCls\\nFor 1→I To 300+200Frac (.37T)\\nBlue F-Line 1,.15I,127,.15I+2\\nNext\\nOrange F-Line 1,60,127,60\\nT+1→T\\nGetkey→K\\nGoto 1'};0`,
   );
   await T('MENU 8 F1');
   const v = await ev(`(async()=>{
