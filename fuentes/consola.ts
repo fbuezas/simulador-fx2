@@ -4,6 +4,17 @@ import { chico, txt } from './lcd';
 import { Ed, pintaEd } from './editor';
 import { zona, zonas } from './pantalla';
 
+// ▲ y ▼ por los cálculos anteriores (L) de RUN·MAT, CAS y ALGEBRA. Abajo de todo está lo que se estaba escribiendo
+export function recorre(m, L, d) {
+  const fin = L.length,
+    va = Math.max(0, Math.min(fin, m.nav + d));
+  if (m.nav >= fin) {
+    if (va === fin) return; // no hay a dónde ir: queda lo escrito
+    m.parcial = m.ed.s;
+  }
+  m.nav = va;
+  m.ed.set(va < fin ? L[va].s : m.parcial);
+}
 export class Consola {
   draw: any;
   key: any;
@@ -73,14 +84,7 @@ export class Consola {
       u = this.it[this.it.length - 1],
       ancho = u && u.caja && u.caja.w > W && !e.t.length;
     if (this.nav !== null && (c === 'UP' || c === 'DOWN')) {
-      const fin = this.it.length,
-        va = Math.max(0, Math.min(fin, this.nav + (c === 'UP' ? -1 : 1)));
-      if (this.nav >= fin) {
-        if (va === fin) return true; // no hay a dónde ir: queda lo escrito
-        this.parcial = e.s;
-      }
-      this.nav = va;
-      e.set(va < fin ? this.it[va].s : this.parcial);
+      recorre(this, this.it, c === 'UP' ? -1 : 1);
       return true;
     }
     if (c === 'LEFT') {

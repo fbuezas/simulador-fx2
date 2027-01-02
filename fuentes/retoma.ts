@@ -35,7 +35,7 @@ for (const [m, nombre] of [
   [ALGB, 'ALGEBRA'],
   [MANU, 'TUTOR MANU'],
 ] as const)
-  estado(m, nombre, ['hist', 'ed', 'res', 'hecho', 'nav', 'sx', 'sy', 'foco', 'pg'], () => {
+  estado(m, nombre, ['hist', 'ed', 'res', 'hecho', 'nav', 'parcial', 'sx', 'sy', 'foco', 'pg'], () => {
     const r = m.res;
     if (r && r.e) r.b = cuadro(r.apr ? m.aprox(r.e) : r.e, r.nums, !m.crudo);
   });

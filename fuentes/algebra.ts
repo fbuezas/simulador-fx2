@@ -1,4 +1,5 @@
 // Modos CAS, ALGEBRA y TUTOR.
+import { recorre } from './consola';
 import type { Modo } from './tipos';
 import { avisar, ir } from './acciones';
 import { W } from './resolucion';
@@ -339,6 +340,7 @@ export class Algebra {
   sy: any;
   sx: any;
   nav: any;
+  parcial: string;
   hecho: any;
   res: any;
   ed: any;
@@ -361,6 +363,7 @@ export class Algebra {
     this.res = null;
     this.hecho = false;
     this.nav = 0;
+    this.parcial = '';
     this.sx = this.sy = 0;
     this.foco = true;
   }
@@ -562,9 +565,8 @@ export class Algebra {
     });
   }
   replay(d) {
-    this.nav = Math.max(0, Math.min(this.hist.length, this.nav + d));
-    const h = this.hist[this.nav];
-    this.ed.set(h ? h.s : '');
+    if (this.hecho) this.ed.set(''); // ya calculado: no es una cuenta a medio escribir
+    recorre(this, this.hist, d);
     this.hecho = false;
   }
   mCLR() {

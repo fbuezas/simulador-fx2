@@ -139,6 +139,23 @@ const [parte, partes] = (process.env.PARTE ?? '0/1').split('/').map(Number);
     eq('run, ▼ devuelve la cuenta parcial', await escrito(), '4+');
     await T("'5 EXE");
     eq('run, la cuenta parcial se termina', await ev('FX.D().ans'), 9);
+    for (const [nombre, entra] of [
+      ['cas', 'MENU 9'],
+      ['algebra', "MENU 'A"],
+    ]) {
+      await b.recargar({});
+      await T(entra + " '2 ADD '3 EXE '7 MUL '8 EXE '4 ADD");
+      await T('DOWN');
+      eq(nombre + ', ▼ sin nada más abajo', await escrito(), '4+');
+      eq(nombre + ', ▲ con una cuenta parcial', await arriba(), ['7×8', '2+3']);
+      await b.recargar();
+      await T('DOWN DOWN');
+      eq(nombre + ', ▼ devuelve la cuenta parcial', await escrito(), '4+');
+      await T("'5 EXE");
+      eq(nombre + ', la cuenta parcial se termina', await ev('FX.interno.modo.hist.at(-1).s'), '4+5');
+      await T('DOWN');
+      eq(nombre + ', ▼ después de calcular', await escrito(), '');
+    }
   }
   eq('errores de consola', b.errs, []);
   console.log('pruebas:', n, 'fallas:', fallas);
