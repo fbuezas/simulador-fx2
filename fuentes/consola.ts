@@ -100,6 +100,10 @@ export class Consola {
     } else return false;
     return true;
   }
+  // ▲ y ▼ traen los cálculos anteriores después de AC, que también es la tecla que prende: recién prendida ya los traen
+  alPrender() {
+    if (this.nav === null && !this.ed.t.length) this.nav = this.it.length;
+  }
   pone(s, caja) {
     this.it.push({ s, caja, nl: new Ed(s).lineas().L.length });
     if (this.it.length > 40) this.it.shift();

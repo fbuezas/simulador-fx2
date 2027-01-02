@@ -22,6 +22,7 @@ import { MEMORY, memArch, memBack, memMain, memOpt, memStrg, memUso } from './me
 
 estado(MENU, 'MENU', ['i', 'f']);
 estado(RUN, 'RUN·MAT', ['it', 'ed', 'nav', 'sy', 'sx', 'frac']);
+RUN.alPrender();
 estado(MATS, 'MATRIZ', ['i', 'vuelve']);
 // Un programa que corría no se puede retomar: vuelve a la lista
 estado(PRGM, 'PROGRAM', ['v', 'i', 'n', 'ed', 'top', 'pg'], () => {
